@@ -381,6 +381,35 @@ table.emp td.job .badge { margin-top: 4px; }
 .task-day { margin: 14px 0 8px; }
 .task-day:first-child { margin-top: 0; }
 @media (max-width: 640px) { .task { flex-wrap: wrap; } .task-actions { width: 100%; justify-content: flex-end; } }
+
+/* ---- staff accounts: hide what they cannot use (the database enforces it as well) ---- */
+body.is-staff [data-pass],
+body.is-staff [data-unbind],
+body.is-staff [data-act=raise],
+body.is-staff [data-del-salary],
+body.is-staff [data-salary],
+body.is-staff [data-adj],
+body.is-staff #ps,
+body.is-staff [data-photos],
+body.is-staff .field:has([name=insuranceWage]),
+body.is-staff .field:has([name=password]),
+body.is-staff .field:has([name=basic]),
+body.is-staff .field:has([name=allow]),
+body.hide-payroll .hr-kpis > :nth-child(1),
+body.hide-payroll .hr-kpis > :nth-child(4),
+body.hide-payroll section:has([data-act=raise]),
+body.hide-payroll table.emp :is(th, td):nth-child(4),
+body.hide-evaluations[data-page=employee] section:has(#evals),
+body.hide-attendance[data-page=employee] section:has(#report),
+body.ro-employees[data-page=engineers] :is(#add, [data-edit], [data-toggle]),
+body.ro-employees[data-page=employee] :is([data-act=edit], [data-act=doc], [data-edit-doc], [data-del-doc], [data-probation]),
+body.ro-requests :is([data-act=leave], [data-del-leave]),
+body.ro-requests[data-page=requests] :is([data-approve], [data-reject]),
+body.ro-evaluations :is([data-act=eval], [data-edit-eval], [data-del-eval]),
+body.ro-evaluations[data-page=evaluations] :is([data-act], [data-edit], [data-del], [data-add-scope], [data-edit-crit], [data-del-crit]),
+body.ro-recruitment[data-page=recruitment] :is([data-act=new], [data-edit], [data-del]),
+body.ro-missions[data-page=missions] :is([data-approve], [data-reject]),
+body.ro-sites[data-page=sites] :is(#add, [data-edit], [data-del]) { display: none !important; }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -405,472 +434,6 @@ const SUPABASE_URL = 'https://wpxvcmyenbfcjumjbhld.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_r91Y74I1bIFzptG_vuA3Fw_SsGcv6QR';
 
 return { SUPABASE_URL, SUPABASE_KEY };
-})();
-
-// ===== js/api.js =====
-const __m_js_api = (() => {
-const { SUPABASE_URL, SUPABASE_KEY } = __m_js_config;
-// Data layer: everything the dashboard needs from Supabase, mapped to simple camelCase objects.
-
-
-const configured = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_KEY.includes('YOUR-');
-
-const sb = createClient(
-  configured ? SUPABASE_URL : 'https://placeholder.supabase.co',
-  configured ? SUPABASE_KEY : 'placeholder',
-  { auth: { persistSession: true, autoRefreshToken: true } }
-);
-
-const must = ({ data, error }) => {
-  if (error) throw new Error(error.message || 'حدث خطأ في قاعدة البيانات');
-  return data;
-};
-
-/* ---------------- mappers ---------------- */
-
-const point = (p) =>
-  p ? { lat: p.lat, lng: p.lng, accuracy: p.accuracy, distance: p.distance, selfiePath: p.selfie_path } : null;
-
-const mapSite = (r) => ({
-  id: r.id, name: r.name, address: r.address, lat: r.lat, lng: r.lng, radius: r.radius, active: r.active,
-});
-
-const mapEngineer = (r) => ({
-  id: r.id, name: r.name, code: r.code, phone: r.phone, siteIds: r.site_ids || [], active: r.active,
-  deviceId: r.device_id, createdAt: r.created_at, role: r.role, missionsAllowed: r.missions_allowed === true,
-});
-
-const mapMission = (r) => ({
-  id: r.id, uid: r.uid, name: r.name, code: r.code, destination: r.destination, purpose: r.purpose,
-  status: r.status, date: r.date, requestedAt: r.requested_at, decidedAt: r.decided_at, decisionNote: r.decision_note,
-  startedAt: r.started_at, start: point(r.start_point), endedAt: r.ended_at, end: point(r.end_point),
-  durationMinutes: r.duration_minutes, flags: r.flags || [],
-  destLat: r.dest_lat ?? null, destLng: r.dest_lng ?? null, destRadius: r.dest_radius ?? 200,
-  late: r.late === true, lateMinutes: r.late_minutes || 0,
-});
-
-const mapRequest = (r) => ({
-  id: r.id, uid: r.uid, name: r.name, code: r.code, type: r.type, leaveKind: r.leave_kind,
-  startDate: r.start_date, endDate: r.end_date, days: r.days == null ? null : Number(r.days),
-  permKind: r.perm_kind, permDate: r.perm_date, minutes: r.minutes, amount: r.amount == null ? null : Number(r.amount),
-  note: r.note || '', status: r.status, requestedAt: r.requested_at, decidedAt: r.decided_at, decisionNote: r.decision_note || '',
-});
-
-const mapDoc = (r) => ({
-  id: r.id, uid: r.uid, kind: r.kind, title: r.title || '', number: r.number || '', issueDate: r.issue_date,
-  expiryDate: r.expiry_date, filePath: r.file_path, notes: r.notes || '', createdAt: r.created_at,
-});
-
-const mapAttendance = (r) => ({
-  id: r.id, uid: r.uid, name: r.name, code: r.code, siteId: r.site_id, siteName: r.site_name, date: r.date,
-  status: r.status, checkInAt: r.check_in_at, checkOutAt: r.check_out_at, checkIn: point(r.check_in),
-  checkOut: point(r.check_out), durationMinutes: r.duration_minutes, late: r.late, lateMinutes: r.late_minutes,
-  nonWorkday: r.non_workday, flags: r.flags || [],
-});
-
-const SETTINGS_MAP = {
-  companyName: 'company_name', workStart: 'work_start', workEnd: 'work_end', graceMinutes: 'grace_minutes',
-  workDays: 'work_days', maxAccuracy: 'max_accuracy', missedAlertTime: 'missed_alert_time',
-  dailySummaryTime: 'daily_summary_time', selfieRequired: 'selfie_required',
-  allowCheckoutOutside: 'allow_checkout_outside', selfieRetentionDays: 'selfie_retention_days',
-  allowDeviceAuth: 'allow_device_auth',
-};
-const mapSettings = (r) =>
-  Object.fromEntries(Object.entries(SETTINGS_MAP).filter(([, col]) => r && col in r).map(([k, col]) => [k, r[col]]));
-const unmapSettings = (o) =>
-  Object.fromEntries(Object.entries(o).filter(([k]) => SETTINGS_MAP[k]).map(([k, v]) => [SETTINGS_MAP[k], v]));
-
-/* ---------------- auth ---------------- */
-
-const signIn = (email, password) =>
-  sb.auth.signInWithPassword({ email, password }).then(({ error }) => {
-    if (error) throw error;
-  });
-const signOut = () => sb.auth.signOut();
-const resetPasswordEmail = (email) =>
-  sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(must);
-const setNewPassword = (password) => sb.auth.updateUser({ password }).then(must);
-
-/** cb(user|null, event) */
-function onAuth(cb) {
-  const { data } = sb.auth.onAuthStateChange((event, session) => cb(session?.user ?? null, event));
-  return () => data.subscription.unsubscribe();
-}
-
-async function isAdmin(uid) {
-  const { data } = await sb.from('profiles').select('role, active').eq('id', uid).maybeSingle();
-  return data?.role === 'admin' && data.active === true;
-}
-
-/** Calls the `api/admin` Edge Function route. Throws Error with the Arabic message from the server. */
-async function fn(action, params = {}) {
-  const { data, error } = await sb.functions.invoke('api/admin', { body: { action, ...params } });
-  if (error) {
-    let msg = error.message;
-    try {
-      const body = await error.context?.json();
-      if (body?.error) msg = body.error;
-    } catch {
-      /* not json */
-    }
-    throw new Error(msg || 'تعذّر تنفيذ العملية');
-  }
-  return data;
-}
-
-/* ---------------- data ---------------- */
-
-const listSites = async () => must(await sb.from('sites').select('*').order('name')).map(mapSite);
-
-async function saveSite(id, s) {
-  const row = { name: s.name, address: s.address, lat: s.lat, lng: s.lng, radius: s.radius, active: s.active, updated_at: new Date().toISOString() };
-  if (id) must(await sb.from('sites').update(row).eq('id', id));
-  else must(await sb.from('sites').insert(row));
-}
-const deleteSite = async (id) => must(await sb.from('sites').delete().eq('id', id));
-
-const listEngineers = async () =>
-  must(await sb.from('profiles').select('*').eq('role', 'engineer').order('name')).map(mapEngineer);
-
-async function updateEngineer(id, patch) {
-  const row = {};
-  if ('name' in patch) row.name = patch.name;
-  if ('phone' in patch) row.phone = patch.phone;
-  if ('siteIds' in patch) row.site_ids = patch.siteIds;
-  if ('deviceId' in patch) row.device_id = patch.deviceId;
-  if ('missionsAllowed' in patch) row.missions_allowed = patch.missionsAllowed === true;
-  must(await sb.from('profiles').update(row).eq('id', id));
-}
-
-const getSettings = async () => mapSettings(must(await sb.from('settings').select('*').eq('id', 1).single()));
-const saveSettings = async (s) => must(await sb.from('settings').update(unmapSettings(s)).eq('id', 1));
-
-const getChatIds = async () =>
-  must(await sb.from('settings_private').select('telegram_chat_ids').eq('id', 1).single()).telegram_chat_ids || '';
-const saveChatIds = async (v) =>
-  must(await sb.from('settings_private').update({ telegram_chat_ids: v }).eq('id', 1));
-
-const attendanceOn = async (date) =>
-  must(await sb.from('attendance').select('*').eq('date', date)).map(mapAttendance);
-
-async function attendanceRange(from, to) {
-  const out = [];
-  const page = 1000;
-  for (let i = 0; i < 50; i++) {
-    const rows = must(
-      await sb.from('attendance').select('*').gte('date', from).lte('date', to)
-        .order('date').order('check_in_at').range(i * page, i * page + page - 1)
-    );
-    out.push(...rows);
-    if (rows.length < page) break;
-  }
-  return out.map(mapAttendance);
-}
-
-const listAttempts = async (n = 300) =>
-  must(await sb.from('attempts').select('*').order('created_at', { ascending: false }).limit(n)).map((r) => ({
-    ...r, createdAt: r.created_at,
-  }));
-
-/** Missions from `from` (YYYY-MM-DD) on, plus anything still waiting for a decision. */
-async function listMissions(from) {
-  const [recent, open] = await Promise.all([
-    sb.from('missions').select('*').gte('date', from).order('requested_at', { ascending: false }).limit(1000),
-    sb.from('missions').select('*').in('status', ['pending', 'approved', 'active']).order('requested_at'),
-  ]);
-  const byId = new Map();
-  [...must(open), ...must(recent)].forEach((r) => byId.set(r.id, r));
-  return [...byId.values()].map(mapMission);
-}
-
-async function pendingMissionsCount() {
-  const { count, error } = await sb.from('missions').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-  return error ? 0 : count || 0;
-}
-
-/* ---------------- HR & payroll (admin only) ---------------- */
-
-const num = (v) => (v == null || v === '' ? null : Number(v));
-
-const mapHr = (r) => ({
-  uid: r.uid, jobTitle: r.job_title || '', department: r.department || '', section: r.section || '', hireDate: r.hire_date, birthDate: r.birth_date, insured: r.insured !== false,
-  insuranceWage: num(r.insurance_wage), taxExempt: r.tax_exempt === true, leaveOpening: Number(r.leave_opening || 0),
-  leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
-  probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
-  probationNote: r.probation_note || '', probationDecided: r.probation_decided || null,
-});
-const mapSalary = (r) => ({
-  id: r.id, uid: r.uid, effectiveDate: r.effective_date, basicSalary: Number(r.basic_salary), allowances: Number(r.allowances || 0),
-  note: r.note || '', createdAt: r.created_at,
-});
-const mapLeave = (r) => ({
-  id: r.id, uid: r.uid, kind: r.kind, startDate: r.start_date, endDate: r.end_date, days: Number(r.days), note: r.note || '',
-});
-const PS_MAP = {
-  otMultiplier: 'ot_multiplier', dayDivisor: 'day_divisor', deductAbsence: 'deduct_absence', deductLate: 'deduct_late',
-  insuranceEnabled: 'insurance_enabled', insuranceRate: 'insurance_rate', insuranceMin: 'insurance_min',
-  insuranceMax: 'insurance_max', taxEnabled: 'tax_enabled', taxPersonalExemption: 'tax_personal_exemption',
-  martyrsRate: 'martyrs_rate',
-};
-const mapPs = (r) =>
-  Object.fromEntries(Object.entries(PS_MAP).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])]));
-
-async function loadHr() {
-  const [h, s, l, p] = await Promise.all([
-    sb.from('hr_employees').select('*'),
-    sb.from('salary_changes').select('*').order('effective_date'),
-    sb.from('leaves').select('*').order('start_date', { ascending: false }),
-    sb.from('payroll_settings').select('*').eq('id', 1).maybeSingle(),
-  ]);
-  if (h.error && /relation|does not exist|schema cache/i.test(h.error.message || '')) {
-    return { hr: [], salaries: [], leaves: [], payrollSettings: null, missing: true };
-  }
-  return {
-    hr: must(h).map(mapHr),
-    salaries: must(s).map(mapSalary),
-    leaves: must(l).map(mapLeave),
-    payrollSettings: p.data ? mapPs(p.data) : null,
-    missing: false,
-  };
-}
-
-async function saveHr(uid, o) {
-  const row = {
-    uid, job_title: o.jobTitle ?? '', department: o.department ?? '', section: o.section ?? '', hire_date: o.hireDate || null, birth_date: o.birthDate || null,
-    insured: o.insured !== false, insurance_wage: o.insuranceWage || null, tax_exempt: o.taxExempt === true,
-    leave_opening: Number(o.leaveOpening || 0), leave_days_override: o.leaveDaysOverride ?? null, notes: o.notes ?? '',
-    updated_at: new Date().toISOString(),
-  };
-  if (o.probationMonths != null) row.probation_months = Number(o.probationMonths);
-  must(await sb.from('hr_employees').upsert(row));
-}
-/** Probation decision: result 'confirmed' | 'not_confirmed' | null (undo). */
-async function saveProbation(uid, result, note) {
-  must(await sb.from('hr_employees').upsert({
-    uid, probation_result: result, probation_note: note || '', updated_at: new Date().toISOString(),
-    probation_decided: result ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) : null,
-  }));
-}
-
-/* ---------------- performance evaluations ---------------- */
-
-const mapCriterion = (r) => ({
-  id: r.id, scopeType: r.scope_type, scopeValue: r.scope_value || '', name: r.name, description: r.description || '',
-  weight: Number(r.weight), sort: r.sort || 0, active: r.active !== false,
-});
-const mapEvaluation = (r) => ({
-  id: r.id, uid: r.uid, period: r.period, evalDate: r.eval_date, evaluator: r.evaluator || '', scores: r.scores || [],
-  total: Number(r.total || 0), grade: r.grade || '', strengths: r.strengths || '', improvements: r.improvements || '',
-  recommendation: r.recommendation || '', notes: r.notes || '', createdAt: r.created_at,
-});
-const listCriteria = async () =>
-  must(await sb.from('eval_criteria').select('*').order('sort').order('created_at')).map(mapCriterion);
-async function saveCriterion(id, c) {
-  const row = { scope_type: c.scopeType, scope_value: c.scopeType === 'all' ? '' : c.scopeValue || '', name: c.name,
-    description: c.description || '', weight: Number(c.weight), sort: Number(c.sort || 0), active: c.active !== false };
-  return id ? must(await sb.from('eval_criteria').update(row).eq('id', id)) : must(await sb.from('eval_criteria').insert(row));
-}
-const deleteCriterion = async (id) => must(await sb.from('eval_criteria').delete().eq('id', id));
-async function listEvaluations(uid) {
-  let q = sb.from('evaluations').select('*').order('eval_date', { ascending: false });
-  if (uid) q = q.eq('uid', uid);
-  return must(await q.limit(2000)).map(mapEvaluation);
-}
-async function saveEvaluation(id, e) {
-  const row = { uid: e.uid, period: e.period, eval_date: e.evalDate, evaluator: e.evaluator || '', scores: e.scores,
-    total: e.total, grade: e.grade, strengths: e.strengths || '', improvements: e.improvements || '',
-    recommendation: e.recommendation || '', notes: e.notes || '' };
-  return id ? must(await sb.from('evaluations').update(row).eq('id', id)) : must(await sb.from('evaluations').insert(row));
-}
-const deleteEvaluation = async (id) => must(await sb.from('evaluations').delete().eq('id', id));
-
-/* ---------------- recruitment / interviews ---------------- */
-
-const mapInterview = (r) => ({
-  id: r.id, candidateName: r.candidate_name, phone: r.phone || '', jobTitle: r.job_title || '', department: r.department || '',
-  interviewDate: r.interview_date, interviewer: r.interviewer || '', status: r.status, rejectReason: r.reject_reason || '',
-  offeredSalary: num(r.offered_salary), expectedSalary: num(r.expected_salary), contactResult: r.contact_result || '',
-  rating: r.rating || null, cvPath: r.cv_path || null, notes: r.notes || '', createdAt: r.created_at, updatedAt: r.updated_at,
-});
-const listInterviews = async () =>
-  must(await sb.from('interviews').select('*').order('interview_date', { ascending: false, nullsFirst: true }).limit(3000)).map(mapInterview);
-async function saveInterview(id, o, file) {
-  let cvPath = o.cvPath || null;
-  if (file) {
-    const clean = file.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'cv';
-    cvPath = `interviews/${Date.now()}-${clean}`;
-    must(await sb.storage.from('hr-docs').upload(cvPath, file, { contentType: file.type || undefined, upsert: false }));
-    if (o.cvPath && o.cvPath !== cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
-  }
-  const row = {
-    candidate_name: o.candidateName, phone: o.phone || '', job_title: o.jobTitle || '', department: o.department || '',
-    interview_date: o.interviewDate || null, interviewer: o.interviewer || '', status: o.status,
-    reject_reason: o.status === 'rejected' ? o.rejectReason || '' : o.rejectReason || '',
-    offered_salary: o.offeredSalary ?? null, expected_salary: o.expectedSalary ?? null, contact_result: o.contactResult || '',
-    rating: o.rating || null, cv_path: cvPath, notes: o.notes || '', updated_at: new Date().toISOString(),
-  };
-  return id ? must(await sb.from('interviews').update(row).eq('id', id)) : must(await sb.from('interviews').insert(row));
-}
-async function deleteInterview(o) {
-  if (o.cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
-  return must(await sb.from('interviews').delete().eq('id', o.id));
-}
-const addSalaryChange = async (uid, c) =>
-  must(await sb.from('salary_changes').insert({
-    uid, effective_date: c.effectiveDate, basic_salary: c.basicSalary, allowances: c.allowances || 0, note: c.note || '',
-  }));
-const deleteSalaryChange = async (id) => must(await sb.from('salary_changes').delete().eq('id', id));
-const addLeave = async (uid, l) =>
-  must(await sb.from('leaves').insert({
-    uid, kind: l.kind, start_date: l.startDate, end_date: l.endDate, days: l.days, note: l.note || '',
-  }));
-const deleteLeave = async (id) => must(await sb.from('leaves').delete().eq('id', id));
-
-const savePayrollSettings = async (o) =>
-  must(await sb.from('payroll_settings').update(
-    Object.fromEntries(Object.entries(o).filter(([k]) => PS_MAP[k]).map(([k, v]) => [PS_MAP[k], v]))
-  ).eq('id', 1));
-
-const listAdjustments = async (month) =>
-  must(await sb.from('payroll_adjustments').select('*').eq('month', month)).map((r) => ({
-    uid: r.uid, month: r.month, bonus: Number(r.bonus || 0), deduction: Number(r.deduction || 0),
-    advance: Number(r.advance || 0), note: r.note || '',
-  }));
-const saveAdjustment = async (uid, month, a) =>
-  must(await sb.from('payroll_adjustments').upsert({
-    uid, month, bonus: a.bonus || 0, deduction: a.deduction || 0, advance: a.advance || 0, note: a.note || '',
-    updated_at: new Date().toISOString(),
-  }));
-
-async function attendanceForUser(uid, from, to) {
-  const out = [];
-  for (let i = 0; i < 50; i++) {
-    const rows = must(
-      await sb.from('attendance').select('*').eq('uid', uid).gte('date', from).lte('date', to)
-        .order('date').range(i * 1000, i * 1000 + 999)
-    );
-    out.push(...rows);
-    if (rows.length < 1000) break;
-  }
-  return out.map(mapAttendance);
-}
-
-const missionsBetween = async (from, to, uid) => {
-  let q = sb.from('missions').select('*').gte('date', from).lte('date', to).in('status', ['active', 'done']);
-  if (uid) q = q.eq('uid', uid);
-  return must(await q.limit(5000)).map(mapMission);
-};
-
-/* ---------------- employee requests (leave / permission / advance) ---------------- */
-
-/** Requests from `from` (YYYY-MM-DD) on, plus every pending one. */
-async function listRequests(from) {
-  const [recent, open] = await Promise.all([
-    sb.from('requests').select('*').gte('requested_at', from).order('requested_at', { ascending: false }).limit(1000),
-    sb.from('requests').select('*').eq('status', 'pending').order('requested_at'),
-  ]);
-  const byId = new Map();
-  [...must(open), ...must(recent)].forEach((r) => byId.set(r.id, r));
-  return [...byId.values()].map(mapRequest);
-}
-async function pendingRequestsCount() {
-  const { count, error } = await sb.from('requests').select('id', { count: 'exact', head: true }).eq('status', 'pending');
-  return error ? 0 : count || 0;
-}
-/** Approved permissions between two dates (used to excuse late minutes / early leave). */
-async function approvedPermissions(from, to, uid) {
-  let q = sb.from('requests').select('*').eq('type', 'permission').eq('status', 'approved').gte('perm_date', from).lte('perm_date', to);
-  if (uid) q = q.eq('uid', uid);
-  const { data, error } = await q.limit(5000);
-  return error ? [] : data.map(mapRequest);
-}
-
-/* ---------------- employee documents & contracts ---------------- */
-
-async function listDocs(uid) {
-  let q = sb.from('employee_documents').select('*').order('expiry_date', { ascending: true, nullsFirst: false });
-  if (uid) q = q.eq('uid', uid);
-  return must(await q.limit(2000)).map(mapDoc);
-}
-/** Documents that expire before `until` (YYYY-MM-DD), including expired ones. */
-async function expiringDocs(until) {
-  const { data, error } = await sb.from('employee_documents').select('*').not('expiry_date', 'is', null)
-    .lte('expiry_date', until).order('expiry_date');
-  return error ? [] : data.map(mapDoc);
-}
-async function saveDoc(id, uid, d, file) {
-  let filePath = d.filePath || null;
-  if (file) {
-    const clean = file.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'file';
-    filePath = `${uid}/${Date.now()}-${clean}`;
-    must(await sb.storage.from('hr-docs').upload(filePath, file, { contentType: file.type || undefined, upsert: false }));
-    if (d.filePath && d.filePath !== filePath) await sb.storage.from('hr-docs').remove([d.filePath]);
-  }
-  const row = {
-    uid, kind: d.kind, title: d.title || '', number: d.number || '', issue_date: d.issueDate || null,
-    expiry_date: d.expiryDate || null, notes: d.notes || '', file_path: filePath,
-  };
-  return id
-    ? must(await sb.from('employee_documents').update(row).eq('id', id))
-    : must(await sb.from('employee_documents').insert(row));
-}
-async function deleteDoc(d) {
-  if (d.filePath) await sb.storage.from('hr-docs').remove([d.filePath]);
-  return must(await sb.from('employee_documents').delete().eq('id', d.id));
-}
-async function docUrl(path) {
-  if (!path) return null;
-  const { data } = await sb.storage.from('hr-docs').createSignedUrl(path, 600);
-  return data?.signedUrl || null;
-}
-
-/* ---------------- «مهامي» — the owner's personal tasks ---------------- */
-
-const mapTask = (r) => ({
-  id: r.id, title: r.title, details: r.details || '', requestedBy: r.requested_by || '', priority: r.priority || 'normal',
-  dueDate: r.due_date, remindAt: r.remind_at, reminded: r.reminded === true, done: r.done === true, doneAt: r.done_at,
-  createdAt: r.created_at,
-});
-/** Every open task + tasks finished since `doneSince` (ISO). */
-async function listTasks(doneSince) {
-  const [open, done] = await Promise.all([
-    sb.from('owner_tasks').select('*').eq('done', false).order('due_date').limit(2000),
-    sb.from('owner_tasks').select('*').eq('done', true).gte('done_at', doneSince).order('done_at', { ascending: false }).limit(1000),
-  ]);
-  return [...must(open), ...must(done)].map(mapTask);
-}
-async function saveTask(id, t) {
-  const row = {
-    title: t.title, details: t.details || '', requested_by: t.requestedBy || '', priority: t.priority || 'normal',
-    due_date: t.dueDate, remind_at: t.remindAt || null,
-  };
-  if ('remindAt' in t) row.reminded = false; // a new / changed reminder fires again
-  return id ? must(await sb.from('owner_tasks').update(row).eq('id', id)) : must(await sb.from('owner_tasks').insert(row));
-}
-const setTaskDone = async (id, done) =>
-  must(await sb.from('owner_tasks').update({ done, done_at: done ? new Date().toISOString() : null }).eq('id', id));
-const moveTask = async (id, dueDate) => must(await sb.from('owner_tasks').update({ due_date: dueDate }).eq('id', id));
-const deleteTask = async (id) => must(await sb.from('owner_tasks').delete().eq('id', id));
-
-const urlCache = new Map();
-async function selfieUrl(path) {
-  if (!path) return null;
-  if (!urlCache.has(path)) {
-    urlCache.set(path, sb.storage.from('selfies').createSignedUrl(path, 3600).then(({ data }) => data?.signedUrl || null));
-  }
-  return urlCache.get(path);
-}
-
-/** Live updates: calls cb() whenever rows of `table` change. Returns an unsubscribe function. */
-function watch(table, cb) {
-  const ch = sb
-    .channel(`watch-${table}-${Math.random().toString(36).slice(2)}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table }, () => cb())
-    .subscribe();
-  return () => sb.removeChannel(ch);
-}
-
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, isAdmin, fn, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch };
 })();
 
 // ===== js/ui.js =====
@@ -1020,7 +583,14 @@ function flagBadges(flags = []) {
 
 /* ---------- toasts ---------- */
 
+const toastMute = { until: 0 };
+/** Hide success messages for a moment (staff edits are queued, not saved). */
+const muteOkToasts = (ms) => {
+  toastMute.until = Date.now() + ms;
+};
+
 function toast(message, kind = '') {
+  if (kind === 'ok' && Date.now() < toastMute.until) return;
   const box = document.getElementById('toasts');
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
@@ -1160,7 +730,550 @@ function mapsLink(lat, lng, label = 'خريطة') {
   return `<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${esc(label)}</a>`;
 }
 
-return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, badge, flagBadges, toast, modal, confirmDialog, withBusy, icon, mapsLink };
+return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, badge, flagBadges, muteOkToasts, toast, modal, confirmDialog, withBusy, icon, mapsLink };
+})();
+
+// ===== js/api.js =====
+const __m_js_api = (() => {
+const { SUPABASE_URL, SUPABASE_KEY } = __m_js_config;
+const { toast, muteOkToasts } = __m_js_ui;
+// Data layer: everything the dashboard needs from Supabase, mapped to simple camelCase objects.
+
+
+
+const configured = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_KEY.includes('YOUR-');
+
+const sb = createClient(
+  configured ? SUPABASE_URL : 'https://placeholder.supabase.co',
+  configured ? SUPABASE_KEY : 'placeholder',
+  { auth: { persistSession: true, autoRefreshToken: true } }
+);
+
+const must = ({ data, error }) => {
+  if (error) throw new Error(error.message || 'حدث خطأ في قاعدة البيانات');
+  return data;
+};
+
+/* ---------------- mappers ---------------- */
+
+const point = (p) =>
+  p ? { lat: p.lat, lng: p.lng, accuracy: p.accuracy, distance: p.distance, selfiePath: p.selfie_path } : null;
+
+const mapSite = (r) => ({
+  id: r.id, name: r.name, address: r.address, lat: r.lat, lng: r.lng, radius: r.radius, active: r.active,
+});
+
+const mapEngineer = (r) => ({
+  id: r.id, name: r.name, code: r.code, phone: r.phone, siteIds: r.site_ids || [], active: r.active,
+  deviceId: r.device_id, createdAt: r.created_at, role: r.role, missionsAllowed: r.missions_allowed === true,
+});
+
+const mapMission = (r) => ({
+  id: r.id, uid: r.uid, name: r.name, code: r.code, destination: r.destination, purpose: r.purpose,
+  status: r.status, date: r.date, requestedAt: r.requested_at, decidedAt: r.decided_at, decisionNote: r.decision_note,
+  startedAt: r.started_at, start: point(r.start_point), endedAt: r.ended_at, end: point(r.end_point),
+  durationMinutes: r.duration_minutes, flags: r.flags || [],
+  destLat: r.dest_lat ?? null, destLng: r.dest_lng ?? null, destRadius: r.dest_radius ?? 200,
+  late: r.late === true, lateMinutes: r.late_minutes || 0,
+});
+
+const mapRequest = (r) => ({
+  id: r.id, uid: r.uid, name: r.name, code: r.code, type: r.type, leaveKind: r.leave_kind,
+  startDate: r.start_date, endDate: r.end_date, days: r.days == null ? null : Number(r.days),
+  permKind: r.perm_kind, permDate: r.perm_date, minutes: r.minutes, amount: r.amount == null ? null : Number(r.amount),
+  note: r.note || '', status: r.status, requestedAt: r.requested_at, decidedAt: r.decided_at, decisionNote: r.decision_note || '',
+});
+
+const mapDoc = (r) => ({
+  id: r.id, uid: r.uid, kind: r.kind, title: r.title || '', number: r.number || '', issueDate: r.issue_date,
+  expiryDate: r.expiry_date, filePath: r.file_path, notes: r.notes || '', createdAt: r.created_at,
+});
+
+const mapAttendance = (r) => ({
+  id: r.id, uid: r.uid, name: r.name, code: r.code, siteId: r.site_id, siteName: r.site_name, date: r.date,
+  status: r.status, checkInAt: r.check_in_at, checkOutAt: r.check_out_at, checkIn: point(r.check_in),
+  checkOut: point(r.check_out), durationMinutes: r.duration_minutes, late: r.late, lateMinutes: r.late_minutes,
+  nonWorkday: r.non_workday, flags: r.flags || [],
+});
+
+const SETTINGS_MAP = {
+  companyName: 'company_name', workStart: 'work_start', workEnd: 'work_end', graceMinutes: 'grace_minutes',
+  workDays: 'work_days', maxAccuracy: 'max_accuracy', missedAlertTime: 'missed_alert_time',
+  dailySummaryTime: 'daily_summary_time', selfieRequired: 'selfie_required',
+  allowCheckoutOutside: 'allow_checkout_outside', selfieRetentionDays: 'selfie_retention_days',
+  allowDeviceAuth: 'allow_device_auth',
+};
+const mapSettings = (r) =>
+  Object.fromEntries(Object.entries(SETTINGS_MAP).filter(([, col]) => r && col in r).map(([k, col]) => [k, r[col]]));
+const unmapSettings = (o) =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => SETTINGS_MAP[k]).map(([k, v]) => [SETTINGS_MAP[k], v]));
+
+/* ---------------- auth ---------------- */
+
+const signIn = (email, password) =>
+  sb.auth.signInWithPassword({ email, password }).then(({ error }) => {
+    if (error) throw error;
+  });
+const signOut = () => sb.auth.signOut();
+const resetPasswordEmail = (email) =>
+  sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }).then(must);
+const setNewPassword = (password) => sb.auth.updateUser({ password }).then(must);
+
+/** cb(user|null, event) */
+function onAuth(cb) {
+  const { data } = sb.auth.onAuthStateChange((event, session) => cb(session?.user ?? null, event));
+  return () => data.subscription.unsubscribe();
+}
+
+/** Who is signed in to the dashboard: the owner (admin) or a staff member with limited sections. */
+const access = { uid: null, role: null, name: '', perms: {} };
+const isOwner = () => access.role === 'admin';
+const canView = (section) => isOwner() || !!access.perms[section];
+const canEdit = (section) => isOwner() || access.perms[section] === 'edit';
+
+/** Loads `access`; returns true when the account may open the dashboard. */
+async function loadAccess(uid) {
+  Object.assign(access, { uid, role: null, name: '', perms: {} });
+  const data = must(await sb.from('profiles').select('role, active, name').eq('id', uid).maybeSingle());
+  if (!data?.active) return false;
+  if (data.role === 'admin') {
+    Object.assign(access, { role: 'admin', name: data.name });
+    return true;
+  }
+  if (data.role !== 'staff') return false;
+  const perms = must(await sb.from('staff_permissions').select('section, level').eq('uid', uid));
+  Object.assign(access, { role: 'staff', name: data.name, perms: Object.fromEntries(perms.map((p) => [p.section, p.level])) });
+  return true;
+}
+
+/** Staff edits are never saved directly: they go to the owner for review. */
+async function submit(target, op, rowId, payload, label) {
+  const out = await callAdmin('submitChange', { target, op, rowId: rowId || null, payload, label });
+  toast('أُرسل التعديل للمراجعة، ولن يظهر إلا بعد الموافقة', 'ok');
+  muteOkToasts(3000); // the page's own "saved" message would be misleading
+  return out;
+}
+/** Owner: run the write. Staff: queue it. */
+async function write(target, op, rowId, payload, label, direct) {
+  return access.role === 'staff' ? submit(target, op, rowId, payload, label) : must(await direct());
+}
+const FN_LABELS = { setActive: 'إيقاف / تفعيل موظف', requestDecide: 'رد على طلب موظف', missionDecide: 'رد على مأمورية', createEngineer: 'إضافة موظف جديد' };
+const uploadDir = (dir) => (access.role === 'staff' ? `staff/${access.uid}` : dir);
+
+/** Calls the `api/admin` Edge Function route. Throws Error with the Arabic message from the server. */
+async function fn(action, params = {}) {
+  if (access.role === 'staff' && FN_LABELS[action]) {
+    const { id, uid, ...rest } = params;
+    return submit(`fn:${action}`, 'fn', id || uid, rest, rest.name ? `${FN_LABELS[action]}: ${rest.name}` : FN_LABELS[action]);
+  }
+  return callAdmin(action, params);
+}
+
+async function callAdmin(action, params) {
+  const { data, error } = await sb.functions.invoke('api/admin', { body: { action, ...params } });
+  if (error) {
+    let msg = error.message;
+    try {
+      const body = await error.context?.json();
+      if (body?.error) msg = body.error;
+    } catch {
+      /* not json */
+    }
+    throw new Error(msg || 'تعذّر تنفيذ العملية');
+  }
+  return data;
+}
+
+/* ---------------- data ---------------- */
+
+const listSites = async () => must(await sb.from('sites').select('*').order('name')).map(mapSite);
+
+async function saveSite(id, s) {
+  const row = { name: s.name, address: s.address, lat: s.lat, lng: s.lng, radius: s.radius, active: s.active, updated_at: new Date().toISOString() };
+  const { updated_at: _u, ...proposal } = row;
+  return write('sites', id ? 'update' : 'insert', id, proposal, `موقع: ${s.name}`,
+    () => (id ? sb.from('sites').update(row).eq('id', id) : sb.from('sites').insert(row)));
+}
+const deleteSite = (id) => write('sites', 'delete', id, {}, 'حذف موقع', () => sb.from('sites').delete().eq('id', id));
+
+const listEngineers = async () =>
+  must(await sb.from('profiles').select('*').eq('role', 'engineer').order('name')).map(mapEngineer);
+
+async function updateEngineer(id, patch) {
+  const row = {};
+  if ('name' in patch) row.name = patch.name;
+  if ('phone' in patch) row.phone = patch.phone;
+  if ('siteIds' in patch) row.site_ids = patch.siteIds;
+  if ('deviceId' in patch) row.device_id = patch.deviceId;
+  if ('missionsAllowed' in patch) row.missions_allowed = patch.missionsAllowed === true;
+  return write('profiles', 'update', id, row, `بيانات موظف${patch.name ? `: ${patch.name}` : ''}`, () => sb.from('profiles').update(row).eq('id', id));
+}
+
+const getSettings = async () => mapSettings(must(await sb.from('settings').select('*').eq('id', 1).single()));
+const saveSettings = async (s) => must(await sb.from('settings').update(unmapSettings(s)).eq('id', 1));
+
+const getChatIds = async () =>
+  must(await sb.from('settings_private').select('telegram_chat_ids').eq('id', 1).single()).telegram_chat_ids || '';
+const saveChatIds = async (v) =>
+  must(await sb.from('settings_private').update({ telegram_chat_ids: v }).eq('id', 1));
+
+const attendanceOn = async (date) =>
+  must(await sb.from('attendance').select('*').eq('date', date)).map(mapAttendance);
+
+async function attendanceRange(from, to) {
+  const out = [];
+  const page = 1000;
+  for (let i = 0; i < 50; i++) {
+    const rows = must(
+      await sb.from('attendance').select('*').gte('date', from).lte('date', to)
+        .order('date').order('check_in_at').range(i * page, i * page + page - 1)
+    );
+    out.push(...rows);
+    if (rows.length < page) break;
+  }
+  return out.map(mapAttendance);
+}
+
+const listAttempts = async (n = 300) =>
+  must(await sb.from('attempts').select('*').order('created_at', { ascending: false }).limit(n)).map((r) => ({
+    ...r, createdAt: r.created_at,
+  }));
+
+/** Missions from `from` (YYYY-MM-DD) on, plus anything still waiting for a decision. */
+async function listMissions(from) {
+  const [recent, open] = await Promise.all([
+    sb.from('missions').select('*').gte('date', from).order('requested_at', { ascending: false }).limit(1000),
+    sb.from('missions').select('*').in('status', ['pending', 'approved', 'active']).order('requested_at'),
+  ]);
+  const byId = new Map();
+  [...must(open), ...must(recent)].forEach((r) => byId.set(r.id, r));
+  return [...byId.values()].map(mapMission);
+}
+
+async function pendingMissionsCount() {
+  const { count, error } = await sb.from('missions').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  return error ? 0 : count || 0;
+}
+
+/* ---------------- HR & payroll (admin only) ---------------- */
+
+const num = (v) => (v == null || v === '' ? null : Number(v));
+
+const mapHr = (r) => ({
+  uid: r.uid, jobTitle: r.job_title || '', department: r.department || '', section: r.section || '', hireDate: r.hire_date, birthDate: r.birth_date, insured: r.insured !== false,
+  insuranceWage: num(r.insurance_wage), taxExempt: r.tax_exempt === true, leaveOpening: Number(r.leave_opening || 0),
+  leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
+  probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
+  probationNote: r.probation_note || '', probationDecided: r.probation_decided || null,
+});
+const mapSalary = (r) => ({
+  id: r.id, uid: r.uid, effectiveDate: r.effective_date, basicSalary: Number(r.basic_salary), allowances: Number(r.allowances || 0),
+  note: r.note || '', createdAt: r.created_at,
+});
+const mapLeave = (r) => ({
+  id: r.id, uid: r.uid, kind: r.kind, startDate: r.start_date, endDate: r.end_date, days: Number(r.days), note: r.note || '',
+});
+const PS_MAP = {
+  otMultiplier: 'ot_multiplier', dayDivisor: 'day_divisor', deductAbsence: 'deduct_absence', deductLate: 'deduct_late',
+  insuranceEnabled: 'insurance_enabled', insuranceRate: 'insurance_rate', insuranceMin: 'insurance_min',
+  insuranceMax: 'insurance_max', taxEnabled: 'tax_enabled', taxPersonalExemption: 'tax_personal_exemption',
+  martyrsRate: 'martyrs_rate',
+};
+const mapPs = (r) =>
+  Object.fromEntries(Object.entries(PS_MAP).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])]));
+
+async function loadHr() {
+  const [h, s, l, p] = await Promise.all([
+    access.role === 'staff' ? sb.rpc('staff_hr_employees') : sb.from('hr_employees').select('*'),
+    sb.from('salary_changes').select('*').order('effective_date'),
+    sb.from('leaves').select('*').order('start_date', { ascending: false }),
+    sb.from('payroll_settings').select('*').eq('id', 1).maybeSingle(),
+  ]);
+  if (h.error && /relation|does not exist|schema cache/i.test(h.error.message || '')) {
+    return { hr: [], salaries: [], leaves: [], payrollSettings: null, missing: true };
+  }
+  return {
+    hr: must(h).map(mapHr),
+    salaries: must(s).map(mapSalary),
+    leaves: must(l).map(mapLeave),
+    payrollSettings: p.data ? mapPs(p.data) : null,
+    missing: false,
+  };
+}
+
+async function saveHr(uid, o) {
+  const row = {
+    uid, job_title: o.jobTitle ?? '', department: o.department ?? '', section: o.section ?? '', hire_date: o.hireDate || null, birth_date: o.birthDate || null,
+    insured: o.insured !== false, insurance_wage: o.insuranceWage || null, tax_exempt: o.taxExempt === true,
+    leave_opening: Number(o.leaveOpening || 0), leave_days_override: o.leaveDaysOverride ?? null, notes: o.notes ?? '',
+    updated_at: new Date().toISOString(),
+  };
+  if (o.probationMonths != null) row.probation_months = Number(o.probationMonths);
+  if (access.role === 'staff') {
+    const { uid: _id, insurance_wage: _w, updated_at: _u, ...proposal } = row; // the insurance wage is the owner's
+    return submit('hr_employees', 'update', uid, proposal, 'البيانات الوظيفية');
+  }
+  must(await sb.from('hr_employees').upsert(row));
+}
+/** Probation decision: result 'confirmed' | 'not_confirmed' | null (undo). */
+async function saveProbation(uid, result, note) {
+  const row = {
+    probation_result: result, probation_note: note || '',
+    probation_decided: result ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) : null,
+  };
+  return write('hr_employees', 'update', uid, row, 'قرار فترة الاختبار',
+    () => sb.from('hr_employees').upsert({ uid, ...row, updated_at: new Date().toISOString() }));
+}
+
+/* ---------------- performance evaluations ---------------- */
+
+const mapCriterion = (r) => ({
+  id: r.id, scopeType: r.scope_type, scopeValue: r.scope_value || '', name: r.name, description: r.description || '',
+  weight: Number(r.weight), sort: r.sort || 0, active: r.active !== false,
+});
+const mapEvaluation = (r) => ({
+  id: r.id, uid: r.uid, period: r.period, evalDate: r.eval_date, evaluator: r.evaluator || '', scores: r.scores || [],
+  total: Number(r.total || 0), grade: r.grade || '', strengths: r.strengths || '', improvements: r.improvements || '',
+  recommendation: r.recommendation || '', notes: r.notes || '', createdAt: r.created_at,
+});
+const listCriteria = async () =>
+  must(await sb.from('eval_criteria').select('*').order('sort').order('created_at')).map(mapCriterion);
+async function saveCriterion(id, c) {
+  const row = { scope_type: c.scopeType, scope_value: c.scopeType === 'all' ? '' : c.scopeValue || '', name: c.name,
+    description: c.description || '', weight: Number(c.weight), sort: Number(c.sort || 0), active: c.active !== false };
+  return write('eval_criteria', id ? 'update' : 'insert', id, row, `بند تقييم: ${c.name}`,
+    () => (id ? sb.from('eval_criteria').update(row).eq('id', id) : sb.from('eval_criteria').insert(row)));
+}
+const deleteCriterion = (id) => write('eval_criteria', 'delete', id, {}, 'حذف بند تقييم', () => sb.from('eval_criteria').delete().eq('id', id));
+async function listEvaluations(uid) {
+  let q = sb.from('evaluations').select('*').order('eval_date', { ascending: false });
+  if (uid) q = q.eq('uid', uid);
+  return must(await q.limit(2000)).map(mapEvaluation);
+}
+async function saveEvaluation(id, e) {
+  const row = { uid: e.uid, period: e.period, eval_date: e.evalDate, evaluator: e.evaluator || '', scores: e.scores,
+    total: e.total, grade: e.grade, strengths: e.strengths || '', improvements: e.improvements || '',
+    recommendation: e.recommendation || '', notes: e.notes || '' };
+  return write('evaluations', id ? 'update' : 'insert', id, row, `تقييم أداء — ${e.period}`,
+    () => (id ? sb.from('evaluations').update(row).eq('id', id) : sb.from('evaluations').insert(row)));
+}
+const deleteEvaluation = (id) => write('evaluations', 'delete', id, {}, 'حذف تقييم أداء', () => sb.from('evaluations').delete().eq('id', id));
+
+/* ---------------- recruitment / interviews ---------------- */
+
+const mapInterview = (r) => ({
+  id: r.id, candidateName: r.candidate_name, phone: r.phone || '', jobTitle: r.job_title || '', department: r.department || '',
+  interviewDate: r.interview_date, interviewer: r.interviewer || '', status: r.status, rejectReason: r.reject_reason || '',
+  offeredSalary: num(r.offered_salary), expectedSalary: num(r.expected_salary), contactResult: r.contact_result || '',
+  rating: r.rating || null, cvPath: r.cv_path || null, notes: r.notes || '', createdAt: r.created_at, updatedAt: r.updated_at,
+});
+const listInterviews = async () =>
+  must(await sb.from('interviews').select('*').order('interview_date', { ascending: false, nullsFirst: true }).limit(3000)).map(mapInterview);
+async function saveInterview(id, o, file) {
+  let cvPath = o.cvPath || null;
+  if (file) {
+    const clean = file.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'cv';
+    cvPath = `${uploadDir('interviews')}/${Date.now()}-${clean}`;
+    must(await sb.storage.from('hr-docs').upload(cvPath, file, { contentType: file.type || undefined, upsert: false }));
+    if (isOwner() && o.cvPath && o.cvPath !== cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
+  }
+  const row = {
+    candidate_name: o.candidateName, phone: o.phone || '', job_title: o.jobTitle || '', department: o.department || '',
+    interview_date: o.interviewDate || null, interviewer: o.interviewer || '', status: o.status,
+    reject_reason: o.status === 'rejected' ? o.rejectReason || '' : o.rejectReason || '',
+    offered_salary: o.offeredSalary ?? null, expected_salary: o.expectedSalary ?? null, contact_result: o.contactResult || '',
+    rating: o.rating || null, cv_path: cvPath, notes: o.notes || '', updated_at: new Date().toISOString(),
+  };
+  const { updated_at: _u, ...proposal } = row;
+  return write('interviews', id ? 'update' : 'insert', id, proposal, `متقدم لوظيفة: ${o.candidateName}`,
+    () => (id ? sb.from('interviews').update(row).eq('id', id) : sb.from('interviews').insert(row)));
+}
+async function deleteInterview(o) {
+  if (isOwner() && o.cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
+  return write('interviews', 'delete', o.id, {}, `حذف متقدم: ${o.candidateName}`, () => sb.from('interviews').delete().eq('id', o.id));
+}
+const addSalaryChange = async (uid, c) =>
+  must(await sb.from('salary_changes').insert({
+    uid, effective_date: c.effectiveDate, basic_salary: c.basicSalary, allowances: c.allowances || 0, note: c.note || '',
+  }));
+const deleteSalaryChange = async (id) => must(await sb.from('salary_changes').delete().eq('id', id));
+const addLeave = (uid, l) => {
+  const row = { uid, kind: l.kind, start_date: l.startDate, end_date: l.endDate, days: l.days, note: l.note || '' };
+  return write('leaves', 'insert', null, row, 'تسجيل إجازة', () => sb.from('leaves').insert(row));
+};
+const deleteLeave = (id) => write('leaves', 'delete', id, {}, 'حذف إجازة', () => sb.from('leaves').delete().eq('id', id));
+
+const savePayrollSettings = async (o) =>
+  must(await sb.from('payroll_settings').update(
+    Object.fromEntries(Object.entries(o).filter(([k]) => PS_MAP[k]).map(([k, v]) => [PS_MAP[k], v]))
+  ).eq('id', 1));
+
+const listAdjustments = async (month) =>
+  must(await sb.from('payroll_adjustments').select('*').eq('month', month)).map((r) => ({
+    uid: r.uid, month: r.month, bonus: Number(r.bonus || 0), deduction: Number(r.deduction || 0),
+    advance: Number(r.advance || 0), note: r.note || '',
+  }));
+const saveAdjustment = async (uid, month, a) =>
+  must(await sb.from('payroll_adjustments').upsert({
+    uid, month, bonus: a.bonus || 0, deduction: a.deduction || 0, advance: a.advance || 0, note: a.note || '',
+    updated_at: new Date().toISOString(),
+  }));
+
+async function attendanceForUser(uid, from, to) {
+  const out = [];
+  for (let i = 0; i < 50; i++) {
+    const rows = must(
+      await sb.from('attendance').select('*').eq('uid', uid).gte('date', from).lte('date', to)
+        .order('date').range(i * 1000, i * 1000 + 999)
+    );
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out.map(mapAttendance);
+}
+
+const missionsBetween = async (from, to, uid) => {
+  let q = sb.from('missions').select('*').gte('date', from).lte('date', to).in('status', ['active', 'done']);
+  if (uid) q = q.eq('uid', uid);
+  return must(await q.limit(5000)).map(mapMission);
+};
+
+/* ---------------- employee requests (leave / permission / advance) ---------------- */
+
+/** Requests from `from` (YYYY-MM-DD) on, plus every pending one. */
+async function listRequests(from) {
+  const [recent, open] = await Promise.all([
+    sb.from('requests').select('*').gte('requested_at', from).order('requested_at', { ascending: false }).limit(1000),
+    sb.from('requests').select('*').eq('status', 'pending').order('requested_at'),
+  ]);
+  const byId = new Map();
+  [...must(open), ...must(recent)].forEach((r) => byId.set(r.id, r));
+  return [...byId.values()].map(mapRequest);
+}
+async function pendingRequestsCount() {
+  const { count, error } = await sb.from('requests').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  return error ? 0 : count || 0;
+}
+/** Approved permissions between two dates (used to excuse late minutes / early leave). */
+async function approvedPermissions(from, to, uid) {
+  let q = sb.from('requests').select('*').eq('type', 'permission').eq('status', 'approved').gte('perm_date', from).lte('perm_date', to);
+  if (uid) q = q.eq('uid', uid);
+  const { data, error } = await q.limit(5000);
+  return error ? [] : data.map(mapRequest);
+}
+
+/* ---------------- employee documents & contracts ---------------- */
+
+async function listDocs(uid) {
+  let q = sb.from('employee_documents').select('*').order('expiry_date', { ascending: true, nullsFirst: false });
+  if (uid) q = q.eq('uid', uid);
+  return must(await q.limit(2000)).map(mapDoc);
+}
+/** Documents that expire before `until` (YYYY-MM-DD), including expired ones. */
+async function expiringDocs(until) {
+  const { data, error } = await sb.from('employee_documents').select('*').not('expiry_date', 'is', null)
+    .lte('expiry_date', until).order('expiry_date');
+  return error ? [] : data.map(mapDoc);
+}
+async function saveDoc(id, uid, d, file) {
+  let filePath = d.filePath || null;
+  if (file) {
+    const clean = file.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'file';
+    filePath = `${uploadDir(uid)}/${Date.now()}-${clean}`;
+    must(await sb.storage.from('hr-docs').upload(filePath, file, { contentType: file.type || undefined, upsert: false }));
+    if (isOwner() && d.filePath && d.filePath !== filePath) await sb.storage.from('hr-docs').remove([d.filePath]);
+  }
+  const row = {
+    uid, kind: d.kind, title: d.title || '', number: d.number || '', issue_date: d.issueDate || null,
+    expiry_date: d.expiryDate || null, notes: d.notes || '', file_path: filePath,
+  };
+  return write('employee_documents', id ? 'update' : 'insert', id, row, id ? 'تعديل مستند' : 'إضافة مستند',
+    () => (id ? sb.from('employee_documents').update(row).eq('id', id) : sb.from('employee_documents').insert(row)));
+}
+async function deleteDoc(d) {
+  if (isOwner() && d.filePath) await sb.storage.from('hr-docs').remove([d.filePath]);
+  return write('employee_documents', 'delete', d.id, {}, 'حذف مستند', () => sb.from('employee_documents').delete().eq('id', d.id));
+}
+async function docUrl(path) {
+  if (!path) return null;
+  const { data } = await sb.storage.from('hr-docs').createSignedUrl(path, 600);
+  return data?.signedUrl || null;
+}
+
+/* ---------------- «مهامي» — the owner's personal tasks ---------------- */
+
+const mapTask = (r) => ({
+  id: r.id, title: r.title, details: r.details || '', requestedBy: r.requested_by || '', priority: r.priority || 'normal',
+  dueDate: r.due_date, remindAt: r.remind_at, reminded: r.reminded === true, done: r.done === true, doneAt: r.done_at,
+  createdAt: r.created_at,
+});
+/** Every open task + tasks finished since `doneSince` (ISO). */
+async function listTasks(doneSince) {
+  const [open, done] = await Promise.all([
+    sb.from('owner_tasks').select('*').eq('done', false).order('due_date').limit(2000),
+    sb.from('owner_tasks').select('*').eq('done', true).gte('done_at', doneSince).order('done_at', { ascending: false }).limit(1000),
+  ]);
+  return [...must(open), ...must(done)].map(mapTask);
+}
+async function saveTask(id, t) {
+  const row = {
+    title: t.title, details: t.details || '', requested_by: t.requestedBy || '', priority: t.priority || 'normal',
+    due_date: t.dueDate, remind_at: t.remindAt || null,
+  };
+  if ('remindAt' in t) row.reminded = false; // a new / changed reminder fires again
+  return id ? must(await sb.from('owner_tasks').update(row).eq('id', id)) : must(await sb.from('owner_tasks').insert(row));
+}
+const setTaskDone = async (id, done) =>
+  must(await sb.from('owner_tasks').update({ done, done_at: done ? new Date().toISOString() : null }).eq('id', id));
+const moveTask = async (id, dueDate) => must(await sb.from('owner_tasks').update({ due_date: dueDate }).eq('id', id));
+const deleteTask = async (id) => must(await sb.from('owner_tasks').delete().eq('id', id));
+
+const urlCache = new Map();
+async function selfieUrl(path) {
+  if (!path) return null;
+  if (!urlCache.has(path)) {
+    urlCache.set(path, sb.storage.from('selfies').createSignedUrl(path, 3600).then(({ data }) => data?.signedUrl || null));
+  }
+  return urlCache.get(path);
+}
+
+/** Live updates: calls cb() whenever rows of `table` change. Returns an unsubscribe function. */
+function watch(table, cb) {
+  const ch = sb
+    .channel(`watch-${table}-${Math.random().toString(36).slice(2)}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table }, () => cb())
+    .subscribe();
+  return () => sb.removeChannel(ch);
+}
+
+/* ---------------- staff accounts & review queue ---------------- */
+
+const mapChange = (r) => ({
+  id: r.id, uid: r.uid, author: r.author, section: r.section, target: r.target, op: r.op, rowId: r.row_id, label: r.label || '',
+  before: r.before || {}, payload: r.payload || {}, status: r.status, createdAt: r.created_at, decidedAt: r.decided_at,
+  decisionNote: r.decision_note || '',
+});
+async function listChanges() {
+  const [open, done] = await Promise.all([
+    sb.from('change_requests').select('*').eq('status', 'pending').order('created_at').limit(500),
+    sb.from('change_requests').select('*').neq('status', 'pending').order('decided_at', { ascending: false }).limit(300),
+  ]);
+  return [...must(open), ...must(done)].map(mapChange);
+}
+async function pendingChangesCount() {
+  const { count, error } = await sb.from('change_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+  return error ? 0 : count || 0;
+}
+async function listStaff() {
+  const [people, perms] = await Promise.all([
+    sb.from('profiles').select('id, name, email, active').eq('role', 'staff').order('name'),
+    sb.from('staff_permissions').select('*'),
+  ]);
+  const all = must(perms);
+  return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
+}
+
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/store.js =====
@@ -1571,7 +1684,7 @@ return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey,
 
 // ===== js/pages/today.js =====
 const __m_js_pages_today = (() => {
-const { attendanceOn, watch, selfieUrl, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
+const { canView, attendanceOn, watch, selfieUrl, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
 const { getState, subscribe, hrOf } = __m_js_store;
 const { probationState } = __m_js_hr;
 const { esc, $, todayKey, fmtLongDate, fmtTime, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
@@ -1609,8 +1722,8 @@ function render(page) {
     const names = new Map(getState().engineers.filter((e) => e.active).map((e) => [e.id, e.name]));
     const live = docs.filter((d) => names.has(d.uid));
     const out = [];
-    if (nReq) out.push(`<a class="notice warn" href="#/requests">📥 لديك <b>${nReq}</b> طلب (إجازة / إذن / سلفة) بانتظار ردك ←</a>`);
-    if (nMis) out.push(`<a class="notice warn" href="#/missions">🚗 لديك <b>${nMis}</b> طلب مأمورية بانتظار موافقتك ←</a>`);
+    if (nReq && canView('requests')) out.push(`<a class="notice warn" href="#/requests">📥 لديك <b>${nReq}</b> طلب (إجازة / إذن / سلفة) بانتظار ردك ←</a>`);
+    if (nMis && canView('missions')) out.push(`<a class="notice warn" href="#/missions">🚗 لديك <b>${nMis}</b> طلب مأمورية بانتظار موافقتك ←</a>`);
     const prob = getState().engineers.filter((e) => e.active)
       .map((e) => ({ e, p: probationState(hrOf(e.id), today) }))
       .filter((x) => x.p.state === 'due' || x.p.state === 'overdue');
@@ -3019,7 +3132,7 @@ return { money, monthLabel, serviceText, hrSettings, countFrom, render, openHrMo
 
 // ===== js/pages/engineers.js =====
 const __m_js_pages_engineers = (() => {
-const { fn, updateEngineer, saveHr, addSalaryChange, attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
+const { fn, isOwner, updateEngineer, saveHr, addSalaryChange, attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
 const { getState, subscribe, refresh, hrOf, salariesOf, leavesOf } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, todayKey, fmtHours } = __m_js_ui;
 const { leaveBalance, salaryOn, summarize } = __m_js_hr;
@@ -3302,6 +3415,13 @@ function openEngineerModal(eng) {
         return;
       }
       const code = form.code.value.trim().toUpperCase();
+      if (!isOwner()) {
+        // Staff propose the new employee; the owner approves and gets the password.
+        if (!/^[A-Z0-9_-]{2,20}$/.test(code)) throw new Error('يجب أن يتكون الكود من حروف إنجليزية أو أرقام (من 2 إلى 20 حرفًا).');
+        const hr = { job_title: form.jobTitle.value.trim(), department: form.department.value.trim(), section: form.section.value.trim(), hire_date: form.hireDate.value };
+        await fn('createEngineer', { name, code, phone, siteIds, missionsAllowed, hr: Object.fromEntries(Object.entries(hr).filter(([, v]) => v)) });
+        return;
+      }
       const password = form.password.value;
       const created = await fn('createEngineer', { name, code, phone, password, siteIds });
       if (missionsAllowed && created?.uid) await updateEngineer(created.uid, { missionsAllowed: true });
@@ -3377,7 +3497,7 @@ function exportEmployees(list, groups) {
   XLSX.writeFile(wb, `الموظفون_${today}.xlsx`);
 }
 
-return { render };
+return { render, genPassword };
 })();
 
 // ===== js/pages/missions.js =====
@@ -4859,12 +4979,8 @@ function render(page) {
       <div class="card-b" id="tg"></div>
     </section>
     <section class="card">
-      <div class="card-h"><h3>المديرون</h3></div>
-      <form class="card-b" id="admins" novalidate>
-        <p class="muted" style="margin-top:0">لإضافة مدير: أنشئ له حسابًا أولًا، ثم اكتب بريده الإلكتروني هنا.</p>
-        <div class="row"><input class="input ltr" name="email" type="email" placeholder="name@company.com" style="flex:1;min-width:220px" />
-        <button class="btn" type="submit">إضافة مدير</button></div>
-      </form>
+      <div class="card-h"><h3>المستخدمون والصلاحيات</h3></div>
+      <div class="card-b">لإضافة شخص يدخل على أقسام محددة فقط وتحت مراجعتك، افتح <a href="#/team">المستخدمون والصلاحيات</a>.</div>
     </section>`;
 
   const drawRules = () => {
@@ -4995,21 +5111,6 @@ function render(page) {
     toast('تمت الإضافة — اضغط حفظ', 'ok');
   });
 
-  // ---- Admins ----
-  $('#admins', page).addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.currentTarget;
-    const email = f.email.value.trim();
-    if (!email) return;
-    try {
-      await withBusy(f.querySelector('button'), () => fn('addAdmin', { email }));
-      f.email.value = '';
-      toast('تمت إضافة المدير. عليه تسجيل الخروج ثم الدخول لتفعيل الصلاحية.', 'ok');
-    } catch (err) {
-      toast(err.message, 'bad');
-    }
-  });
-
   const unsub = subscribe(drawRules);
   drawRules();
   return unsub;
@@ -5018,9 +5119,306 @@ function render(page) {
 return { render };
 })();
 
+// ===== js/pages/approvals.js =====
+const __m_js_pages_approvals = (() => {
+const { isOwner, listChanges, fn, docUrl, watch } = __m_js_api;
+const { getState, subscribe, refresh, siteName } = __m_js_store;
+const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, fmtDateTime, DOC_KINDS, LEAVE_KINDS } = __m_js_ui;
+const { genPassword } = __m_js_pages_engineers;
+const { INTERVIEW_STATUS } = __m_js_pages_recruitment;
+// Review queue: every edit made by a staff member waits here until the owner approves it.
+// Staff see the same page with only their own edits.
+
+
+
+
+
+const FIELDS = {
+  job_title: 'الوظيفة', department: 'الإدارة', section: 'القسم', hire_date: 'تاريخ التعيين', birth_date: 'تاريخ الميلاد', insured: 'مؤمَّن عليه',
+  tax_exempt: 'معفى من الضريبة', leave_opening: 'رصيد مرحَّل', leave_days_override: 'رصيد سنوي مخصص', notes: 'ملاحظات', probation_months: 'شهور الاختبار',
+  probation_result: 'قرار الاختبار', probation_note: 'ملاحظة الاختبار', probation_decided: 'تاريخ القرار', name: 'الاسم', phone: 'الهاتف',
+  site_ids: 'المواقع', siteIds: 'المواقع', missions_allowed: 'مسموح بالمأموريات', missionsAllowed: 'مسموح بالمأموريات', kind: 'النوع', title: 'العنوان', number: 'الرقم',
+  issue_date: 'تاريخ الإصدار', expiry_date: 'تاريخ الانتهاء', file_path: 'الملف', cv_path: 'السيرة الذاتية', start_date: 'من', end_date: 'إلى', days: 'الأيام', note: 'ملاحظة',
+  period: 'الفترة', eval_date: 'تاريخ التقييم', evaluator: 'المُقيِّم', scores: 'درجات البنود', total: 'النتيجة %', grade: 'التقدير', strengths: 'نقاط القوة',
+  improvements: 'نقاط التحسين', recommendation: 'التوصية', scope_type: 'النطاق', scope_value: 'اسم النطاق', description: 'الوصف', weight: 'الوزن', sort: 'الترتيب', active: 'نشط',
+  candidate_name: 'المتقدم', interview_date: 'تاريخ المقابلة', interviewer: 'من قابله', status: 'الموقف', reject_reason: 'سبب الرفض', offered_salary: 'الراتب المعروض',
+  expected_salary: 'الراتب المتوقع', contact_result: 'نتيجة التواصل', rating: 'تقييم المقابلة', address: 'العنوان', lat: 'خط العرض', lng: 'خط الطول', radius: 'نصف القطر (متر)',
+  code: 'الكود', approve: 'القرار المقترح', destLat: 'خط العرض', destLng: 'خط الطول', destRadius: 'نصف القطر (متر)', destination: 'الجهة', date: 'التاريخ',
+  type: 'نوع الطلب', leave_kind: 'نوع الإجازة', perm_kind: 'نوع الإذن', perm_date: 'يوم الإذن', minutes: 'الدقائق',
+};
+const SKIP = new Set(['id', 'uid', 'created_at', 'updated_at', 'requested_at', 'decided_at', 'decision_note', 'amount']);
+const STATUS = { pending: ['بانتظار المراجعة', 'warn'], approved: ['تمت الموافقة', 'ok'], rejected: ['مرفوض', 'bad'], cancelled: ['ألغاه صاحبه', ''] };
+const OPS = { insert: 'إضافة', update: 'تعديل', delete: 'حذف', fn: 'إجراء' };
+const SCOPES = { all: 'كل الموظفين', department: 'إدارة', job: 'وظيفة' };
+const REQ = { leave: 'إجازة', permission: 'إذن', late: 'تأخير صباحي', early: 'انصراف مبكر' };
+
+function show(k, v, target) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (k === 'approve') return v ? badge('موافقة', 'ok') : badge('رفض', 'bad');
+  if (typeof v === 'boolean') return v ? 'نعم' : 'لا';
+  if (k === 'file_path' || k === 'cv_path') return `<button class="btn sm" data-file="${esc(v)}">${icon('file')} فتح</button>`;
+  if (k === 'site_ids' || k === 'siteIds') return esc((v || []).map(siteName).join('، ') || '—');
+  if (k === 'scores') return (v || []).map((s) => `${esc(s.name)}: <b>${esc(s.score)}</b>${s.comment ? ` <span class="muted">(${esc(s.comment)})</span>` : ''}`).join('<br>');
+  if (k === 'kind') return esc(target === 'employee_documents' ? DOC_KINDS[v] || v : LEAVE_KINDS[v] || v);
+  if (k === 'leave_kind') return esc(LEAVE_KINDS[v] || v);
+  if (k === 'type' || k === 'perm_kind') return esc(REQ[v] || v);
+  if (k === 'status' && target === 'interviews') return esc((INTERVIEW_STATUS[v] || [v])[0]);
+  if (k === 'probation_result') return v === 'confirmed' ? 'تثبيت' : 'عدم تثبيت';
+  if (k === 'scope_type') return esc(SCOPES[v] || v);
+  return typeof v === 'object' ? esc(JSON.stringify(v)) : esc(v);
+}
+
+function subject(c) {
+  const id = c.payload.uid || c.before.uid || (['hr_employees', 'profiles', 'fn:setActive'].includes(c.target) ? c.rowId : null);
+  const e = id && getState().engineers.find((x) => x.id === id);
+  return e ? e.name : c.target === 'fn:createEngineer' ? c.payload.name : c.before.name || c.before.candidate_name || c.before.title || '';
+}
+
+function details(c) {
+  const hr = c.payload.hr || {};
+  const after = { ...c.payload, ...hr };
+  delete after.hr;
+  if (c.op === 'update') {
+    return `<table class="t"><thead><tr><th>البيان</th><th>القديم</th><th>الجديد</th></tr></thead><tbody>${Object.keys(after).filter((k) => !SKIP.has(k))
+      .map((k) => `<tr><td>${esc(FIELDS[k] || k)}</td><td class="muted">${show(k, c.before[k], c.target)}</td><td><b>${show(k, after[k], c.target)}</b></td></tr>`).join('')}</tbody></table>`;
+  }
+  const list = (o) => Object.entries(o).filter(([k, v]) => !SKIP.has(k) && k !== 'status' && v !== null && v !== '' && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => `<tr><td>${esc(FIELDS[k] || k)}</td><td><b>${show(k, v, c.target)}</b></td></tr>`).join('');
+  const body = (c.op === 'delete' ? '' : list(after)) + (c.op === 'insert' ? '' : list(c.before));
+  return body ? `<table class="t"><tbody>${body}</tbody></table>` : '';
+}
+
+function render(page) {
+  let rows = null;
+  let error = '';
+  const owner = isOwner();
+  page.innerHTML = `
+    <div class="notice">${owner ? 'أي إضافة أو تعديل أو حذف يقوم به المستخدمون يظهر هنا، <b>ولا يُنفَّذ إلا بعد موافقتك</b>.'
+      : 'التعديلات التي أرسلتها للمراجعة. لا يظهر أي تعديل في النظام إلا بعد موافقة المدير.'}</div>
+    <section class="card"><div class="card-h"><h3>${owner ? 'بانتظار موافقتي' : 'بانتظار المراجعة'}</h3><span id="n"></span></div>
+      <div class="card-b" id="pending"><div class="empty"><span class="spinner"></span></div></div></section>
+    <section class="card"><div class="card-h"><h3>السجل</h3></div><div class="card-b flush table-wrap" id="log"></div></section>`;
+
+  const draw = () => {
+    if (error) return ($('#pending', page).innerHTML = `<div class="empty">${esc(error)}</div>`);
+    if (!rows) return;
+    const open = rows.filter((c) => c.status === 'pending');
+    const done = rows.filter((c) => c.status !== 'pending');
+    $('#n', page).innerHTML = open.length ? badge(String(open.length), 'warn') : '';
+    $('#pending', page).innerHTML = open.length ? `<div class="req-list">${open.map((c) => `<div class="req-card">
+        <div class="who"><b>${badge(OPS[c.op], c.op === 'delete' ? 'bad' : 'info')} ${esc(c.label)}${subject(c) && !c.label.includes(subject(c)) ? ` — ${esc(subject(c))}` : ''}</b>
+          <span class="muted small">${owner ? `${esc(c.author)} · ` : ''}${fmtDateTime(c.createdAt)}</span></div>
+        <div class="table-wrap">${details(c)}</div>
+        <div class="row">${owner ? `<button class="btn primary" data-ok="${esc(c.id)}">${icon('check')} موافقة وتنفيذ</button>
+          <button class="btn danger" data-no="${esc(c.id)}">${icon('x')} رفض</button>`
+          : `<button class="btn" data-cancel="${esc(c.id)}">إلغاء الطلب</button>`}</div></div>`).join('')}</div>`
+      : `<div class="empty">${owner ? 'لا توجد تعديلات بانتظار موافقتك 👍' : 'لا توجد تعديلات بانتظار المراجعة.'}</div>`;
+    $('#log', page).innerHTML = done.length ? `<table class="t"><thead><tr><th>التاريخ</th>${owner ? '<th>المستخدم</th>' : ''}<th>التعديل</th><th>النتيجة</th><th></th></tr></thead><tbody>
+      ${done.map((c) => `<tr><td class="num">${fmtDateTime(c.decidedAt)}</td>${owner ? `<td>${esc(c.author)}</td>` : ''}
+        <td>${esc(OPS[c.op])}: ${esc(c.label)}${subject(c) && !c.label.includes(subject(c)) ? ` — ${esc(subject(c))}` : ''}</td>
+        <td>${badge(...(STATUS[c.status] || [c.status, '']))}${c.decisionNote ? `<div class="muted small">💬 ${esc(c.decisionNote)}</div>` : ''}</td>
+        <td class="actions"><button class="btn sm" data-view="${esc(c.id)}">التفاصيل</button></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">لا يوجد سجل بعد.</div>';
+  };
+
+  const load = async () => {
+    try {
+      rows = await listChanges();
+      error = '';
+    } catch (err) {
+      error = /change_requests/.test(err.message) ? 'نظام المراجعة غير مفعّل في قاعدة البيانات بعد.' : err.message;
+    }
+    draw();
+  };
+
+  const openFile = async (path) => {
+    const w = window.open('', '_blank');
+    const url = await docUrl(path);
+    if (url && w) w.location.href = url;
+    else {
+      w?.close();
+      toast('تعذّر فتح الملف', 'bad');
+    }
+  };
+
+  async function approve(c, btn) {
+    if (c.target === 'fn:createEngineer') {
+      modal({
+        title: `إضافة موظف — ${c.payload.name}`,
+        submitLabel: 'موافقة وإنشاء الحساب',
+        body: `<p style="margin-top:0">الكود: <b class="ltr">${esc(c.payload.code)}</b></p><div class="field"><label>كلمة المرور للتطبيق</label>
+          <input class="input ltr" name="password" value="${genPassword()}" /><span class="hint">انسخها الآن وأرسلها إلى الموظف مع الكود.</span></div>`,
+        onSubmit: async (f) => {
+          const out = await fn('decideChange', { id: c.id, approve: true, password: f.password.value });
+          toast(out?.warning || 'تم إنشاء الحساب', out?.warning ? 'bad' : 'ok');
+          refresh('engineers');
+          refresh('hr');
+          load();
+        },
+      });
+      return;
+    }
+    if (c.op === 'delete' && !(await confirmDialog('موافقة على الحذف', `سيُحذف «${c.label}» نهائيًا ولا يمكن التراجع.`, { confirmLabel: 'موافقة وحذف', danger: true }))) return;
+    await withBusy(btn, () => fn('decideChange', { id: c.id, approve: true }));
+    toast('تم التنفيذ', 'ok');
+    ['engineers', 'hr', 'sites'].forEach(refresh);
+    load();
+  }
+
+  page.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const find = (id) => rows.find((c) => c.id === id);
+    try {
+      if (b.dataset.file) await openFile(b.dataset.file);
+      if (b.dataset.ok) await approve(find(b.dataset.ok), b);
+      if (b.dataset.no) {
+        modal({
+          title: 'رفض التعديل', submitLabel: 'رفض', danger: true,
+          body: '<div class="field"><label>سبب الرفض (اختياري، يراه صاحب التعديل)</label><input class="input" name="note" maxlength="300" /></div>',
+          onSubmit: async (f) => {
+            await fn('decideChange', { id: b.dataset.no, approve: false, note: f.note.value.trim() });
+            toast('تم الرفض', 'ok');
+            load();
+          },
+        });
+      }
+      if (b.dataset.cancel) {
+        await withBusy(b, () => fn('cancelChange', { id: b.dataset.cancel }));
+        toast('تم الإلغاء', 'ok');
+        load();
+      }
+      if (b.dataset.view) {
+        const c = find(b.dataset.view);
+        modal({ title: c.label, wide: true, body: `<div class="table-wrap">${details(c)}</div>`,
+          onOpen: (f) => f.addEventListener('click', (e) => {
+            const x = e.target.closest('[data-file]');
+            if (!x) return;
+            e.preventDefault();
+            openFile(x.dataset.file);
+          }) });
+      }
+    } catch (err) {
+      toast(err.message || 'حدث خطأ', 'bad');
+    }
+  });
+
+  load();
+  const off = [watch('change_requests', load), subscribe(draw)];
+  return () => off.forEach((u) => u());
+}
+
+return { render };
+})();
+
+// ===== js/pages/team.js =====
+const __m_js_pages_team = (() => {
+const { fn, listStaff } = __m_js_api;
+const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy } = __m_js_ui;
+// المستخدمون والصلاحيات: people who may open the dashboard, and which sections each one sees. Owner only.
+
+
+const SECTIONS = [
+  ['attendance', 'الحضور والانصراف والتقارير', false], ['employees', 'ملفات الموظفين والعقود والمستندات', true],
+  ['requests', 'الطلبات والإجازات (بدون السلف)', true], ['recruitment', 'التوظيف والمقابلات', true],
+  ['evaluations', 'تقييم الأداء', true], ['missions', 'المأموريات', true], ['sites', 'المواقع', true],
+  ['payroll', 'الرواتب والسلف', false], ['security', 'سجل الأمان', false],
+];
+const HR_DEFAULT = { attendance: 'view', employees: 'edit', requests: 'edit', recruitment: 'edit', evaluations: 'edit' };
+const LEVEL = { view: ['مشاهدة', 'info'], edit: ['تعديل بمراجعتك', 'ok'] };
+
+function newPassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const arr = new Uint32Array(12);
+  crypto.getRandomValues(arr);
+  return [...arr].map((n) => chars[n % chars.length]).join('');
+}
+
+const permFields = (perms) => `<table class="t"><thead><tr><th>القسم</th><th>الصلاحية</th></tr></thead><tbody>${SECTIONS.map(([k, label, edit]) => `<tr>
+  <td>${label}</td><td><select class="input sm" name="p_${k}"><option value="">مخفي</option>
+    <option value="view" ${perms[k] === 'view' ? 'selected' : ''}>مشاهدة فقط</option>
+    ${edit ? `<option value="edit" ${perms[k] === 'edit' ? 'selected' : ''}>تعديل بمراجعتك</option>` : ''}</select></td></tr>`).join('')}</tbody></table>
+  <p class="muted small">مهامي والإعدادات وصور السيلفي وكلمات المرور لك وحدك دائمًا.</p>`;
+const readPerms = (f) => Object.fromEntries(SECTIONS.map(([k]) => [k, f[`p_${k}`].value]).filter(([, v]) => v));
+
+function render(page) {
+  let rows = null;
+  let error = '';
+  page.innerHTML = `
+    <div class="notice">أنشئ حسابًا لكل شخص واختر الأقسام التي يراها. يدخل من نفس رابط اللوحة ببريده وكلمة مروره، و<b>أي تعديل منه لا يُنفَّذ إلا بعد موافقتك</b>.</div>
+    <section class="card"><div class="card-h"><h3>المستخدمون</h3><button class="btn primary" data-act="new">${icon('plus')} مستخدم جديد</button></div>
+      <div class="card-b flush table-wrap" id="list"><div class="empty"><span class="spinner"></span></div></div></section>`;
+
+  const load = async () => {
+    try {
+      rows = await listStaff();
+      error = '';
+    } catch (err) {
+      error = /staff_permissions/.test(err.message) ? 'نظام الصلاحيات غير مفعّل في قاعدة البيانات بعد.' : err.message;
+    }
+    $('#list', page).innerHTML = error ? `<div class="empty">${esc(error)}</div>` : !rows.length ? '<div class="empty">لا يوجد مستخدمون بعد.</div>'
+      : `<table class="t"><thead><tr><th>الاسم</th><th>الصلاحيات</th><th>الحالة</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr>
+        <td class="person"><b>${esc(r.name)}</b><span class="ltr">${esc(r.email || '')}</span></td>
+        <td>${SECTIONS.filter(([k]) => r.perms[k]).map(([k, l]) => `<div class="small">${l}: ${badge(...LEVEL[r.perms[k]])}</div>`).join('')}</td>
+        <td>${r.active ? badge('نشط', 'ok') : badge('موقوف', 'bad')}</td>
+        <td class="actions"><button class="btn sm" data-edit="${esc(r.id)}">${icon('edit')} الصلاحيات</button>
+          <button class="btn sm" data-pw="${esc(r.id)}" title="تغيير كلمة المرور">${icon('key')}</button>
+          <button class="btn sm ${r.active ? 'danger' : ''}" data-toggle="${esc(r.id)}">${r.active ? 'إيقاف' : 'تفعيل'}</button></td></tr>`).join('')}</tbody></table>`;
+  };
+
+  const form = (r) => modal({
+    title: r ? `صلاحيات ${r.name}` : 'مستخدم جديد',
+    wide: true,
+    submitLabel: r ? 'حفظ' : 'إنشاء الحساب',
+    body: `<div class="field"><label>الاسم *</label><input class="input" name="fullName" value="${esc(r?.name || '')}" /></div>
+      ${r ? '' : `<div class="grid-2"><div class="field"><label>البريد الإلكتروني (للدخول) *</label><input class="input ltr" type="email" name="email" autocomplete="off" /></div>
+        <div class="field"><label>كلمة المرور *</label><input class="input ltr" name="newPw" value="${newPassword()}" autocomplete="off" /><span class="hint">انسخها الآن وأرسلها له.</span></div></div>`}
+      ${permFields(r ? r.perms : HR_DEFAULT)}`,
+    onSubmit: async (f) => {
+      const name = f.fullName.value.trim();
+      const perms = readPerms(f);
+      if (r) await fn('updateStaff', { uid: r.id, name, perms });
+      else await fn('createStaff', { name, email: f.email.value.trim(), password: f.newPw.value, perms });
+      toast(r ? 'تم الحفظ' : 'تم إنشاء الحساب', 'ok');
+      load();
+    },
+  });
+
+  page.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const find = (id) => rows.find((x) => x.id === id);
+    try {
+      if (b.dataset.act === 'new') form(null);
+      if (b.dataset.edit) form(find(b.dataset.edit));
+      if (b.dataset.pw) {
+        const r = find(b.dataset.pw);
+        modal({ title: `كلمة مرور جديدة — ${r.name}`, submitLabel: 'تغيير',
+          body: `<div class="field"><label>كلمة المرور الجديدة</label><input class="input ltr" name="newPw" value="${newPassword()}" /></div>`,
+          onSubmit: async (f) => {
+            await fn('resetPassword', { uid: r.id, password: f.newPw.value });
+            toast('تم تغيير كلمة المرور', 'ok');
+          } });
+      }
+      if (b.dataset.toggle) {
+        const r = find(b.dataset.toggle);
+        if (!(await confirmDialog(r.active ? 'إيقاف المستخدم' : 'تفعيل المستخدم', `${r.active ? 'إيقاف' : 'تفعيل'} حساب ${r.name}؟`, { confirmLabel: r.active ? 'إيقاف' : 'تفعيل', danger: r.active }))) return;
+        await withBusy(b, () => fn('setActive', { uid: r.id, active: !r.active }));
+        load();
+      }
+    } catch (err) {
+      toast(err.message || 'حدث خطأ', 'bad');
+    }
+  });
+  load();
+}
+
+return { render };
+})();
+
 // ===== js/app.js =====
 {
-const { configured, fn, isAdmin, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
+const { configured, fn, access, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
 const { esc, icon, toast, modal, $ } = __m_js_ui;
 const { startStore, stopStore, getState, subscribe } = __m_js_store;
 const today = __m_js_pages_today;
@@ -5036,6 +5434,10 @@ const payroll = __m_js_pages_payroll;
 const employee = __m_js_pages_employee;
 const security = __m_js_pages_security;
 const settings = __m_js_pages_settings;
+const approvals = __m_js_pages_approvals;
+const team = __m_js_pages_team;
+
+
 
 
 
@@ -5054,19 +5456,33 @@ const settings = __m_js_pages_settings;
 
 const ROUTES = {
   tasks: { title: 'مهامي', icon: 'check', page: tasks },
-  today: { title: 'لوحة اليوم', icon: 'today', page: today },
-  sites: { title: 'المواقع', icon: 'site', page: sites },
-  engineers: { title: 'الموظفين', icon: 'users', page: engineers },
-  missions: { title: 'المأموريات', icon: 'car', page: missions },
-  requests: { title: 'الطلبات', icon: 'inbox', page: requests },
-  reports: { title: 'التقارير', icon: 'report', page: reports },
-  payroll: { title: 'الرواتب', icon: 'money', page: payroll },
-  evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations },
-  recruitment: { title: 'التوظيف والمقابلات', icon: 'briefcase', page: recruitment },
-  employee: { title: 'ملف الموظف', icon: 'users', page: employee, hidden: true, parent: 'engineers' },
-  security: { title: 'سجل الأمان', icon: 'shield', page: security },
+  today: { title: 'لوحة اليوم', icon: 'today', page: today, section: 'attendance' },
+  sites: { title: 'المواقع', icon: 'site', page: sites, section: 'sites' },
+  engineers: { title: 'الموظفين', icon: 'users', page: engineers, section: 'employees' },
+  missions: { title: 'المأموريات', icon: 'car', page: missions, section: 'missions' },
+  requests: { title: 'الطلبات', icon: 'inbox', page: requests, section: 'requests' },
+  reports: { title: 'التقارير', icon: 'report', page: reports, section: 'attendance' },
+  payroll: { title: 'الرواتب', icon: 'money', page: payroll, section: 'payroll' },
+  evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations, section: 'evaluations' },
+  recruitment: { title: 'التوظيف والمقابلات', icon: 'briefcase', page: recruitment, section: 'recruitment' },
+  employee: { title: 'ملف الموظف', icon: 'users', page: employee, section: 'employees', hidden: true, parent: 'engineers' },
+  security: { title: 'سجل الأمان', icon: 'shield', page: security, section: 'security' },
+  approvals: { title: 'بانتظار موافقتي', staffTitle: 'تعديلاتي المرسلة', icon: 'check', page: approvals, everyone: true },
+  team: { title: 'المستخدمون والصلاحيات', icon: 'key', page: team },
   settings: { title: 'الإعدادات', icon: 'settings', page: settings },
 };
+// Sections without `section` belong to the owner only. (The database enforces this too.)
+const allowed = (r) => isOwner() || r.everyone === true || (!!r.section && canView(r.section));
+const titleOf = (r) => (isOwner() ? r.title : r.staffTitle || r.title);
+const SECTIONS = ['attendance', 'employees', 'requests', 'evaluations', 'recruitment', 'missions', 'sites', 'payroll', 'security'];
+function markBody() {
+  const b = document.body.classList;
+  b.toggle('is-staff', !!currentUser && !isOwner());
+  for (const s of SECTIONS) {
+    b.toggle(`hide-${s}`, !!currentUser && !canView(s));
+    b.toggle(`ro-${s}`, !!currentUser && !canEdit(s));
+  }
+}
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -5167,8 +5583,8 @@ function renderShell(user) {
         <div class="brand">${brandMark}<div><b>نظام الحضور والانصراف</b><span id="companyName"></span></div></div>
         <nav class="nav">
           ${Object.entries(ROUTES)
-            .filter(([, r]) => !r.hidden)
-            .map(([k, r]) => `<a href="#/${k}" data-route="${k}">${icon(r.icon)}<span>${r.title}</span>${k === 'missions' || k === 'requests' ? `<b class="count" id="${k}Count"></b>` : ''}</a>`)
+            .filter(([, r]) => !r.hidden && allowed(r))
+            .map(([k, r]) => `<a href="#/${k}" data-route="${k}">${icon(r.icon)}<span>${titleOf(r)}</span>${k === 'missions' || k === 'requests' || k === 'approvals' ? `<b class="count" id="${k}Count"></b>` : ''}</a>`)
             .join('')}
         </nav>
         <div class="foot">جميع الأوقات بتوقيت القاهرة</div>
@@ -5176,7 +5592,7 @@ function renderShell(user) {
       <div class="main">
         <header class="topbar">
           <h2 id="pageTitle"></h2>
-          <div class="who"><span class="ltr">${esc(user.email || '')}</span>
+          <div class="who"><span class="ltr">${esc(isOwner() ? user.email || '' : access.name)}</span>
             <button class="btn sm" id="logout">${icon('logout')} خروج</button></div>
         </header>
         <main class="content" id="page"></main>
@@ -5197,10 +5613,16 @@ function renderShell(user) {
 function route() {
   if (!currentUser || !$('#page')) return;
   const key = (location.hash.replace(/^#\/?/, '') || 'today').split('?')[0];
-  const r = ROUTES[key] || ROUTES.today;
+  let r = ROUTES[key];
+  if (!r || !allowed(r)) {
+    const first = Object.entries(ROUTES).find(([k, x]) => k !== 'tasks' && !x.hidden && allowed(x));
+    location.replace(`#/${first[0]}`);
+    return;
+  }
+  document.body.dataset.page = key;
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (r.parent || key)));
-  $('#pageTitle').textContent = r.title;
-  document.title = `${r.title} — نظام الحضور`;
+  $('#pageTitle').textContent = titleOf(r);
+  document.title = `${titleOf(r)} — نظام الحضور`;
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
   // Fresh element per route so page-level event listeners never accumulate.
@@ -5227,11 +5649,12 @@ function authError(err) {
 async function boot(user) {
   if (bootedFor === user.id) return; // token refreshes fire auth events too
   bootedFor = user.id;
-  if (!(await isAdmin(user.id))) {
+  if (!(await loadAccess(user.id))) {
     currentUser = null;
     return renderNotAdmin(user);
   }
   currentUser = user;
+  markBody();
   renderShell(user);
   startStore();
   route();
@@ -5250,13 +5673,20 @@ function watchPendingMissions() {
     const el = $('#requestsCount');
     if (el) el.textContent = (await pendingRequestsCount()) || '';
   };
+  const updateCh = async () => {
+    const el = $('#approvalsCount');
+    if (el) el.textContent = (await pendingChangesCount()) || '';
+  };
   update();
   updateReq();
+  updateCh();
+  const c = watch('change_requests', updateCh);
   const a = watch('missions', update);
   const b = watch('requests', updateReq);
   stopPending = () => {
     a();
     b();
+    c();
   };
 }
 
@@ -5286,6 +5716,7 @@ if (!configured) {
       cleanup = null;
       currentUser = null;
       bootedFor = null;
+      markBody();
       stopStore();
       if (stopPending) stopPending();
       stopPending = null;
