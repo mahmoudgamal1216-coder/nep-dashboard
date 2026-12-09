@@ -2,15 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-49m38oGguQcS4B1qr4oY0DROHaoMy80Qcv7VQ0D+zFU=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>نظام الحضور — لوحة التحكم</title>
+  <title>MGS HR System</title>
   <meta name="robots" content="noindex" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f3b5f'/%3E%3Cpath d='M16 7a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z' fill='%23f2a900'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
   <style>
 /* NEP Site Attendance — admin dashboard */
 :root {
@@ -410,9 +411,84 @@ body.ro-evaluations[data-page=evaluations] :is([data-act], [data-edit], [data-de
 body.ro-recruitment[data-page=recruitment] :is([data-act=new], [data-edit], [data-del]),
 body.ro-missions[data-page=missions] :is([data-approve], [data-reject]),
 body.ro-sites[data-page=sites] :is(#add, [data-edit], [data-del]) { display: none !important; }
+
+/* ================= MGS look: charts, tabs, motion ================= */
+:root {
+  --brand: #0b3478; --brand-2: #1f5fbf; --accent: #ee7a1f; --bg: #f2f5fa; --surface-2: #f6f8fc; --line: #dfe5ef; --muted: #54607a; --radius: 16px;
+  --shadow: 0 10px 26px -20px rgba(11, 52, 120, .45); --ease: cubic-bezier(.2, .8, .2, 1);
+  --c-on: #1f5fbf; --c-late: #ee7a1f; --c-abs: #b3394a;
+}
+h1, h2, h3, .kpi .value { font-family: Alexandria, var(--font); }
+.auth-wrap { background: radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 60%), linear-gradient(160deg, #071f4b, var(--brand) 60%, var(--brand-2)); }
+.auth-card { animation: up .5s var(--ease) both; }
+.auth-card h1.ltr { text-align: center; } .auth-card h1 + p { text-align: center; }
+.sidebar { overflow-y: auto; }
+.nav a { transition: background .2s, color .2s, opacity .2s; min-height: 42px; }
+.nav a.active { background: rgba(255, 255, 255, .16); }
+.nav .count { color: #1b0f02; }
+.btn { min-height: 38px; transition: background .2s, transform .15s var(--ease), border-color .2s; }
+.btn:active, .tabs-mini button:active, .seg button:active { transform: scale(.96); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kpi .value { font-size: 26px; line-height: 1.5; }
+.kpi .muted.small { margin-top: 2px; }
+.enter > * { animation: up .4s var(--ease) both; }
+.enter > :nth-child(2) { animation-delay: 50ms; } .enter > :nth-child(3) { animation-delay: 100ms; } .enter > :nth-child(n+4) { animation-delay: 150ms; }
+.modal { animation: up .25s var(--ease) both; }
+@keyframes up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes growY { from { transform: scaleY(0); } }
+@keyframes growX { from { transform: scaleX(0); } }
+
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 9px; cursor: pointer; transition: background .2s, color .2s; }
+.seg button:hover { background: #fff; }
+.seg button.on { background: var(--brand); color: #fff; }
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
+.linkish:hover { color: var(--brand-2); text-decoration: underline; }
+
+.charts { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+i.c-on { background: var(--c-on); } i.c-late { background: var(--c-late); } i.c-abs { background: var(--c-abs); }
+.colchart { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 230px; padding: 20px 0 26px; }
+.colchart::after { content: ''; position: absolute; inset-inline: 0; bottom: 26px; border-top: 1px solid #c9d2e0; }
+.colchart .ymax { position: absolute; top: 0; inset-inline-start: 0; font-size: 12px; color: var(--muted); }
+.col { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; }
+.col:hover, .col:focus { background: var(--bg); }
+.stackbar { width: min(100%, 24px); display: flex; flex-direction: column; gap: 2px; transform-origin: bottom; animation: growY .6s var(--ease) both; animation-delay: calc(var(--k) * 12ms); }
+.stackbar i { display: block; min-height: 2px; } .stackbar i:first-child { border-radius: 4px 4px 0 0; }
+.col .x { position: absolute; top: calc(100% + 4px); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.col .tip { display: none; position: absolute; bottom: calc(100% - 10px); z-index: 4; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; white-space: nowrap; line-height: 1.6; pointer-events: none; }
+.col .tip b { display: block; } .col:hover .tip, .col:focus .tip { display: block; }
+.col:nth-child(-n+4) .tip { inset-inline-start: 0; } .col:nth-last-child(-n+3) .tip { inset-inline-end: 0; }
+.hbar { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(0, 1.6fr) 92px; gap: 10px; align-items: center; width: 100%; min-height: 40px; padding: 0 6px; border: 0; border-radius: 10px; background: none; text-align: start; cursor: pointer; }
+.hbar:hover { background: var(--bg); } .hbar .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbar b { font-size: 13px; white-space: nowrap; }
+.hbar u, .meter u { display: block; height: 12px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+.hbar i { display: block; height: 100%; background: var(--c-late); border-radius: 4px; transform-origin: right; animation: growX .7s var(--ease) both; animation-delay: calc(var(--k) * 40ms); }
+.meter { display: flex; align-items: center; gap: 8px; min-width: 120px; } .meter u { flex: 1; height: 8px; } .meter i { display: block; height: 100%; background: var(--c-on); border-radius: 4px; }
+.daykeys { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 18px; font-size: 13px; }
+.dk { display: inline-flex; align-items: center; gap: 6px; } .dk b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--x); color: var(--y); }
+.ok { --x: #e7f6ec; --y: #15803d; } .warn { --x: #fdebdb; --y: #9a4a00; } .bad { --x: #fde8e8; --y: #b3261e; } .info { --x: #e8f1fb; --y: #1d5fa8; } .off { --x: #edeff3; --y: #6b7682; }
+table.t.grid th, table.t.grid td { padding: 6px 4px; text-align: center; min-width: 30px; }
+table.t.grid .dc { background: var(--x, transparent); color: var(--y); font-weight: 600; border: 1px solid #fff; }
+table.t.grid .stick { position: sticky; inset-inline-start: 0; z-index: 2; background: #fff; text-align: start; white-space: nowrap; padding-inline: 14px; } table.t.grid th.stick { background: var(--surface-2); }
+@media (max-width: 1000px) { .charts { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.tl-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 34px; }
+.tl-row > b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-ax > div { position: relative; height: 20px; } .tl-ax span { position: absolute; transform: translateX(50%); font-size: 12px; color: var(--muted); }
+.tl-ax span:first-child { transform: none; } .tl-ax span:last-child { transform: translateX(80%); }
+.tl-track { position: relative; height: 20px; border-radius: 6px; background: var(--bg); overflow: hidden; }
+.tl-track i { position: absolute; top: 0; bottom: 0; border-radius: 6px; transform-origin: right; animation: growX .7s var(--ease) both; animation-delay: calc(var(--k) * 35ms); }
+.tl-track i.live { border-inline-end: 4px solid rgba(255, 255, 255, .75); }
+@media (max-width: 640px) { .tl-row { grid-template-columns: 84px minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .sidebar .brand > div:last-child { display: none; } .sidebar .brand .brand-mark { flex: none; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; } .filters .field { min-width: 0; } .filters .row { grid-column: 1 / -1; }
+  .topbar .who > span { overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+}
 </style>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
 <body>
   <div id="app" class="boot">
@@ -420,7 +496,7 @@ body.ro-sites[data-page=sites] :is(#add, [data-edit], [data-del]) { display: non
   </div>
   <div id="toasts" aria-live="polite"></div>
   <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 
 // ===== js/config.js =====
 const __m_js_config = (() => {
@@ -1276,13 +1352,40 @@ async function listStaff() {
 return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
+// ===== js/brand.js =====
+const __m_js_brand = (() => {
+
+// ⚙️ اسم البرنامج واسم الشركة والألوان: المكان الوحيد اللي بيتعدّل فيه شكل النظام لأي شركة.
+// اللوجو: غيّر الملفين logo.png (مربع) و logo-full.png (عريض) بنفس الاسم.
+const BRAND = {
+  product: 'MGS HR System',
+  company: 'نصار للهندسة', // يظهر لحد ما إعدادات الشركة تتحمّل، وفي شاشة الدخول
+  tagline: 'الموارد البشرية والحضور والانصراف',
+  logo: 'logo.png',
+  logoFull: 'logo-full.png',
+  colors: { dark: '#0b3478', main: '#1f5fbf', accent: '#ee7a1f' },
+};
+
+/** Applies the brand colours to the page. */
+function applyBrand() {
+  const s = document.documentElement.style;
+  s.setProperty('--brand', BRAND.colors.dark);
+  s.setProperty('--brand-2', BRAND.colors.main);
+  s.setProperty('--accent', BRAND.colors.accent);
+}
+
+return { BRAND, applyBrand };
+})();
+
 // ===== js/store.js =====
 const __m_js_store = (() => {
+const { BRAND } = __m_js_brand;
 const { listSites, listEngineers, getSettings, loadHr, watch } = __m_js_api;
 // Live shared data (sites, engineers, settings) used across pages.
 
+
 const DEFAULT_SETTINGS = {
-  companyName: 'NEAP — نصار للهندسة',
+  companyName: BRAND.company,
   workStart: '08:00',
   workEnd: '17:00',
   graceMinutes: 15,
@@ -1687,7 +1790,7 @@ const __m_js_pages_today = (() => {
 const { canView, attendanceOn, watch, selfieUrl, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
 const { getState, subscribe, hrOf } = __m_js_store;
 const { probationState } = __m_js_hr;
-const { esc, $, todayKey, fmtLongDate, fmtTime, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
+const { esc, $, todayKey, fmtLongDate, fmtTime, fmtTime24, parseHHMM, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
 
 
 
@@ -1701,6 +1804,10 @@ function render(page) {
     <div class="row"><div><b>${esc(fmtLongDate())}</b> <span class="muted small">— تحديث مباشر</span></div></div>
     <div id="alerts" class="stack"></div>
     <section class="kpis" id="kpis"></section>
+    <section class="card">
+      <div class="card-h"><h3>اليوم على الخط الزمني</h3><div class="legend"><span><i class="c-on"></i>في الميعاد</span><span><i class="c-late"></i>متأخر</span></div></div>
+      <div class="card-b" id="line"></div>
+    </section>
     <section class="card">
       <div class="card-h"><h3>المواقع الآن</h3><span class="muted small">الموجودون في كل موقع حاليًا</span></div>
       <div class="card-b" id="bySite"></div>
@@ -1759,6 +1866,8 @@ function render(page) {
       kpi('المتأخرون', lateUids.size, 'var(--warn)'),
       kpi(workday ? 'لم يسجّلوا' : 'لم يسجّلوا (إجازة)', absent.length, 'var(--bad)'),
     ].join('');
+
+    if (loaded) $('#line', page).innerHTML = timeline(rows, settings);
 
     // By site
     const activeSites = sites.filter((s) => s.active !== false);
@@ -1862,6 +1971,23 @@ async function showPhotos(r) {
   const [inUrl, outUrl] = await Promise.all([selfieUrl(r.checkIn?.selfiePath), selfieUrl(r.checkOut?.selfiePath)]);
   if (inUrl) m.el.querySelector('[data-in]').src = inUrl;
   if (outUrl) m.el.querySelector('[data-out]').src = outUrl;
+}
+
+/** One bar per person: from check-in to check-out (or now). */
+function timeline(rows, settings) {
+  if (!rows.length) return `<div class="empty">أول ما حد يسجّل حضور هيظهر هنا.</div>`;
+  const mins = (ts) => parseHHMM(fmtTime24(ts)) ?? 0;
+  const now = mins(new Date());
+  const start = Math.floor(Math.min(parseHHMM(settings.workStart) ?? 480, ...rows.map((r) => mins(r.checkInAt))) / 60) * 60;
+  const last = (r) => (r.status === 'open' || !r.checkOutAt ? now : mins(r.checkOutAt));
+  const end = Math.min(1440, Math.ceil(Math.max(parseHHMM(settings.workEnd) ?? 1020, ...rows.map(last)) / 60) * 60);
+  const pos = (m) => `${Math.max(0, Math.min(100, ((m - start) / (end - start)) * 100))}%`;
+  const people = new Map();
+  for (const r of [...rows].sort((a, b) => toDate(a.checkInAt) - toDate(b.checkInAt))) people.set(r.uid, [...(people.get(r.uid) || []), r]);
+  const ticks = [];
+  for (let m = start; m <= end; m += 120) ticks.push(`<span class="num" style="inset-inline-start:${pos(m)}">${String(m / 60).padStart(2, '0')}:00</span>`);
+  return `<div class="tl"><div class="tl-row tl-ax"><b></b><div>${ticks.join('')}</div></div>${[...people.values()].map((list, i) => `<div class="tl-row"><b>${esc(list[0].name)}</b><div class="tl-track">${list.map((r) =>
+    `<i class="${r.late ? 'c-late' : 'c-on'}${r.status === 'open' ? ' live' : ''}" style="--k:${i};inset-inline-start:${pos(mins(r.checkInAt))};width:max(4px, calc(${pos(last(r))} - ${pos(mins(r.checkInAt))}))" title="${esc(r.siteName)}: من ${fmtTime(r.checkInAt)} ${r.checkOutAt ? `إلى ${fmtTime(r.checkOutAt)}` : 'حتى الآن'}"></i>`).join('')}</div></div>`).join('')}</div>`;
 }
 
 return { render, showPhotos };
@@ -2319,6 +2445,223 @@ function openSiteModal(site) {
 return { render, parseCoords };
 })();
 
+// ===== js/excel.js =====
+const __m_js_excel = (() => {
+const { BRAND } = __m_js_brand;
+const { getState } = __m_js_store;
+const { toast } = __m_js_ui;
+// Professional Excel files (real .xlsx): logo, title, figures, totals, signatures, A4 print setup.
+
+
+
+const LIB = {
+  src: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+  integrity: 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz',
+};
+let loading = null;
+function loadLib() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  loading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    Object.assign(s, { src: LIB.src, integrity: LIB.integrity, crossOrigin: 'anonymous' });
+    s.onload = () => resolve(window.ExcelJS);
+    s.onerror = () => {
+      loading = null;
+      s.remove();
+      reject(new Error('مكتبة Excel لم تُحمّل، تأكد من الإنترنت'));
+    };
+    document.head.appendChild(s);
+  });
+  return loading;
+}
+
+const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
+const C = {
+  dark: argb(BRAND.colors.dark), accent: argb(BRAND.colors.accent),
+  soft: 'FFF2F5FA', line: 'FFCBD5E6', total: 'FFFCE3CF', muted: 'FF54607A', white: 'FFFFFFFF',
+};
+const font = (o = {}) => ({ name: 'Arial', size: 11, ...o });
+const fill = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+const side = { style: 'thin', color: { argb: C.line } };
+const border = { top: side, bottom: side, left: side, right: side };
+const mid = (h = 'center') => ({ horizontal: h, vertical: 'middle', wrapText: true });
+const TONES = {
+  ok: { fill: 'FFE7F6EC', ink: 'FF15803D' }, warn: { fill: 'FFFDEBDB', ink: 'FF9A4A00' }, bad: { fill: 'FFFDE8E8', ink: 'FFB3261E' },
+  info: { fill: 'FFE8F1FB', ink: 'FF1D5FA8' }, off: { fill: 'FFEDEFF3', ink: 'FF6B7682' },
+};
+const XF = { int: '#,##0', money: '#,##0.00', hours: '#,##0.00', pct: '0.0%', date: 'yyyy-mm-dd' };
+
+/** 'YYYY-MM-DD' → a real Excel date (or '' when empty). */
+const xDate = (key) => (key ? new Date(`${key}T00:00:00Z`) : '');
+
+async function logoBytes() {
+  try {
+    const r = await fetch(BRAND.logoFull);
+    if (!r.ok) return null;
+    const buffer = await r.arrayBuffer();
+    const bmp = await createImageBitmap(new Blob([buffer]));
+    return { buffer, ratio: bmp.width / bmp.height };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * columns: [{ h, w, align, fmt, total }]   total: true = SUM row
+ * rows:    [[value | { v, tone }]]
+ * kpis:    [[label, value, fmt]]           sign: ['إعداد', …]      notes: ['…']
+ */
+function addSheet(wb, logoId, logo, company, s) {
+  const n = s.columns.length;
+  const landscape = s.landscape ?? n > 6;
+  const w = wb.addWorksheet(s.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), {
+    views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 8, xSplit: s.freeze || 0 }],
+    properties: { tabColor: { argb: C.dark }, defaultRowHeight: 20 },
+    pageSetup: {
+      paperSize: 9, orientation: landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      horizontalCentered: true, printTitlesRow: '8:8', margins: { left: 0.35, right: 0.35, top: 0.4, bottom: 0.6, header: 0.2, footer: 0.3 },
+    },
+    headerFooter: { oddFooter: `&Rصفحة &P من &N&C${company.replace(/&/g, '&&')}&Lطُبع &D` },
+  });
+  const widths = s.columns.map((c) => c.w || 14);
+  const sum = widths.reduce((a, b) => a + b, 0);
+  if (sum < 80) widths.forEach((x, i) => { widths[i] = (x * 80) / sum; });
+  widths.forEach((x, i) => { w.getColumn(i + 1).width = x; });
+  const L = (i) => w.getColumn(i).letter;
+  const put = (r, c, value, o = {}) => Object.assign(w.getCell(r, c), { value, ...o });
+
+  // --- header: logo (right) + title ---
+  w.getRow(1).height = 8;
+  for (let r = 2; r <= 4; r++) w.getRow(r).height = 24;
+  let first = 1;
+  for (let acc = 0; first < n && acc < 30; first++) acc += widths[first - 1];
+  if (logoId != null) {
+    const h = Math.min(84, 208 / logo.ratio);
+    w.addImage(logoId, { tl: { col: 0.1, row: 1.1 }, ext: { width: h * logo.ratio, height: h } });
+  } else {
+    w.mergeCells(2, 1, 4, Math.max(1, first - 1));
+    put(2, 1, company, { font: font({ size: 15, bold: true, color: { argb: C.dark } }), alignment: mid() });
+  }
+  if (first < n) w.mergeCells(2, first, 3, n);
+  if (first < n) w.mergeCells(4, first, 4, n);
+  put(2, first, s.title, { font: font({ size: 20, bold: true, color: { argb: C.dark } }), alignment: mid() });
+  put(4, first, s.period || '', { font: font({ size: 12, color: { argb: C.muted } }), alignment: mid() });
+  w.getRow(5).height = 5;
+  for (let i = 1; i <= n; i++) w.getCell(5, i).fill = fill(C.accent);
+
+  // --- figures ---
+  const kpis = (s.kpis || []).slice(0, n);
+  w.getRow(6).height = kpis.length ? 22 : 4;
+  w.getRow(7).height = kpis.length ? 30 : 4;
+  kpis.forEach(([label, value, fmt], i) => {
+    const step = Math.floor(n / kpis.length);
+    const a = i * step + 1;
+    const b = i === kpis.length - 1 ? n : a + step - 1;
+    if (b > a) w.mergeCells(6, a, 6, b), w.mergeCells(7, a, 7, b);
+    put(6, a, label, { font: font({ color: { argb: C.muted } }), alignment: mid() });
+    put(7, a, value, { font: font({ size: 18, bold: true, color: { argb: C.dark } }), alignment: mid() });
+    if (fmt) w.getCell(7, a).numFmt = fmt;
+  });
+
+  // --- table ---
+  const H = 8;
+  w.getRow(H).height = 38;
+  s.columns.forEach((c, i) => put(H, i + 1, c.h, { font: font({ bold: true, color: { argb: C.white } }), fill: fill(C.dark), border, alignment: mid() }));
+  s.rows.forEach((row, k) => {
+    const r = H + 1 + k;
+    w.getRow(r).height = 22;
+    s.columns.forEach((c, i) => {
+      const raw = row[i];
+      const tone = raw && typeof raw === 'object' && 'v' in raw ? TONES[raw.tone] : null;
+      const v = raw && typeof raw === 'object' && 'v' in raw ? raw.v : raw;
+      const cell = put(r, i + 1, v ?? '', { font: font(tone ? { bold: true, color: { argb: tone.ink } } : {}), border, alignment: mid(c.align || 'center') });
+      if (c.fmt && typeof v !== 'string') cell.numFmt = c.fmt;
+      if (tone) cell.fill = fill(tone.fill);
+      else if (k % 2) cell.fill = fill(C.soft);
+    });
+  });
+  const last = H + s.rows.length;
+  let end = last;
+  if (!s.rows.length) {
+    end = H + 1;
+    if (n > 1) w.mergeCells(end, 1, end, n);
+    put(end, 1, 'لا توجد بيانات', { font: font({ color: { argb: C.muted } }), alignment: mid() });
+  } else if (s.columns.some((c) => c.total)) {
+    end = last + 1;
+    w.getRow(end).height = 27;
+    s.columns.forEach((c, i) => {
+      const cell = put(end, i + 1, '', { font: font({ bold: true, color: { argb: C.dark } }), fill: fill(C.total), alignment: mid(),
+        border: { ...border, top: { style: 'medium', color: { argb: C.accent } } } });
+      if (!c.total) return;
+      const result = s.rows.reduce((a, row) => a + (Number(row[i]?.v ?? row[i]) || 0), 0);
+      cell.value = { formula: `SUM(${L(i + 1)}${H + 1}:${L(i + 1)}${last})`, result };
+      if (c.fmt) cell.numFmt = c.fmt;
+    });
+    const firstTotal = s.columns.findIndex((c) => c.total);
+    if (firstTotal > 1) w.mergeCells(end, 1, end, firstTotal);
+    if (firstTotal > 0) w.getCell(end, 1).value = 'الإجمالي';
+  }
+  if (s.rows.length && s.filter !== false) w.autoFilter = { from: { row: H, column: 1 }, to: { row: last, column: n } };
+
+  // --- notes + signatures ---
+  for (const t of s.notes || []) {
+    end += 1;
+    if (n > 1) w.mergeCells(end, 1, end, n);
+    put(end, 1, t, { font: font({ size: 10, color: { argb: C.muted } }), alignment: mid('right') });
+    w.getRow(end).height = 20;
+  }
+  const sign = (s.sign || []).slice(0, n);
+  if (sign.length) {
+    const r = end + 3;
+    const step = Math.floor(n / sign.length);
+    sign.forEach((t, i) => {
+      const a = i * step + 1;
+      const b = i === sign.length - 1 ? n : a + step - 1;
+      if (b > a) w.mergeCells(r, a, r, b), w.mergeCells(r + 2, a, r + 2, b);
+      put(r, a, t, { font: font({ bold: true }), alignment: mid() });
+      put(r + 2, a, '........................', { font: font({ color: { argb: 'FF9FADC4' } }), alignment: mid() });
+    });
+    end = r + 2;
+  }
+  w.pageSetup.printArea = 'A$1:' + L(n) + '$' + end;
+}
+
+/** Builds and downloads a workbook. `file` has no extension. */
+async function exportBook({ file, sheets }) {
+  try {
+    const ExcelJS = await loadLib();
+    const company = getState().settings.companyName || BRAND.company;
+    const wb = new ExcelJS.Workbook();
+    wb.creator = BRAND.product;
+    wb.calcProperties.fullCalcOnLoad = true;
+    const logo = await logoBytes();
+    const logoId = logo ? wb.addImage({ buffer: logo.buffer, extension: 'png' }) : null;
+    for (const s of sheets) addSheet(wb, logoId, logo, company, s);
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${file.replace(/[\\/:*?"<>|]/g, '-')}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast('تم تجهيز ملف Excel', 'ok');
+  } catch (err) {
+    console.error(err);
+    toast(err.message || 'تعذّر تجهيز ملف Excel', 'bad');
+  }
+}
+
+/** Table from plain objects (keys = headers). `hints` = { header: { w, fmt, total, align } }. */
+function fromObjects(list, hints = {}) {
+  const keys = Object.keys(list[0] || { 'البيان': '' });
+  return {
+    columns: keys.map((h) => ({ h, w: Math.min(34, Math.max(11, h.length + 3, ...list.map((o) => String(o[h] ?? '').length + 3))), ...hints[h] })),
+    rows: list.map((o) => keys.map((k) => o[k])),
+  };
+}
+
+return { TONES, XF, xDate, exportBook, fromObjects };
+})();
+
 // ===== js/evalform.js =====
 const __m_js_evalform = (() => {
 const { saveEvaluation, listCriteria } = __m_js_api;
@@ -2473,7 +2816,7 @@ function printEvaluation(ev) {
     th{background:#eef2f6}.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:13px}.big{font-size:18px;font-weight:bold}
     .sig{display:flex;justify-content:space-between;margin-top:48px;font-size:13px}.sig div{width:40%;border-top:1px solid #333;padding-top:6px;text-align:center}
     @media print{button{display:none}}</style></head><body>
-    <button onclick="print()">طباعة</button>
+    <button>طباعة</button>
     <h1>نموذج تقييم أداء</h1><div style="color:#555;margin-bottom:12px">${esc(company)}</div>
     <div class="meta"><div>الموظف: <b>${esc(e.name)}</b> (${esc(e.code || '')})</div><div>الوظيفة: ${esc(hr.jobTitle || '—')}</div>
       <div>الإدارة / القسم: ${esc([hr.department, hr.section].filter(Boolean).join(' / ') || '—')}</div><div>فترة التقييم: ${esc(ev.period)}</div>
@@ -2488,6 +2831,7 @@ function printEvaluation(ev) {
     ${ev.notes ? `<p><b>ملاحظات:</b> ${esc(ev.notes)}</p>` : ''}
     <div class="sig"><div>توقيع المُقيِّم</div><div>توقيع الموظف بالعلم</div></div>
     </body></html>`);
+  w.document.querySelector('button').onclick = () => w.print();
   w.document.close();
 }
 
@@ -2496,11 +2840,13 @@ return { PERIODS, gradeKind, openEvalModal, printEvaluation };
 
 // ===== js/pages/employee.js =====
 const __m_js_pages_employee = (() => {
-const { saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
+const { exportBook, fromObjects, XF } = __m_js_excel;
+const { canView, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, siteName, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, dateKey, toDate, fmtHours, fmtDuration, parseHHMM, addDaysKey, DOC_KINDS } = __m_js_ui;
 const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, } = __m_js_hr;
 const { openEvalModal, printEvaluation, gradeKind } = __m_js_evalform;
+
 // Employee file: job data, salary & raises history, leave balance, and a monthly report since hiring.
 
 
@@ -3065,7 +3411,6 @@ function openLeaveModal(e) {
 }
 
 function exportFile(e, list) {
-  if (!window.XLSX) return toast('مكتبة Excel لم تُحمّل، تأكد من الإنترنت', 'bad');
   const hr = hrOf(e.id) || {};
   const today = todayKey();
   const bal = leaveBalance(hr, leavesOf(e.id), today);
@@ -3083,14 +3428,16 @@ function exportFile(e, list) {
     'بدون أجر': r.unpaid, 'مأموريات': r.missionDays, 'أيام التأخير': r.lateDays, 'دقائق التأخير': r.lateMinutes,
     'ساعات العمل': Number(fmtHours(r.totalMinutes)), 'ساعات إضافية': Number(fmtHours(r.overtimeMinutes)),
   }));
-  const wb = XLSX.utils.book_new();
-  wb.Workbook = { Views: [{ RTL: true }] };
-  for (const [name, data] of [['البيانات', info], ['الراتب والزيادات', sal], ['الإجازات', lv], ['الحضور الشهري', rep]]) {
-    const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ '': 'لا توجد بيانات' }]);
-    ws['!cols'] = Object.keys(data[0] || { a: 1 }).map((k) => ({ wch: Math.max(14, k.length + 6) }));
-    XLSX.utils.book_append_sheet(wb, ws, name);
-  }
-  XLSX.writeFile(wb, `ملف_${e.code}_${today}.xlsx`);
+  const money = { fmt: XF.money };
+  const sheet = (name, data, hints) => ({ name, title: name, period: `${e.name} (${e.code})`, filter: false, ...fromObjects(data, hints) });
+  return exportBook({
+    file: `ملف ${e.name} ${today}`,
+    sheets: [
+      sheet('البيانات', info, { 'البند': { align: 'right' }, 'القيمة': { align: 'right' } }),
+      ...(canView('payroll') ? [sheet('الراتب والزيادات', sal, { 'الأساسي': money, 'البدلات': money, 'الإجمالي': money })] : []),
+      sheet('الإجازات', lv), sheet('الحضور الشهري', rep),
+    ],
+  });
 }
 
 /** Company structure: main department (الإدارة) → sub-departments (الأقسام). Any text is still allowed. */
@@ -3132,11 +3479,13 @@ return { money, monthLabel, serviceText, hrSettings, countFrom, render, openHrMo
 
 // ===== js/pages/engineers.js =====
 const __m_js_pages_engineers = (() => {
+const { exportBook, fromObjects, XF } = __m_js_excel;
 const { fn, isOwner, updateEngineer, saveHr, addSalaryChange, attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
 const { getState, subscribe, refresh, hrOf, salariesOf, leavesOf } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, todayKey, fmtHours } = __m_js_ui;
 const { leaveBalance, salaryOn, summarize } = __m_js_hr;
 const { hrSettings, countFrom, money, hrDatalists, deptFields, wireDeptFields, DEPARTMENTS } = __m_js_pages_employee;
+
 
 
 
@@ -3470,7 +3819,6 @@ function openEngineerModal(eng) {
 }
 
 function exportEmployees(list, groups) {
-  if (!window.XLSX) return toast('مكتبة Excel لم تُحمّل، تأكد من الإنترنت', 'bad');
   const today = todayKey();
   const rows = list.map((e) => {
     const hr = hrOf(e.id) || {};
@@ -3487,14 +3835,15 @@ function exportEmployees(list, groups) {
     for (const [sec, n] of g.secs) if (g.name !== '—') byDept.push({ 'الإدارة': '', 'القسم': sec, 'عدد الموظفين': n });
   }
   byDept.push({ 'الإدارة': 'إجمالي الشركة', 'القسم': '', 'عدد الموظفين': groups.reduce((a, g) => a + g.count, 0) });
-  const wb = XLSX.utils.book_new();
-  wb.Workbook = { Views: [{ RTL: true }] };
-  for (const [name, data] of [['الموظفون', rows], ['حسب الإدارة والقسم', byDept]]) {
-    const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ '': 'لا توجد بيانات' }]);
-    ws['!cols'] = Object.keys(data[0] || { a: 1 }).map((k) => ({ wch: Math.max(14, k.length + 8) }));
-    XLSX.utils.book_append_sheet(wb, ws, name);
-  }
-  XLSX.writeFile(wb, `الموظفون_${today}.xlsx`);
+  return exportBook({
+    file: `الموظفون ${today}`,
+    sheets: [
+      { name: 'الموظفون', title: 'بيانات الموظفين', period: today, freeze: 2,
+        kpis: [['عدد الموظفين', rows.length, XF.int], ['نشط', list.filter((e) => e.active).length, XF.int], ['عدد الإدارات', groups.filter((g) => g.name !== '—').length, XF.int]],
+        ...fromObjects(rows, { 'الاسم': { align: 'right' }, 'الراتب الأساسي': { fmt: XF.money, total: true }, 'البدلات': { fmt: XF.money, total: true } }) },
+      { name: 'حسب الإدارة والقسم', title: 'توزيع الموظفين', period: today, filter: false, ...fromObjects(byDept) },
+    ],
+  });
 }
 
 return { render, genPassword };
@@ -4141,10 +4490,12 @@ return { render };
 
 // ===== js/pages/recruitment.js =====
 const __m_js_pages_recruitment = (() => {
+const { exportBook, fromObjects, XF } = __m_js_excel;
 const { listInterviews, saveInterview, deleteInterview, docUrl, watch } = __m_js_api;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey } = __m_js_ui;
 const { getState } = __m_js_store;
 const { DEPARTMENTS, money } = __m_js_pages_employee;
+
 // التوظيف والمقابلات: a record of every interview for every job — candidate, status, reject reason,
 // offered vs expected salary, contact result and who interviewed him.
 
@@ -4269,18 +4620,17 @@ function render(page) {
   };
 
   const exportXls = async () => {
-    if (!window.XLSX) return toast('مكتبة Excel لم تُحمّل، تأكد من الإنترنت', 'bad');
     const data = filtered().map((r) => ({
       'المتقدم': r.candidateName, 'الهاتف': r.phone, 'الوظيفة': r.jobTitle, 'الإدارة': r.department, 'تاريخ المقابلة': r.interviewDate || '',
       'من قابله': r.interviewer, 'الموقف': (INTERVIEW_STATUS[r.status] || [r.status])[0], 'سبب الرفض': r.rejectReason,
       'الراتب المعروض': r.offeredSalary ?? '', 'الراتب المتوقع': r.expectedSalary ?? '', 'نتيجة التواصل': r.contactResult,
       'تقييم المقابلة': r.rating ?? '', 'ملاحظات': r.notes,
     }));
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    XLSX.utils.book_append_sheet(wb, ws, 'المقابلات');
-    XLSX.writeFile(wb, `مقابلات-التوظيف-${todayKey()}.xlsx`);
+    return exportBook({
+      file: `مقابلات التوظيف ${todayKey()}`,
+      sheets: [{ name: 'المقابلات', title: 'سجل المقابلات والتوظيف', period: todayKey(), kpis: [['عدد المتقدمين', data.length, XF.int]], freeze: 1,
+        ...fromObjects(data, { 'المتقدم': { align: 'right' }, 'الراتب المعروض': { fmt: XF.money }, 'الراتب المتوقع': { fmt: XF.money } }) }],
+    });
   };
 
   page.addEventListener('click', async (ev) => {
@@ -4340,261 +4690,390 @@ return { INTERVIEW_STATUS, render };
 
 // ===== js/pages/reports.js =====
 const __m_js_pages_reports = (() => {
-const { attendanceRange } = __m_js_api;
-const { getState, subscribe } = __m_js_store;
-const { esc, $, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, dateKey, toDate, fmtTime, fmtTime24, fmtDuration, fmtHours, parseHHMM, badge, flagBadges, icon, toast, withBusy, FLAG_LABELS, } = __m_js_ui;
+const { attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
+const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
+const { summarize } = __m_js_hr;
+const { BRAND } = __m_js_brand;
+const { exportBook, xDate, XF } = __m_js_excel;
+const { hrSettings, countFrom } = __m_js_pages_employee;
+const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
 const { showPhotos } = __m_js_pages_today;
+// تقرير الحضور والانصراف: أرقام ورسوم + ملخص + كشف أيام + سجل تفصيلي + Excel + طباعة PDF.
 
 
 
+
+
+
+
+
+/** One letter per day in the monthly sheet. */
+const DAY = {
+  ontime: { c: 'ح', label: 'حضور', tone: 'ok' },
+  late: { c: 'ت', label: 'حضور متأخر', tone: 'warn' },
+  absent: { c: 'غ', label: 'غياب', tone: 'bad' },
+  leave: { c: 'إ', label: 'إجازة', tone: 'info' },
+  mission: { c: 'م', label: 'مأمورية', tone: 'info' },
+  off: { c: '', label: 'عطلة', tone: 'off' },
+  none: { c: '', label: '', tone: '' },
+};
+const hours = (m) => Math.round((m / 60) * 100) / 100;
+const pct = (x) => (x == null ? '—' : `${Math.round(x * 1000) / 10}%`);
 
 function render(page) {
   const today = todayKey();
   const monthStart = `${today.slice(0, 8)}01`;
-  let rows = [];
-  let result = null;
+  let data = null; // { from, to, rows, missions, perms, people, days, uid, siteId }
+  let tab = 'summary';
+  let dead = false;
 
   page.innerHTML = `
     <section class="card"><div class="card-b">
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="quick">
+        <button type="button" data-range="month">الشهر الحالي</button>
+        <button type="button" data-range="prev">الشهر الماضي</button>
+        <button type="button" data-range="week">آخر 7 أيام</button>
+        <button type="button" data-range="day">النهارده</button></div></div>
       <div class="filters">
-        <div class="field"><label>من</label><input class="input ltr" type="date" id="from" value="${monthStart}" max="${today}" /></div>
-        <div class="field"><label>إلى</label><input class="input ltr" type="date" id="to" value="${today}" max="${today}" /></div>
-        <div class="field"><label>الموظف</label><select class="input" id="eng"></select></div>
-        <div class="field"><label>الموقع</label><select class="input" id="site"></select></div>
+        <div class="field"><label for="from">من</label><input class="input ltr" type="date" id="from" value="${monthStart}" max="${today}" /></div>
+        <div class="field"><label for="to">إلى</label><input class="input ltr" type="date" id="to" value="${today}" max="${today}" /></div>
+        <div class="field"><label for="eng">الموظف</label><select class="input" id="eng"></select></div>
+        <div class="field"><label for="site">الموقع</label><select class="input" id="site"></select></div>
         <div class="row" style="padding-bottom:2px">
           <button class="btn primary" id="run">${icon('search')} عرض التقرير</button>
-          <button class="btn" id="xls" disabled>${icon('download')} تصدير Excel</button>
+          <button class="btn" id="xls" disabled>${icon('download')} Excel</button>
+          <button class="btn" id="pdf" disabled>${icon('file')} طباعة / PDF</button>
         </div>
       </div>
-      <div class="row small muted" style="margin-top:10px">
-        اختصارات:
-        <a href="#" data-range="month">الشهر الحالي</a> ·
-        <a href="#" data-range="prev">الشهر الماضي</a> ·
-        <a href="#" data-range="week">آخر 7 أيام</a>
-      </div>
     </div></section>
-    <section class="card"><div class="card-h"><h3>الملخص لكل موظف</h3><span class="muted small" id="meta"></span></div>
-      <div class="card-b flush table-wrap" id="summary"><div class="empty">اختر الفترة ثم اضغط "عرض التقرير".</div></div></section>
-    <section class="card"><div class="card-h"><h3>التفاصيل</h3></div>
-      <div class="card-b flush table-wrap" id="detail"></div></section>
-    <div class="notice small">الوقت الإضافي = ساعات التواجد الزائدة على يوم العمل الرسمي (حسب مواعيد الدوام في الإعدادات)، إضافة إلى جميع ساعات أيام الإجازة. الغياب = أيام العمل الرسمية دون أي تسجيل (منذ تاريخ إنشاء حساب الموظف).</div>`;
+    <div id="out" class="stack" aria-live="polite"></div>`;
 
   const fillFilters = () => {
     const { engineers, sites } = getState();
-    const eSel = $('#eng', page);
-    const sSel = $('#site', page);
-    const ev = eSel.value;
-    const sv = sSel.value;
-    eSel.innerHTML = `<option value="">جميع الموظفين</option>${engineers.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}`;
-    sSel.innerHTML = `<option value="">جميع المواقع</option>${sites.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}`;
-    eSel.value = ev;
-    sSel.value = sv;
+    for (const [sel, list, all] of [['#eng', engineers, 'جميع الموظفين'], ['#site', sites, 'جميع المواقع']]) {
+      const el = $(sel, page);
+      const v = el.value;
+      el.innerHTML = `<option value="">${all}</option>${list.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}`;
+      el.value = v;
+    }
   };
-
-  page.querySelectorAll('[data-range]').forEach((a) =>
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      const kind = a.dataset.range;
-      let from = monthStart;
-      let to = today;
-      if (kind === 'prev') {
-        to = addDaysKey(monthStart, -1);
-        from = `${to.slice(0, 8)}01`;
-      } else if (kind === 'week') {
-        from = addDaysKey(today, -6);
-      }
-      $('#from', page).value = from;
-      $('#to', page).value = to;
-      run();
-    })
-  );
 
   const run = async () => {
     const from = $('#from', page).value;
     const to = $('#to', page).value;
     if (!from || !to || from > to) return toast('راجع الفترة المحددة', 'bad');
+    const uid = $('#eng', page).value;
+    const siteId = $('#site', page).value;
     await withBusy($('#run', page), async () => {
-      rows = await attendanceRange(from, to);
-      const eng = $('#eng', page).value;
-      const site = $('#site', page).value;
-      if (eng) rows = rows.filter((r) => r.uid === eng);
-      if (site) rows = rows.filter((r) => r.siteId === site);
-      result = compute(rows, from, to, eng, site);
-      drawResult(from, to);
-      $('#xls', page).disabled = false;
+      const [rows, missions, perms] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), approvedPermissions(from, to)]);
+      if (dead) return;
+      data = build({ from, to, uid, siteId, rows, missions, perms });
+      draw();
+      $('#xls', page).disabled = $('#pdf', page).disabled = false;
     }).catch((err) => toast(err.message, 'bad'));
   };
 
-  const drawResult = (from, to) => {
-    const { summary, workdayCount } = result;
-    $('#meta', page).textContent = `${from} ← ${to} · ${workdayCount} يوم عمل رسمي · ${rows.length} تسجيل`;
-    $('#summary', page).innerHTML = summary.length
-      ? `<table class="t"><thead><tr>
-          <th>الموظف</th><th>أيام حضور</th><th>غياب</th><th>أيام تأخير</th><th>إجمالي التأخير</th>
-          <th>ساعات التواجد</th><th>وقت إضافي</th><th>أيام إجازة عمل فيها</th><th>بدون انصراف</th>
-        </tr></thead><tbody>${summary
-          .map(
-            (s) => `<tr>
-            <td class="person"><b>${esc(s.name)}</b><span class="ltr">${esc(s.code)}</span></td>
-            <td class="num">${s.presentDays}</td>
-            <td class="num">${s.absentDays == null ? '—' : s.absentDays ? badge(s.absentDays, 'bad') : 0}</td>
-            <td class="num">${s.lateDays ? badge(s.lateDays, 'warn') : 0}</td>
-            <td class="num">${fmtDuration(s.lateMinutes)}</td>
-            <td class="num">${fmtHours(s.totalMinutes)}</td>
-            <td class="num">${fmtHours(s.overtimeMinutes)}</td>
-            <td class="num">${s.offDaysWorked}</td>
-            <td class="num">${s.noCheckout ? badge(s.noCheckout, 'bad') : 0}</td></tr>`
-          )
-          .join('')}</tbody></table>`
-      : `<div class="empty">لا توجد بيانات في هذه الفترة.</div>`;
+  const draw = () => {
+    const t = data.totals;
+    $('#out', page).innerHTML = `
+      <section class="kpis">
+        ${kpi('نسبة الحضور', pct(t.rate), `${data.people.length} موظف`)}
+        ${kpi('أيام الغياب', t.absent ?? '—', `${t.paidLeave + t.unpaid} يوم إجازة`)}
+        ${kpi('إجمالي التأخير', fmtDuration(t.lateMinutes), `${t.lateDays} مرة`)}
+        ${kpi('ساعات العمل', hours(t.totalMinutes).toLocaleString('en-US', { maximumFractionDigits: 0 }), 'ساعة')}
+        ${kpi('الوقت الإضافي', hours(t.overtimeMinutes).toLocaleString('en-US', { maximumFractionDigits: 1 }), 'ساعة')}
+      </section>
+      <div class="charts">
+        <section class="card"><div class="card-h"><h3>الحضور يوم بيوم</h3>
+          <div class="legend"><span><i class="c-on"></i>في الميعاد</span><span><i class="c-late"></i>متأخر</span>${data.siteId ? '' : '<span><i class="c-abs"></i>غياب</span>'}</div></div>
+          <div class="card-b">${dailyChart(data)}</div></section>
+        <section class="card"><div class="card-h"><h3>الأكثر تأخيرًا</h3><span class="muted small">إجمالي المدة</span></div>
+          <div class="card-b">${lateChart(data)}</div></section>
+      </div>
+      <section class="card"><div class="card-h"><div class="tabs-mini" id="tabs" role="tablist">
+        ${[['summary', 'ملخص الموظفين'], ['days', 'كشف الأيام'], ['log', 'السجل التفصيلي']].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
+        </div><span class="muted small">${data.from} ← ${data.to}، ${data.rows.length} تسجيل</span></div>
+        <div class="card-b flush table-wrap" id="pane"></div></section>
+      <div class="notice small">${data.siteId
+        ? 'الغياب لا يُحسب عند اختيار موقع واحد، لأن الموظف قد يكون سجّل في موقع آخر.'
+        : 'الغياب لا يشمل الإجازات المعتمدة ولا المأموريات، وحساب اليوم الحالي يبدأ بعد انتهاء الدوام.'} الوقت الإضافي هو الزائد على ساعات الدوام الرسمية، إضافة إلى كل ساعات أيام العطلة.</div>`;
+    drawPane();
+  };
 
-    $('#detail', page).innerHTML = rows.length
-      ? `<table class="t"><thead><tr>
-          <th>التاريخ</th><th>الموظف</th><th>الموقع</th><th>حضور</th><th>انصراف</th><th>المدة</th><th>ملاحظات</th><th></th>
-        </tr></thead><tbody>${rows
-          .map(
-            (r) => `<tr>
-            <td class="num">${esc(r.date)}<div class="muted small">${weekdayOfKey(r.date)}</div></td>
-            <td class="person"><b>${esc(r.name)}</b><span class="ltr">${esc(r.code)}</span></td>
-            <td>${esc(r.siteName)}</td>
-            <td class="num">${fmtTime(r.checkInAt)}</td>
-            <td class="num">${r.checkOutAt ? fmtTime(r.checkOutAt) : '—'}</td>
-            <td class="num">${r.status === 'open' ? badge('في الموقع', 'ok') : fmtDuration(r.durationMinutes)}</td>
-            <td>${r.late ? badge(`متأخر ${fmtDuration(r.lateMinutes)}`, 'warn') : ''} ${flagBadges(r.flags)}</td>
-            <td class="actions"><button class="btn sm" data-photos="${esc(r.id)}">${icon('camera')}</button></td></tr>`
-          )
-          .join('')}</tbody></table>`
-      : '';
+  const drawPane = () => {
+    $('#pane', page).innerHTML = !data.people.length ? `<div class="empty">لا توجد بيانات في هذه الفترة.</div>`
+      : tab === 'summary' ? summaryTable(data) : tab === 'days' ? daysTable(data) : logTable(data);
   };
 
   page.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-photos]');
-    if (b) showPhotos(rows.find((r) => r.id === b.dataset.photos));
+    const q = e.target.closest('[data-range]');
+    if (q) {
+      const kind = q.dataset.range;
+      const to = kind === 'prev' ? addDaysKey(monthStart, -1) : today;
+      $('#from', page).value = kind === 'prev' ? `${to.slice(0, 8)}01` : kind === 'week' ? addDaysKey(today, -6) : kind === 'day' ? today : monthStart;
+      $('#to', page).value = to;
+      $$('[data-range]', page).forEach((b) => b.classList.toggle('on', b === q));
+      return run();
+    }
+    const t = e.target.closest('[data-tab]');
+    if (t) {
+      tab = t.dataset.tab;
+      $$('[data-tab]', page).forEach((b) => {
+        b.classList.toggle('on', b === t);
+        b.setAttribute('aria-selected', b === t);
+      });
+      return drawPane();
+    }
+    const p = e.target.closest('[data-person]');
+    if (p) {
+      $('#eng', page).value = p.dataset.person;
+      return run();
+    }
+    const ph = e.target.closest('[data-photos]');
+    if (ph) showPhotos(data.rows.find((r) => r.id === ph.dataset.photos));
   });
   $('#run', page).addEventListener('click', run);
-  $('#xls', page).addEventListener('click', () => exportExcel($('#from', page).value, $('#to', page).value));
-
-  const exportExcel = (from, to) => {
-    if (!window.XLSX) return toast('مكتبة Excel لم تُحمّل، تأكد من الإنترنت', 'bad');
-    if (!result) return;
-    const sum = result.summary.map((s) => ({
-      'الكود': s.code,
-      'الاسم': s.name,
-      'أيام الحضور': s.presentDays,
-      'أيام الغياب': s.absentDays ?? '',
-      'أيام التأخير': s.lateDays,
-      'إجمالي التأخير (دقيقة)': s.lateMinutes,
-      'ساعات التواجد': Number(fmtHours(s.totalMinutes)),
-      'ساعات الوقت الإضافي': Number(fmtHours(s.overtimeMinutes)),
-      'أيام إجازة عمل فيها': s.offDaysWorked,
-      'تسجيلات بدون انصراف': s.noCheckout,
-    }));
-    const det = rows.map((r) => ({
-      'التاريخ': r.date,
-      'اليوم': weekdayOfKey(r.date),
-      'الكود': r.code,
-      'الاسم': r.name,
-      'الموقع': r.siteName,
-      'وقت الحضور': fmtTime24(r.checkInAt),
-      'وقت الانصراف': r.checkOutAt ? fmtTime24(r.checkOutAt) : '',
-      'المدة (دقيقة)': r.durationMinutes ?? '',
-      'متأخر': r.late ? 'نعم' : '',
-      'دقائق التأخير': r.lateMinutes || '',
-      'مسافة الحضور (م)': r.checkIn?.distance ?? '',
-      'مسافة الانصراف (م)': r.checkOut?.distance ?? '',
-      'ملاحظات': (r.flags || []).map((f) => FLAG_LABELS[f]?.[0] || f).join('، '),
-    }));
-    const wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    const ws1 = XLSX.utils.json_to_sheet(sum);
-    const ws2 = XLSX.utils.json_to_sheet(det);
-    ws1['!cols'] = Object.keys(sum[0] || { a: 1 }).map((k) => ({ wch: Math.max(12, k.length + 4) }));
-    ws2['!cols'] = Object.keys(det[0] || { a: 1 }).map((k) => ({ wch: Math.max(12, k.length + 4) }));
-    XLSX.utils.book_append_sheet(wb, ws1, 'ملخص');
-    XLSX.utils.book_append_sheet(wb, ws2, 'تفصيلي');
-    XLSX.writeFile(wb, `الحضور_${from}_${to}.xlsx`);
-  };
+  $('#xls', page).addEventListener('click', () => withBusy($('#xls', page), () => exportExcel(data)));
+  $('#pdf', page).addEventListener('click', () => printReport(data));
 
   const unsub = subscribe(fillFilters);
   fillFilters();
-  return unsub;
-}
-
-/** Aggregates attendance rows into a per-engineer payroll-ready summary. */
-function compute(rows, from, to, engFilter, siteFilter) {
-  const { engineers, settings } = getState();
-  const start = parseHHMM(settings.workStart) ?? 480;
-  const end = parseHHMM(settings.workEnd) ?? 1020;
-  const standard = Math.max(0, end - start);
-  const workDays = settings.workDays || [];
-  const lastDay = to < todayKey() ? to : todayKey();
-
-  const workdayKeys = [];
-  for (let k = from; k <= lastDay; k = addDaysKey(k, 1)) {
-    if (workDays.includes(weekdayIndexOfKey(k))) workdayKeys.push(k);
-  }
-
-  const people = new Map();
-  const ensure = (uid, name, code) => {
-    if (!people.has(uid)) people.set(uid, { uid, name, code, days: new Map(), late: new Map(), noCheckout: 0 });
-    return people.get(uid);
+  // Open with the current month already shown, once employees and HR data are ready.
+  let auto = false;
+  const firstRun = () => {
+    const { ready } = getState();
+    if (auto || !ready.engineers || !ready.settings || !ready.hr) return;
+    auto = true;
+    $('[data-range="month"]', page).classList.add('on');
+    run();
   };
-  if (!siteFilter) {
-    engineers
-      .filter((e) => (engFilter ? e.id === engFilter : e.active))
-      .forEach((e) => ensure(e.id, e.name, e.code));
-  }
-
-  for (const r of rows) {
-    const p = ensure(r.uid, r.name, r.code);
-    const minutes = r.durationMinutes || 0;
-    const d = p.days.get(r.date) || { minutes: 0, nonWorkday: !!r.nonWorkday };
-    d.minutes += minutes;
-    p.days.set(r.date, d);
-    if (r.late) p.late.set(r.date, Math.max(p.late.get(r.date) || 0, r.lateMinutes || 0));
-    if (r.status === 'auto_closed' || (r.flags || []).includes('no_checkout')) p.noCheckout += 1;
-  }
-
-  const summary = [...people.values()].map((p) => {
-    const eng = engineers.find((e) => e.id === p.uid);
-    const created = eng?.createdAt ? dateKey(toDate(eng.createdAt)) : from;
-    const expected = workdayKeys.filter((k) => k >= created);
-    let presentWork = 0;
-    let offDaysWorked = 0;
-    let totalMinutes = 0;
-    let overtimeMinutes = 0;
-    for (const [key, d] of p.days) {
-      const isWork = workDays.includes(weekdayIndexOfKey(key));
-      totalMinutes += d.minutes;
-      if (isWork) {
-        presentWork += 1;
-        overtimeMinutes += Math.max(0, d.minutes - standard);
-      } else {
-        offDaysWorked += 1;
-        overtimeMinutes += d.minutes;
-      }
-    }
-    const absentDays = siteFilter ? null : Math.max(0, expected.length - expected.filter((k) => p.days.has(k)).length);
-    return {
-      uid: p.uid,
-      name: p.name || eng?.name || '—',
-      code: p.code || eng?.code || '',
-      presentDays: p.days.size,
-      presentWork,
-      absentDays,
-      lateDays: p.late.size,
-      lateMinutes: [...p.late.values()].reduce((a, b) => a + b, 0),
-      totalMinutes,
-      overtimeMinutes,
-      offDaysWorked,
-      noCheckout: p.noCheckout,
-    };
-  });
-  summary.sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
-  return { summary, workdayCount: workdayKeys.length };
+  const unsubFirst = subscribe(firstRun);
+  firstRun();
+  return () => {
+    dead = true;
+    unsub();
+    unsubFirst();
+  };
 }
 
-return { render, compute };
+/* ---------------- calculations ---------------- */
+
+/** Everything the report shows, from the raw rows. */
+function build({ from, to, uid, siteId, rows, missions, perms }) {
+  const { engineers, settings } = getState();
+  const today = todayKey();
+  const s = hrSettings();
+  const workDays = settings.workDays || [];
+  if (uid) rows = rows.filter((r) => r.uid === uid);
+  if (siteId) rows = rows.filter((r) => r.siteId === siteId);
+  // Today counts as a missed day only after the working day is over.
+  const ended = (parseHHMM(fmtTime24(new Date())) ?? 0) >= (parseHHMM(settings.workEnd) ?? 1020);
+  const asOf = ended ? today : addDaysKey(today, -1);
+  const days = [];
+  for (let k = from; k <= to; k = addDaysKey(k, 1)) days.push(k);
+
+  const seen = new Set(rows.map((r) => r.uid));
+  const list = engineers.filter((e) => (uid ? e.id === uid : siteId ? seen.has(e.id) : e.active || seen.has(e.id)))
+    .map((e) => ({ id: e.id, name: e.name, code: e.code, e }));
+  for (const r of rows) if (!list.some((x) => x.id === r.uid)) list.push({ id: r.uid, name: r.name, code: r.code, e: null });
+
+  const people = list.map((x) => {
+    const mine = rows.filter((r) => r.uid === x.id);
+    const mis = siteId ? [] : missions.filter((m) => m.uid === x.id && ['active', 'done'].includes(m.status));
+    const leaves = leavesOf(x.id);
+    const permissions = perms.filter((p) => p.uid === x.id);
+    const startKey = x.e ? countFrom(x.e, hrOf(x.id) || {}) : from;
+    const sum = summarize({ from, to, today: asOf, startKey, rows: mine, missions: mis, leaves, settings: s, permissions });
+    const cells = days.map((k) => {
+      const att = mine.filter((r) => r.date === k).sort((a, b) => String(a.checkInAt).localeCompare(String(b.checkInAt)));
+      if (att.length) {
+        const one = summarize({ from: k, to: k, today: k, startKey: k, rows: att, missions: mis, leaves: [], settings: s, permissions });
+        return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, minutes: one.totalMinutes };
+      }
+      if (mis.some((m) => m.date === k)) return { kind: 'mission' };
+      if (!workDays.includes(weekdayIndexOfKey(k))) return { kind: 'off' };
+      const leave = leaves.find((l) => l.startDate <= k && l.endDate >= k);
+      if (leave) return { kind: 'leave', leave: leave.kind };
+      if (siteId || k > asOf || (startKey && k < startKey) || !x.e) return { kind: 'none' };
+      return { kind: 'absent' };
+    });
+    const due = sum.presentWork + sum.absent + sum.unpaid;
+    return { ...x, sum: siteId ? { ...sum, absent: null } : sum, rate: siteId || !due ? null : sum.presentWork / due, cells };
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+
+  const add = (k) => people.reduce((a, p) => a + (p.sum[k] || 0), 0);
+  const due = add('presentWork') + add('absent') + add('unpaid');
+  const totals = {
+    absent: siteId ? null : add('absent'), paidLeave: siteId ? 0 : add('paidLeave'), unpaid: siteId ? 0 : add('unpaid'), lateDays: add('lateDays'),
+    lateMinutes: add('lateMinutes'), totalMinutes: add('totalMinutes'), overtimeMinutes: add('overtimeMinutes'),
+    rate: siteId || !due ? null : add('presentWork') / due,
+  };
+  return { from, to, uid, siteId, rows, people, days, totals };
+}
+
+/* ---------------- screen pieces ---------------- */
+
+const kpi = (label, value, sub) => `<div class="card kpi"><div class="label">${label}</div><div class="value">${esc(value)}</div><div class="muted small">${esc(sub)}</div></div>`;
+
+function dailyChart(d) {
+  const cols = d.days.map((k, i) => {
+    const n = (kind) => d.people.filter((p) => p.cells[i].kind === kind).length;
+    return { k, on: n('ontime') + n('mission'), late: n('late'), abs: d.siteId ? 0 : n('absent') };
+  }).filter((c) => c.on + c.late + c.abs > 0).slice(-62);
+  if (!cols.length) return `<div class="empty">لا توجد بيانات في هذه الفترة.</div>`;
+  const max = Math.max(...cols.map((c) => c.on + c.late + c.abs));
+  const every = Math.ceil(cols.length / 10);
+  return `<div class="colchart" role="img" aria-label="عدد الحاضرين والمتأخرين والغائبين لكل يوم"><div class="ymax num">${max}</div>${cols.map((c, i) => `
+    <div class="col" tabindex="0" style="--k:${i}"><div class="stackbar" style="height:${((c.on + c.late + c.abs) / max) * 100}%">
+      ${c.abs ? `<i class="c-abs" style="flex:${c.abs}"></i>` : ''}${c.late ? `<i class="c-late" style="flex:${c.late}"></i>` : ''}${c.on ? `<i class="c-on" style="flex:${c.on}"></i>` : ''}</div>
+      <span class="tip"><b>${weekdayOfKey(c.k)} ${Number(c.k.slice(8))}/${Number(c.k.slice(5, 7))}</b>في الميعاد ${c.on}<br>متأخر ${c.late}${d.siteId ? '' : `<br>غياب ${c.abs}`}</span>
+      <span class="x num">${i % every ? '' : `${Number(c.k.slice(8))}/${Number(c.k.slice(5, 7))}`}</span></div>`).join('')}</div>`;
+}
+
+function lateChart(d) {
+  const top = d.people.filter((p) => p.sum.lateMinutes > 0).sort((a, b) => b.sum.lateMinutes - a.sum.lateMinutes).slice(0, 7);
+  if (!top.length) return `<div class="empty">مفيش تأخير في الفترة دي 👏</div>`;
+  const max = top[0].sum.lateMinutes;
+  return top.map((p, i) => `<button type="button" class="hbar" data-person="${esc(p.id)}" style="--k:${i}" title="عرض تقرير ${esc(p.name)}">
+    <span class="nm">${esc(p.name)}</span><u><i style="width:${Math.max(2, (p.sum.lateMinutes / max) * 100)}%"></i></u><b>${fmtDuration(p.sum.lateMinutes)}</b></button>`).join('');
+}
+
+function summaryTable(d) {
+  return `<table class="t"><thead><tr><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th>
+    <th>ساعات العمل</th><th>إضافي</th><th>بدون انصراف</th></tr></thead><tbody>${d.people.map((p) => {
+      const s = p.sum;
+      return `<tr><td class="person"><b><button type="button" class="linkish" data-person="${esc(p.id)}">${esc(p.name)}</button></b><span class="ltr">${esc(p.code)}</span></td>
+        <td><div class="meter"><u><i style="width:${(p.rate || 0) * 100}%"></i></u><span class="num">${pct(p.rate)}</span></div></td>
+        <td class="num">${s.presentDays}</td><td class="num">${s.absent == null ? '—' : s.absent ? badge(s.absent, 'bad') : 0}</td>
+        <td class="num">${d.siteId ? '—' : s.paidLeave + s.unpaid}</td><td class="num">${d.siteId ? '—' : s.missionDays}</td><td class="num">${s.lateDays ? badge(s.lateDays, 'warn') : 0}</td>
+        <td>${s.lateMinutes ? fmtDuration(s.lateMinutes) : '—'}</td><td class="num">${hours(s.totalMinutes).toFixed(1)}</td>
+        <td class="num">${hours(s.overtimeMinutes).toFixed(1)}</td><td class="num">${s.noCheckout ? badge(s.noCheckout, 'bad') : 0}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+const dayTitle = (c) => (c.att ? `${DAY[c.kind].label}، من ${fmtTime(c.att[0].checkInAt)}${c.att.at(-1).checkOutAt ? ` إلى ${fmtTime(c.att.at(-1).checkOutAt)}` : ''}${c.late ? `، تأخير ${fmtDuration(c.late)}` : ''}`
+  : c.kind === 'leave' ? `إجازة ${LEAVE_KINDS[c.leave] || ''}` : DAY[c.kind].label);
+const dayLegend = () => ['ontime', 'late', 'absent', 'leave', 'mission', 'off'].map((k) => `<span class="dk ${DAY[k].tone}"><b>${DAY[k].c || '&nbsp;'}</b>${DAY[k].label}</span>`).join('');
+
+function daysTable(d) {
+  const days = d.days.slice(0, 62);
+  return `<div class="daykeys">${dayLegend()}${d.days.length > days.length ? `<span class="muted small">معروض أول ${days.length} يوم، والباقي في ملف Excel</span>` : ''}</div><table class="t grid"><thead><tr><th class="stick">الموظف</th>${days.map((k) =>
+    `<th title="${weekdayOfKey(k)} ${k}"><span class="num">${Number(k.slice(8))}</span></th>`).join('')}</tr></thead><tbody>${d.people.map((p) =>
+    `<tr><td class="stick">${esc(p.name)}</td>${p.cells.slice(0, days.length).map((c, i) => `<td class="dc ${DAY[c.kind].tone}" title="${esc(`${days[i]}${dayTitle(c) ? `: ${dayTitle(c)}` : ''}`)}">${DAY[c.kind].c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function logTable(d) {
+  if (!d.rows.length) return `<div class="empty">لا توجد تسجيلات في هذه الفترة.</div>`;
+  return `<table class="t"><thead><tr><th>التاريخ</th><th>الموظف</th><th>الموقع</th><th>حضور</th><th>انصراف</th><th>المدة</th><th>ملاحظات</th><th></th></tr></thead><tbody>${[...d.rows].reverse().map((r) => `<tr>
+    <td><span class="num">${esc(r.date)}</span><div class="muted small">${weekdayOfKey(r.date)}</div></td>
+    <td class="person"><b>${esc(r.name)}</b><span class="ltr">${esc(r.code)}</span></td><td>${esc(r.siteName)}</td>
+    <td>${fmtTime(r.checkInAt)}</td><td>${r.checkOutAt ? fmtTime(r.checkOutAt) : '—'}</td>
+    <td>${r.status === 'open' ? badge('في الموقع', 'ok') : fmtDuration(r.durationMinutes)}</td>
+    <td>${r.late ? badge(`متأخر ${fmtDuration(r.lateMinutes)}`, 'warn') : ''} ${flagBadges(r.flags)}</td>
+    <td class="actions"><button class="btn sm" data-photos="${esc(r.id)}" aria-label="صور ${esc(r.name)}">${icon('camera')}</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------------- Excel ---------------- */
+
+const periodText = (d) => {
+  const st = getState();
+  const site = d.siteId ? st.sites.find((s) => s.id === d.siteId)?.name : '';
+  const who = d.uid ? d.people[0]?.name : '';
+  return [`من ${d.from} إلى ${d.to}`, who, site].filter(Boolean).join('، ');
+};
+const SIGN = ['إعداد: الموارد البشرية', 'مراجعة: الحسابات', 'اعتماد: المدير'];
+
+function exportExcel(d) {
+  const period = periodText(d);
+  const t = d.totals;
+  const days = d.days.slice(0, 93);
+  const count = (p, kind) => p.cells.slice(0, days.length).filter((c) => c.kind === kind).length;
+  return exportBook({
+    file: `تقرير الحضور والانصراف ${d.from} الى ${d.to}`,
+    sheets: [
+      {
+        name: 'ملخص الحضور', title: 'تقرير الحضور والانصراف', period, sign: SIGN, freeze: 3,
+        kpis: [['عدد الموظفين', d.people.length, XF.int], ['نسبة الحضور', t.rate ?? '—', XF.pct], ['أيام الغياب', t.absent ?? '—', XF.int],
+          ['دقائق التأخير', t.lateMinutes, XF.int], ['ساعات الإضافي', hours(t.overtimeMinutes), XF.hours]],
+        columns: [{ h: 'م', w: 6 }, { h: 'الكود', w: 10 }, { h: 'اسم الموظف', w: 26, align: 'right' }, { h: 'نسبة الحضور', w: 11, fmt: XF.pct },
+          { h: 'أيام الحضور', w: 11, total: true, fmt: XF.int }, { h: 'أيام الغياب', w: 11, total: !d.siteId, fmt: XF.int }, { h: 'إجازات', w: 10, total: !d.siteId, fmt: XF.int },
+          { h: 'مأموريات', w: 11, total: !d.siteId, fmt: XF.int }, { h: 'مرات التأخير', w: 11, total: true, fmt: XF.int }, { h: 'دقائق التأخير', w: 12, total: true, fmt: XF.int },
+          { h: 'ساعات العمل', w: 12, total: true, fmt: XF.hours }, { h: 'ساعات الإضافي', w: 12, total: true, fmt: XF.hours }, { h: 'بدون انصراف', w: 11, total: true, fmt: XF.int }],
+        rows: d.people.map((p, i) => [i + 1, p.code, p.name, p.rate ?? '—', p.sum.presentDays, p.sum.absent ? { v: p.sum.absent, tone: 'bad' } : p.sum.absent ?? '—',
+          d.siteId ? '—' : p.sum.paidLeave + p.sum.unpaid, d.siteId ? '—' : p.sum.missionDays, p.sum.lateDays ? { v: p.sum.lateDays, tone: 'warn' } : 0, p.sum.lateMinutes,
+          hours(p.sum.totalMinutes), hours(p.sum.overtimeMinutes), p.sum.noCheckout ? { v: p.sum.noCheckout, tone: 'bad' } : 0]),
+      },
+      {
+        name: 'كشف الأيام', title: 'كشف الحضور اليومي', period, sign: SIGN, freeze: 2, filter: false, landscape: true,
+        notes: [`دليل الرموز: ${['ontime', 'late', 'absent', 'leave', 'mission'].map((k) => `${DAY[k].c} = ${DAY[k].label}`).join('، ')}، والخانة الرمادي عطلة.`],
+        columns: [{ h: 'م', w: 5 }, { h: 'اسم الموظف', w: 24, align: 'right' }, ...days.map((k) => ({ h: `${weekdayOfKey(k).replace('ال', '')} ${Number(k.slice(8))}`, w: 6.5 })),
+          { h: 'حضور', w: 8 }, { h: 'غياب', w: 8 }],
+        rows: d.people.map((p, i) => [i + 1, p.name, ...p.cells.slice(0, days.length).map((c) => ({ v: DAY[c.kind].c, tone: DAY[c.kind].tone })),
+          count(p, 'ontime') + count(p, 'late') + count(p, 'mission'), d.siteId ? '—' : count(p, 'absent')]),
+      },
+      {
+        name: 'السجل التفصيلي', title: 'سجل الحضور والانصراف', period, freeze: 0,
+        columns: [{ h: 'التاريخ', w: 13, fmt: XF.date }, { h: 'اليوم', w: 11 }, { h: 'الكود', w: 10 }, { h: 'اسم الموظف', w: 24, align: 'right' }, { h: 'الموقع', w: 20, align: 'right' },
+          { h: 'الحضور', w: 10 }, { h: 'الانصراف', w: 10 }, { h: 'المدة بالساعات', w: 12, fmt: XF.hours, total: true }, { h: 'دقائق التأخير', w: 11, fmt: XF.int, total: true },
+          { h: 'المسافة من الموقع (م)', w: 13, fmt: XF.int }, { h: 'ملاحظات', w: 28, align: 'right' }],
+        rows: d.rows.map((r) => [xDate(r.date), weekdayOfKey(r.date), r.code, r.name, r.siteName, fmtTime24(r.checkInAt), r.checkOutAt ? fmtTime24(r.checkOutAt) : 'لم يسجل',
+          r.durationMinutes == null ? '' : hours(r.durationMinutes), r.late ? { v: r.lateMinutes || 0, tone: 'warn' } : 0, r.checkIn?.distance ?? '',
+          (r.flags || []).map((f) => FLAG_LABELS[f]?.[0] || f).join('، ')]),
+      },
+    ],
+  });
+}
+
+/* ---------------- print / PDF ---------------- */
+
+const PRINT_CSS = `@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:13px/1.5 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#111b2c;margin:0}
+header{display:flex;align-items:center;gap:18px;border-bottom:4px solid ${BRAND.colors.accent};padding-bottom:10px;margin-bottom:12px}header img{height:58px}
+h1{font-size:22px;margin:0;color:${BRAND.colors.dark}}h2{font-size:15px;margin:16px 0 6px;color:${BRAND.colors.dark};break-after:avoid}.mut{color:#54607a}
+.k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.k div{border:1px solid #cbd5e6;border-radius:8px;padding:8px 10px}.k b{display:block;font-size:19px;color:${BRAND.colors.dark}}
+table{width:100%;border-collapse:collapse;font-size:12px}thead{display:table-header-group}tr{break-inside:avoid}th{background:${BRAND.colors.dark};color:#fff;font-weight:600}
+th,td{border:1px solid #cbd5e6;padding:5px 6px;text-align:center}td.r{text-align:right}tbody tr:nth-child(even) td{background:#f2f5fa}
+table.g{font-size:10px}table.g th,table.g td{padding:3px 1px}table.g td.r{padding-inline:5px;white-space:nowrap}
+td.ok{background:#e7f6ec!important;color:#15803d}td.warn{background:#fdebdb!important;color:#9a4a00;font-weight:700}td.bad{background:#fde8e8!important;color:#b3261e;font-weight:700}td.info{background:#e8f1fb!important;color:#1d5fa8}td.off{background:#edeff3!important}
+.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:34px;text-align:center;break-inside:avoid}.sig div{border-top:1px dotted #54607a;padding-top:6px}
+.new{break-before:page}footer{margin-top:14px;font-size:10.5px;color:#54607a}`;
+
+function printReport(d) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
+  const t = d.totals;
+  const company = getState().settings.companyName || BRAND.company;
+  const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
+  const chunks = [];
+  for (let i = 0; i < d.days.length; i += 31) chunks.push([i, d.days.slice(i, i + 31)]);
+  const one = d.uid && d.people[0];
+  const byDay = one ? `<h2>الحضور يوم بيوم</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th><th>ساعات العمل</th><th>التأخير</th></tr></thead><tbody>${d.days.map((k, i) => {
+    const c = one.cells[i];
+    if (c.kind === 'none') return '';
+    const out = c.att?.at(-1).checkOutAt;
+    return `<tr><td>${k}</td><td>${weekdayOfKey(k)}</td><td class="${DAY[c.kind].tone}">${DAY[c.kind].label}</td><td>${c.att ? fmtTime(c.att[0].checkInAt) : ''}</td><td>${out ? fmtTime(out) : ''}</td>
+      <td class="r">${esc([...new Set((c.att || []).map((r) => r.siteName))].join('، '))}</td><td>${c.att ? hours(c.minutes).toFixed(2) : ''}</td><td>${c.late ? fmtDuration(c.late) : ''}</td></tr>`;
+  }).join('')}</tbody></table>` : `<h2 class="new">كشف الأيام</h2><p class="mut">${['ontime', 'late', 'absent', 'leave', 'mission'].map((k) => `${DAY[k].c} = ${DAY[k].label}`).join('، ')}، والرمادي عطلة.</p>${chunks.map(([at, ks]) =>
+    `<table class="g" style="margin-bottom:10px"><thead><tr><th>الموظف</th>${ks.map((k) => `<th>${Number(k.slice(8))}<br>${Number(k.slice(5, 7))}</th>`).join('')}</tr></thead><tbody>${d.people.map((p) =>
+      `<tr><td class="r">${esc(p.name)}</td>${p.cells.slice(at, at + 31).map((c) => `<td class="${DAY[c.kind].tone}">${DAY[c.kind].c}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}`;
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الحضور والانصراف ${d.from} ${d.to}</title><style>${PRINT_CSS}</style></head><body>
+    <header><img src="${esc(logo)}" alt=""><div><h1>${one ? `تقرير حضور: ${esc(one.name)}` : 'تقرير الحضور والانصراف'}</h1><div class="mut">${esc(company)}، ${esc(periodText(d))}</div></div></header>
+    <div class="k"><div>نسبة الحضور<b>${pct(t.rate)}</b></div><div>أيام الغياب<b>${t.absent ?? '—'}</b></div><div>إجمالي التأخير<b>${fmtDuration(t.lateMinutes)}</b></div>
+      <div>ساعات العمل<b>${hours(t.totalMinutes).toFixed(1)}</b></div><div>ساعات الإضافي<b>${hours(t.overtimeMinutes).toFixed(1)}</b></div></div>
+    <h2>ملخص الموظفين</h2><table><thead><tr><th>م</th><th>الكود</th><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th><th>ساعات العمل</th><th>إضافي</th></tr></thead><tbody>
+      ${d.people.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.code)}</td><td class="r">${esc(p.name)}</td><td>${pct(p.rate)}</td><td>${p.sum.presentDays}</td><td class="${p.sum.absent ? 'bad' : ''}">${p.sum.absent ?? '—'}</td>
+        <td>${d.siteId ? '—' : p.sum.paidLeave + p.sum.unpaid}</td><td>${d.siteId ? '—' : p.sum.missionDays}</td><td class="${p.sum.lateDays ? 'warn' : ''}">${p.sum.lateDays}</td><td>${p.sum.lateMinutes ? fmtDuration(p.sum.lateMinutes) : '—'}</td>
+        <td>${hours(p.sum.totalMinutes).toFixed(1)}</td><td>${hours(p.sum.overtimeMinutes).toFixed(1)}</td></tr>`).join('')}</tbody></table>
+    ${byDay}
+    <div class="sig">${SIGN.map((x) => `<div>${x}</div>`).join('')}</div><footer>${esc(BRAND.product)}، طُبع يوم ${todayKey()}</footer></body></html>`);
+  w.document.close();
+  const go = () => setTimeout(() => w.print(), 300);
+  const img = w.document.querySelector('img');
+  if (img.complete) go();
+  else img.onload = img.onerror = go;
+}
+
+return { render, build, exportExcel, printReport };
 })();
 
 // ===== js/pages/payroll.js =====
@@ -4603,8 +5082,12 @@ const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, 
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
 const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey } = __m_js_hr;
+const { BRAND } = __m_js_brand;
+const { exportBook, fromObjects, XF } = __m_js_excel;
 const { money, monthLabel, hrSettings, countFrom, openRaiseModal } = __m_js_pages_employee;
 // Monthly payroll: salary + overtime − attendance deductions − insurance − tax, with payslips and Excel export.
+
+
 
 
 
@@ -4792,7 +5275,7 @@ function payslip(l, month) {
     hideFooter: false,
     body: `
       <div class="slip" id="slip">
-        <div class="slip-h"><img src="logo-full.png" alt="" onerror="this.remove()" /><div><b>${esc(company)}</b><div class="muted small">قسيمة راتب ${monthLabel(month)}</div></div></div>
+        <div class="slip-h"><img src="${BRAND.logoFull}" alt="" /><div><b>${esc(company)}</b><div class="muted small">قسيمة راتب ${monthLabel(month)}</div></div></div>
         <dl class="facts">
           <div><dt>الاسم</dt><dd>${esc(e.name)}</dd></div><div><dt>الكود</dt><dd class="ltr">${esc(e.code)}</dd></div>
           <div><dt>الوظيفة</dt><dd>${esc(hr.jobTitle || '—')}</dd></div><div><dt>تاريخ التعيين</dt><dd class="ltr">${esc(hr.hireDate || '—')}</dd></div>
@@ -4879,7 +5362,6 @@ function settingsModal() {
 }
 
 function exportExcel(lines, month) {
-  if (!window.XLSX) return toast('مكتبة Excel لم تُحمّل، تأكد من الإنترنت', 'bad');
   if (!lines.length) return;
   const rows = lines.map(({ e, hr, p, adj }) => ({
     'الكود': e.code, 'الاسم': e.name, 'الوظيفة': hr.jobTitle || '', 'الإدارة': hr.department || '', 'القسم': hr.section || '', 'الأساسي': p.basic, 'البدلات': p.allowances,
@@ -4889,14 +5371,22 @@ function exportExcel(lines, month) {
     'التأمينات': p.insurance, 'ضريبة كسب العمل': p.tax, 'صندوق الشهداء': p.martyrs, 'خصومات أخرى': p.otherDed, 'سلف': p.advance,
     'إجمالي الاستقطاعات': p.totalDed, 'الصافي': p.net, 'ملاحظة': adj.note || '',
   }));
-  const totals = { 'الكود': '', 'الاسم': 'الإجمالي' };
-  for (const k of Object.keys(rows[0])) if (typeof rows[0][k] === 'number' && k !== 'أيام الاستحقاق') totals[k] = Math.round(rows.reduce((a, r) => a + r[k], 0) * 100) / 100;
-  const wb = XLSX.utils.book_new();
-  wb.Workbook = { Views: [{ RTL: true }] };
-  const ws = XLSX.utils.json_to_sheet([...rows, totals]);
-  ws['!cols'] = Object.keys(rows[0]).map((k) => ({ wch: Math.max(12, k.length + 4) }));
-  XLSX.utils.book_append_sheet(wb, ws, 'كشف الرواتب');
-  XLSX.writeFile(wb, `كشف_رواتب_${month}.xlsx`);
+  const cash = { fmt: XF.money, total: true, w: 13 };
+  const int = { fmt: XF.int, w: 10 };
+  const hints = { 'الاسم': { align: 'right' }, 'أيام الاستحقاق': int, 'أيام الغياب': int, 'أيام بدون أجر': int, 'دقائق التأخير': int, 'ساعات إضافية': { fmt: XF.hours, w: 11 } };
+  for (const k of Object.keys(rows[0])) if (typeof rows[0][k] === 'number' && !hints[k]) hints[k] = cash;
+  const t = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const sign = ['إعداد: الموارد البشرية', 'مراجعة: الحسابات', 'اعتماد: المدير'];
+  const kpis = [['عدد الموظفين', rows.length, XF.int], ['إجمالي المستحقات', t('إجمالي المستحقات'), XF.money], ['إجمالي الاستقطاعات', t('إجمالي الاستقطاعات'), XF.money], ['صافي الرواتب', t('الصافي'), XF.money]];
+  const pick = (...ks) => fromObjects(rows.map((r) => Object.fromEntries(ks.map((k) => [k, r[k]]))), hints);
+  return exportBook({
+    file: `كشف رواتب ${month}`,
+    sheets: [
+      { name: 'كشف الرواتب', title: 'كشف الرواتب الشهري', period: monthLabel(month), kpis, sign, landscape: true,
+        ...pick('الكود', 'الاسم', 'الوظيفة', 'الأساسي', 'البدلات', 'قيمة الإضافي', 'مكافأة', 'إجمالي المستحقات', 'خصم الغياب', 'خصم التأخير', 'التأمينات', 'ضريبة كسب العمل', 'سلف', 'خصومات أخرى', 'إجمالي الاستقطاعات', 'الصافي') },
+      { name: 'كل التفاصيل', title: 'تفاصيل حساب الرواتب', period: monthLabel(month), freeze: 2, ...fromObjects(rows, hints) },
+    ],
+  });
 }
 
 return { render };
@@ -5420,6 +5910,7 @@ return { render };
 {
 const { configured, fn, access, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
 const { esc, icon, toast, modal, $ } = __m_js_ui;
+const { BRAND, applyBrand } = __m_js_brand;
 const { startStore, stopStore, getState, subscribe } = __m_js_store;
 const today = __m_js_pages_today;
 const tasks = __m_js_pages_tasks;
@@ -5436,6 +5927,7 @@ const security = __m_js_pages_security;
 const settings = __m_js_pages_settings;
 const approvals = __m_js_pages_approvals;
 const team = __m_js_pages_team;
+
 
 
 
@@ -5485,11 +5977,16 @@ function markBody() {
 }
 
 const root = document.getElementById('app');
+applyBrand();
+// A missing picture is hidden instead of showing a broken icon.
+document.addEventListener('error', (e) => e.target.tagName === 'IMG' && !e.target.closest('.selfies') && e.target.remove(), true);
+// Never run inside another site's frame (clickjacking).
+if (window.top !== window.self) document.documentElement.remove();
 let cleanup = null;
 let currentUser = null;
 let bootedFor = null;
 
-const brandMark = `<div class="brand-mark"><img src="logo.png" alt="NEAP" onerror="this.remove()" /><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.3 7 12 7 12s7-6.7 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg></div>`;
+const brandMark = `<div class="brand-mark"><img src="${BRAND.logo}" alt="" /><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.3 7 12 7 12s7-6.7 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg></div>`;
 
 /* ---------------- screens ---------------- */
 
@@ -5509,9 +6006,9 @@ function renderLogin() {
   root.innerHTML = `
     <div class="auth-wrap">
       <form class="auth-card" id="login" novalidate>
-        <img class="auth-logo" src="logo-full.png" alt="NEAP" />
-        <h1>نظام الحضور والانصراف</h1>
-        <p>تسجيل دخول الإدارة</p>
+        <img class="auth-logo" src="${BRAND.logoFull}" alt="${esc(BRAND.company)}" />
+        <h1 class="ltr">${esc(BRAND.product)}</h1>
+        <p>${esc(BRAND.tagline)}</p>
         <div class="field"><label for="email">البريد الإلكتروني</label>
           <input class="input ltr" id="email" type="email" autocomplete="username" required /></div>
         <div class="field"><label for="password">كلمة المرور</label>
@@ -5580,7 +6077,7 @@ function renderShell(user) {
   root.innerHTML = `
     <div class="shell">
       <aside class="sidebar">
-        <div class="brand">${brandMark}<div><b>نظام الحضور والانصراف</b><span id="companyName"></span></div></div>
+        <div class="brand">${brandMark}<div><b class="ltr">${esc(BRAND.product)}</b><span id="companyName"></span></div></div>
         <nav class="nav">
           ${Object.entries(ROUTES)
             .filter(([, r]) => !r.hidden && allowed(r))
@@ -5622,13 +6119,16 @@ function route() {
   document.body.dataset.page = key;
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (r.parent || key)));
   $('#pageTitle').textContent = titleOf(r);
-  document.title = `${titleOf(r)} — نظام الحضور`;
+  document.title = `${titleOf(r)} | ${BRAND.product}`;
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
   // Fresh element per route so page-level event listeners never accumulate.
   const old = $('#page');
   const page = old.cloneNode(false);
   old.replaceWith(page);
+  page.classList.remove('enter');
+  void page.offsetWidth;
+  page.classList.add('enter');
   try {
     cleanup = r.page.render(page);
   } catch (err) {
