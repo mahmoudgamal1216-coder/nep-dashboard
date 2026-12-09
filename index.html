@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-49m38oGguQcS4B1qr4oY0DROHaoMy80Qcv7VQ0D+zFU=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e3g1tgOH+OeU1ACrmNttYaW1cz61Vne8LC3vUBKOfVY=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -877,7 +877,7 @@ const SETTINGS_MAP = {
   workDays: 'work_days', maxAccuracy: 'max_accuracy', missedAlertTime: 'missed_alert_time',
   dailySummaryTime: 'daily_summary_time', selfieRequired: 'selfie_required',
   allowCheckoutOutside: 'allow_checkout_outside', selfieRetentionDays: 'selfie_retention_days',
-  allowDeviceAuth: 'allow_device_auth',
+  allowDeviceAuth: 'allow_device_auth', holidays: 'holidays',
 };
 const mapSettings = (r) =>
   Object.fromEntries(Object.entries(SETTINGS_MAP).filter(([, col]) => r && col in r).map(([k, col]) => [k, r[col]]));
@@ -958,6 +958,30 @@ async function callAdmin(action, params) {
     throw new Error(msg || 'تعذّر تنفيذ العملية');
   }
   return data;
+}
+
+const BACKUP_TABLES = ['settings', 'sites', 'profiles', 'attendance', 'attempts', 'missions', 'requests', 'hr_employees', 'salary_changes',
+  'leaves', 'payroll_adjustments', 'payroll_settings', 'employee_documents', 'eval_criteria', 'evaluations', 'interviews',
+  'owner_tasks', 'staff_permissions', 'change_requests'];
+
+/** Owner only: every row of every table. Throws rather than return an incomplete backup. */
+async function fullBackup() {
+  if (!isOwner()) throw new Error('النسخة الاحتياطية متاحة للمالك فقط.');
+  const tables = {};
+  for (const t of BACKUP_TABLES) {
+    const rows = [];
+    let total = null;
+    for (;;) {
+      const { data, error, count } = await sb.from(t).select('*', { count: 'exact' }).range(rows.length, rows.length + 499);
+      if (error) throw new Error(`تعذّر نسخ جدول ${t}: ${error.message}`);
+      rows.push(...data);
+      total = count;
+      if (!data.length || rows.length >= total) break;
+    }
+    if (total != null && rows.length < total) throw new Error(`نسخة جدول ${t} غير مكتملة. حاول مرة أخرى.`);
+    tables[t] = rows;
+  }
+  return { app: 'MGS HR System', createdAt: new Date().toISOString(), tables };
 }
 
 /* ---------------- data ---------------- */
@@ -1349,7 +1373,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1375,111 +1399,6 @@ function applyBrand() {
 }
 
 return { BRAND, applyBrand };
-})();
-
-// ===== js/store.js =====
-const __m_js_store = (() => {
-const { BRAND } = __m_js_brand;
-const { listSites, listEngineers, getSettings, loadHr, watch } = __m_js_api;
-// Live shared data (sites, engineers, settings) used across pages.
-
-
-const DEFAULT_SETTINGS = {
-  companyName: BRAND.company,
-  workStart: '08:00',
-  workEnd: '17:00',
-  graceMinutes: 15,
-  workDays: [6, 0, 1, 2, 3, 4],
-  maxAccuracy: 50,
-  missedAlertTime: '09:30',
-  dailySummaryTime: '18:00',
-  selfieRequired: true,
-  allowCheckoutOutside: true,
-  selfieRetentionDays: 90,
-  allowDeviceAuth: true,
-};
-
-const DEFAULT_PAYROLL = {
-  otMultiplier: 1.5,
-  dayDivisor: 30,
-  deductAbsence: true,
-  deductLate: true,
-  insuranceEnabled: true,
-  insuranceRate: 11,
-  insuranceMin: 2700,
-  insuranceMax: 16700,
-  taxEnabled: true,
-  taxPersonalExemption: 20000,
-  martyrsRate: 0.05,
-};
-
-const state = {
-  sites: [],
-  engineers: [],
-  settings: { ...DEFAULT_SETTINGS },
-  hr: [],
-  salaries: [],
-  leaves: [],
-  payrollSettings: { ...DEFAULT_PAYROLL },
-  hrMissing: false,
-  ready: { sites: false, engineers: false, settings: false, hr: false },
-};
-const subs = new Set();
-let unsubs = [];
-
-const emit = () => subs.forEach((fn) => fn(state));
-
-async function load(key) {
-  try {
-    if (key === 'sites') state.sites = await listSites();
-    if (key === 'engineers') state.engineers = await listEngineers();
-    if (key === 'settings') state.settings = { ...DEFAULT_SETTINGS, ...(await getSettings()) };
-    if (key === 'hr') {
-      const h = await loadHr();
-      state.hr = h.hr;
-      state.salaries = h.salaries;
-      state.leaves = h.leaves;
-      state.payrollSettings = { ...DEFAULT_PAYROLL, ...(h.payrollSettings || {}) };
-      state.hrMissing = h.missing;
-    }
-    state.ready[key] = true;
-    emit();
-  } catch (err) {
-    console.error('store load failed', key, err);
-  }
-}
-
-function startStore() {
-  stopStore();
-  ['sites', 'engineers', 'settings', 'hr'].forEach(load);
-  unsubs = [
-    watch('sites', () => load('sites')),
-    watch('profiles', () => load('engineers')),
-    watch('settings', () => load('settings')),
-    ...['hr_employees', 'salary_changes', 'leaves', 'payroll_settings'].map((t) => watch(t, () => load('hr'))),
-  ];
-}
-
-/** Force a refresh (e.g. right after a write, in case realtime is slow). */
-const refresh = (key) => load(key);
-
-function stopStore() {
-  unsubs.forEach((u) => u());
-  unsubs = [];
-}
-
-const getState = () => state;
-function subscribe(fn) {
-  subs.add(fn);
-  return () => subs.delete(fn);
-}
-const siteName = (id) => state.sites.find((s) => s.id === id)?.name || '—';
-
-const hrOf = (uid) => state.hr.find((h) => h.uid === uid) || null;
-const salariesOf = (uid) => state.salaries.filter((s) => s.uid === uid);
-const leavesOf = (uid) => state.leaves.filter((l) => l.uid === uid);
-
-return { DEFAULT_SETTINGS, DEFAULT_PAYROLL, startStore, refresh, stopStore, getState, subscribe, siteName, hrOf, salariesOf, leavesOf };
 })();
 
 // ===== js/hr.js =====
@@ -1550,11 +1469,17 @@ function leaveBalance(hr, leaves, today) {
   return { year, entitlement, opening, used, casual, remaining: round2(entitlement + opening - used) };
 }
 
-/** Work days (by the settings' weekdays) between two keys, inclusive. */
+// Official holidays (settings.holidays), kept current by store.js.
+let holidayDates = new Set();
+const setHolidays = (list) => { holidayDates = new Set((list || []).map((h) => h.date)); };
+const isHoliday = (k) => holidayDates.has(k);
+const isWorkday = (k, workDays) => (workDays || []).includes(weekdayIdx(k)) && !holidayDates.has(k);
+
+/** Work days (by the settings' weekdays, minus official holidays) between two keys, inclusive. */
 function workdaysBetween(from, to, workDays) {
   const out = [];
   if (!from || !to) return out;
-  for (let k = from; k <= to; k = addDays(k, 1)) if (workDays.includes(weekdayIdx(k))) out.push(k);
+  for (let k = from; k <= to; k = addDays(k, 1)) if (isWorkday(k, workDays)) out.push(k);
   return out;
 }
 
@@ -1615,7 +1540,7 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
   const leaveDay = new Map(); // key -> kind (work days only)
   for (const l of leaves) {
     for (let k = maxKey(l.startDate, from); k <= minKey(l.endDate, to); k = addDays(k, 1)) {
-      if (workDays.includes(weekdayIdx(k))) leaveDay.set(k, l.kind);
+      if (isWorkday(k, workDays)) leaveDay.set(k, l.kind);
     }
   }
   const expected = first && last && first <= last ? workdaysBetween(first, last, workDays) : [];
@@ -1630,11 +1555,12 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
   let totalMinutes = 0, overtimeMinutes = 0, lateDays = 0, lateMinutes = 0, presentWork = 0, offDaysWorked = 0;
   for (const [k, d] of days) {
     totalMinutes += d.minutes;
+    if (isHoliday(k)) d.late = 0;
     if (d.late) {
       lateDays += 1;
       lateMinutes += d.late;
     }
-    if (workDays.includes(weekdayIdx(k))) {
+    if (isWorkday(k, workDays)) {
       presentWork += 1;
       overtimeMinutes += Math.max(0, d.minutes - standard);
     } else {
@@ -1782,15 +1708,126 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, payrollLine, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, payrollLine, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+})();
+
+// ===== js/store.js =====
+const __m_js_store = (() => {
+const { BRAND } = __m_js_brand;
+const { setHolidays } = __m_js_hr;
+const { listSites, listEngineers, getSettings, loadHr, watch } = __m_js_api;
+// Live shared data (sites, engineers, settings) used across pages.
+
+
+
+const DEFAULT_SETTINGS = {
+  companyName: BRAND.company,
+  workStart: '08:00',
+  workEnd: '17:00',
+  graceMinutes: 15,
+  workDays: [6, 0, 1, 2, 3, 4],
+  maxAccuracy: 50,
+  missedAlertTime: '09:30',
+  dailySummaryTime: '18:00',
+  selfieRequired: true,
+  allowCheckoutOutside: true,
+  selfieRetentionDays: 90,
+  allowDeviceAuth: true,
+  holidays: [],
+};
+
+const DEFAULT_PAYROLL = {
+  otMultiplier: 1.5,
+  dayDivisor: 30,
+  deductAbsence: true,
+  deductLate: true,
+  insuranceEnabled: true,
+  insuranceRate: 11,
+  insuranceMin: 2700,
+  insuranceMax: 16700,
+  taxEnabled: true,
+  taxPersonalExemption: 20000,
+  martyrsRate: 0.05,
+};
+
+const state = {
+  sites: [],
+  engineers: [],
+  settings: { ...DEFAULT_SETTINGS },
+  hr: [],
+  salaries: [],
+  leaves: [],
+  payrollSettings: { ...DEFAULT_PAYROLL },
+  hrMissing: false,
+  ready: { sites: false, engineers: false, settings: false, hr: false },
+};
+const subs = new Set();
+let unsubs = [];
+
+const emit = () => subs.forEach((fn) => fn(state));
+
+async function load(key) {
+  try {
+    if (key === 'sites') state.sites = await listSites();
+    if (key === 'engineers') state.engineers = await listEngineers();
+    if (key === 'settings') state.settings = { ...DEFAULT_SETTINGS, ...(await getSettings()) };
+    if (key === 'settings') setHolidays(state.settings.holidays);
+    if (key === 'hr') {
+      const h = await loadHr();
+      state.hr = h.hr;
+      state.salaries = h.salaries;
+      state.leaves = h.leaves;
+      state.payrollSettings = { ...DEFAULT_PAYROLL, ...(h.payrollSettings || {}) };
+      state.hrMissing = h.missing;
+    }
+    state.ready[key] = true;
+    emit();
+  } catch (err) {
+    console.error('store load failed', key, err);
+  }
+}
+
+function startStore() {
+  stopStore();
+  ['sites', 'engineers', 'settings', 'hr'].forEach(load);
+  unsubs = [
+    watch('sites', () => load('sites')),
+    watch('profiles', () => load('engineers')),
+    watch('settings', () => load('settings')),
+    ...['hr_employees', 'salary_changes', 'leaves', 'payroll_settings'].map((t) => watch(t, () => load('hr'))),
+  ];
+}
+
+/** Force a refresh (e.g. right after a write, in case realtime is slow). */
+const refresh = (key) => load(key);
+
+function stopStore() {
+  unsubs.forEach((u) => u());
+  unsubs = [];
+}
+
+const getState = () => state;
+function subscribe(fn) {
+  subs.add(fn);
+  return () => subs.delete(fn);
+}
+const siteName = (id) => state.sites.find((s) => s.id === id)?.name || '—';
+
+const hrOf = (uid) => state.hr.find((h) => h.uid === uid) || null;
+const salariesOf = (uid) => state.salaries.filter((s) => s.uid === uid);
+const leavesOf = (uid) => state.leaves.filter((l) => l.uid === uid);
+
+return { DEFAULT_SETTINGS, DEFAULT_PAYROLL, startStore, refresh, stopStore, getState, subscribe, siteName, hrOf, salariesOf, leavesOf };
 })();
 
 // ===== js/pages/today.js =====
 const __m_js_pages_today = (() => {
+const { isWorkday } = __m_js_hr;
 const { canView, attendanceOn, watch, selfieUrl, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
 const { getState, subscribe, hrOf } = __m_js_store;
 const { probationState } = __m_js_hr;
 const { esc, $, todayKey, fmtLongDate, fmtTime, fmtTime24, parseHHMM, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
+
 
 
 
@@ -1854,7 +1891,7 @@ function render(page) {
     const presentUids = new Set(rows.map((r) => r.uid));
     const lateUids = new Set(rows.filter((r) => r.late).map((r) => r.uid));
     const absent = active.filter((e) => !presentUids.has(e.id));
-    const workday = (settings.workDays || []).includes(new Date(`${today}T12:00:00Z`).getUTCDay());
+    const workday = isWorkday(today, settings.workDays);
 
     const kpi = (label, value, color) => `
       <div class="card kpi"><div class="label"><span class="dot" style="background:${color}"></span>${label}</div>
@@ -4692,7 +4729,7 @@ return { INTERVIEW_STATUS, render };
 const __m_js_pages_reports = (() => {
 const { attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
 const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
-const { summarize } = __m_js_hr;
+const { summarize, isWorkday, isHoliday } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, xDate, XF } = __m_js_excel;
 const { hrSettings, countFrom } = __m_js_pages_employee;
@@ -4891,7 +4928,7 @@ function build({ from, to, uid, siteId, rows, missions, perms }) {
         return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, minutes: one.totalMinutes };
       }
       if (mis.some((m) => m.date === k)) return { kind: 'mission' };
-      if (!workDays.includes(weekdayIndexOfKey(k))) return { kind: 'off' };
+      if (!isWorkday(k, workDays)) return { kind: 'off' };
       const leave = leaves.find((l) => l.startDate <= k && l.endDate >= k);
       if (leave) return { kind: 'leave', leave: leave.kind };
       if (siteId || k > asOf || (startKey && k < startKey) || !x.e) return { kind: 'none' };
@@ -5452,9 +5489,9 @@ return { render };
 
 // ===== js/pages/settings.js =====
 const __m_js_pages_settings = (() => {
-const { fn, saveSettings, getChatIds, saveChatIds } = __m_js_api;
+const { fn, fullBackup, isOwner, saveSettings, getChatIds, saveChatIds } = __m_js_api;
 const { getState, subscribe, refresh } = __m_js_store;
-const { esc, $, WEEKDAYS, parseHHMM, toast, withBusy, icon } = __m_js_ui;
+const { esc, $, WEEKDAYS, parseHHMM, toast, withBusy, icon, todayKey } = __m_js_ui;
 
 
 
@@ -5464,6 +5501,15 @@ function render(page) {
       <div class="card-h"><h3>مواعيد العمل وقواعد التسجيل</h3></div>
       <form class="card-b" id="rules" novalidate></form>
     </section>
+    <section class="card">
+      <div class="card-h"><h3>الإجازات الرسمية</h3></div>
+      <div class="card-b" id="hol"></div>
+    </section>
+    ${isOwner() ? `<section class="card">
+      <div class="card-h"><h3>نسخة احتياطية</h3></div>
+      <div class="card-b"><p class="muted" style="margin-top:0">ملف واحد فيه كل بيانات الموظفين والحضور والرواتب. الصور والمستندات المرفوعة مش جزء منه. الملف سرّي، احفظه في مكان آمن.</p>
+        <button class="btn primary" id="backup">${icon('download')} تنزيل نسخة احتياطية</button></div>
+    </section>` : ''}
     <section class="card">
       <div class="card-h"><h3>إشعارات تليجرام</h3></div>
       <div class="card-b" id="tg"></div>
@@ -5536,6 +5582,55 @@ function render(page) {
     }
   });
 
+  // ---- Official holidays ----
+  const hol = $('#hol', page);
+  hol.innerHTML = `<p class="muted" style="margin-top:0">اليوم المضاف هنا لا يُحسب غيابًا ولا تأخيرًا في التقارير والرواتب، ومن يعمل فيه تُحسب ساعاته إضافيًا.</p>
+    <form class="row" id="holForm"><input class="input ltr" type="date" name="date" aria-label="تاريخ الإجازة" style="max-width:180px" required />
+      <input class="input" name="name" placeholder="اسم الإجازة" aria-label="اسم الإجازة" maxlength="60" style="max-width:260px" required />
+      <button class="btn primary" type="submit">${icon('plus')} إضافة</button></form>
+    <div id="holList" style="margin-top:14px"></div>`;
+  const holidays = () => getState().settings.holidays || [];
+  const drawHol = () => {
+    const year = todayKey().slice(0, 4);
+    const list = holidays().filter((h) => h.date >= `${year}-01-01`).sort((a, b) => a.date.localeCompare(b.date));
+    $('#holList', page).innerHTML = list.length
+      ? `<div class="checks">${list.map((h) => `<span class="check">${esc(h.name)} <span class="muted small ltr">${esc(h.date)}</span>
+          <button type="button" class="btn sm" data-delhol="${esc(h.date)}" aria-label="حذف ${esc(h.name)}">×</button></span>`).join('')}</div>`
+      : '<div class="muted">لا توجد إجازات رسمية مضافة لهذه السنة.</div>';
+  };
+  const saveHol = async (next) => {
+    await saveSettings({ holidays: next });
+    await refresh('settings');
+  };
+  $('#holForm', page).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const date = f.elements.date.value;
+    const name = f.elements.name.value.trim();
+    if (!date || !name) return;
+    withBusy(f.querySelector('button'), () => saveHol([...holidays().filter((h) => h.date !== date), { date, name }]))
+      .then(() => { f.reset(); toast('تمت إضافة الإجازة', 'ok'); })
+      .catch((err) => toast(err.message, 'bad'));
+  });
+  hol.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-delhol]');
+    if (!b) return;
+    withBusy(b, () => saveHol(holidays().filter((h) => h.date !== b.dataset.delhol)))
+      .then(() => toast('تم حذف الإجازة', 'ok')).catch((err) => toast(err.message, 'bad'));
+  });
+
+  $('#backup', page)?.addEventListener('click', (e) =>
+    withBusy(e.currentTarget, async () => {
+      const data = await fullBackup();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      a.download = `MGS-HR-backup-${todayKey()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      toast('تم تنزيل النسخة الاحتياطية', 'ok');
+    }).catch((err) => toast(err.message, 'bad'))
+  );
+
   // ---- Telegram ----
   const tg = $('#tg', page);
   tg.innerHTML = `
@@ -5601,8 +5696,9 @@ function render(page) {
     toast('تمت الإضافة — اضغط حفظ', 'ok');
   });
 
-  const unsub = subscribe(drawRules);
-  drawRules();
+  const drawAll = () => { drawRules(); drawHol(); };
+  const unsub = subscribe(drawAll);
+  drawAll();
   return unsub;
 }
 
