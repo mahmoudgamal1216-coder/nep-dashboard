@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e3g1tgOH+OeU1ACrmNttYaW1cz61Vne8LC3vUBKOfVY=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d9yPoY4EWw0SmGttzmBJYoIWqUk5WPtj+CNhj1HvHbA=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1061,7 +1061,7 @@ const num = (v) => (v == null || v === '' ? null : Number(v));
 
 const mapHr = (r) => ({
   uid: r.uid, jobTitle: r.job_title || '', department: r.department || '', section: r.section || '', hireDate: r.hire_date, birthDate: r.birth_date, insured: r.insured !== false,
-  insuranceWage: num(r.insurance_wage), taxExempt: r.tax_exempt === true, leaveOpening: Number(r.leave_opening || 0),
+  insuranceWage: num(r.insurance_wage), bankAccount: r.bank_account || '', taxExempt: r.tax_exempt === true, leaveOpening: Number(r.leave_opening || 0),
   leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
   probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
   probationNote: r.probation_note || '', probationDecided: r.probation_decided || null,
@@ -1108,6 +1108,7 @@ async function saveHr(uid, o) {
     leave_opening: Number(o.leaveOpening || 0), leave_days_override: o.leaveDaysOverride ?? null, notes: o.notes ?? '',
     updated_at: new Date().toISOString(),
   };
+  if (o.bankAccount != null && access.role !== 'staff') row.bank_account = o.bankAccount;
   if (o.probationMonths != null) row.probation_months = Number(o.probationMonths);
   if (access.role === 'staff') {
     const { uid: _id, insurance_wage: _w, updated_at: _u, ...proposal } = row; // the insurance wage is the owner's
@@ -1218,6 +1219,22 @@ const saveAdjustment = async (uid, month, a) =>
     uid, month, bonus: a.bonus || 0, deduction: a.deduction || 0, advance: a.advance || 0, note: a.note || '',
     updated_at: new Date().toISOString(),
   }));
+
+/** Split an advance over months: adds each part to that month's adjustment row, all or nothing. parts = [{ month, amount }]. */
+async function addInstalments(uid, parts, note) {
+  const months = parts.map((p) => p.month);
+  const cur = must(await sb.from('payroll_adjustments').select('*').eq('uid', uid).in('month', months));
+  const rows = parts.map((p, i) => {
+    const c = cur.find((x) => x.month === p.month);
+    const tag = `${note} (قسط ${i + 1} من ${parts.length})`;
+    return {
+      uid, month: p.month, bonus: c?.bonus || 0, deduction: c?.deduction || 0,
+      advance: Math.round((Number(c?.advance || 0) + p.amount) * 100) / 100,
+      note: [c?.note, tag].filter(Boolean).join(' - '), updated_at: new Date().toISOString(),
+    };
+  });
+  return must(await sb.from('payroll_adjustments').upsert(rows));
+}
 
 async function attendanceForUser(uid, from, to) {
   const out = [];
@@ -1373,7 +1390,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1474,6 +1491,17 @@ let holidayDates = new Set();
 const setHolidays = (list) => { holidayDates = new Set((list || []).map((h) => h.date)); };
 const isHoliday = (k) => holidayDates.has(k);
 const isWorkday = (k, workDays) => (workDays || []).includes(weekdayIdx(k)) && !holidayDates.has(k);
+
+/** Split `total` into `n` monthly parts from `month` ('YYYY-MM'); the last part takes the rounding. */
+function instalments(total, n, month) {
+  const each = Math.floor((total * 100) / n) / 100;
+  let [y, m] = month.split('-').map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const part = { month: `${y}-${String(m).padStart(2, '0')}`, amount: i === n - 1 ? round2(total - each * (n - 1)) : each };
+    if (++m > 12) { m = 1; y += 1; }
+    return part;
+  });
+}
 
 /** Work days (by the settings' weekdays, minus official holidays) between two keys, inclusive. */
 function workdaysBetween(from, to, workDays) {
@@ -1708,7 +1736,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, payrollLine, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, payrollLine, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -2878,7 +2906,7 @@ return { PERIODS, gradeKind, openEvalModal, printEvaluation };
 // ===== js/pages/employee.js =====
 const __m_js_pages_employee = (() => {
 const { exportBook, fromObjects, XF } = __m_js_excel;
-const { canView, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
+const { canView, isOwner, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, siteName, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, dateKey, toDate, fmtHours, fmtDuration, parseHHMM, addDaysKey, DOC_KINDS } = __m_js_ui;
 const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, } = __m_js_hr;
@@ -3245,6 +3273,7 @@ function openHrModal(e) {
           <span class="hint">بالسالب إذا استخدم أيامًا هذا العام قبل بدء النظام.</span></div>
         <div class="field"><label>رصيد سنوي مخصص (اتركه فارغًا لتطبيق القانون)</label><input class="input ltr" type="number" step="0.5" name="leaveDaysOverride" value="${esc(hr.leaveDaysOverride ?? '')}" /></div>
         <div class="field"><label>أجر الاشتراك التأميني (اتركه فارغًا = الأساسي + البدلات)</label><input class="input ltr" type="number" step="0.01" name="insuranceWage" value="${esc(hr.insuranceWage ?? '')}" /></div>
+        ${isOwner() ? `<div class="field"><label>رقم الحساب البنكي / IBAN (لملف تحويل الرواتب)</label><input class="input ltr" name="bankAccount" maxlength="40" autocomplete="off" value="${esc(hr.bankAccount || '')}" /></div>` : ''}
       </div>
       <div class="checks" style="margin:4px 0 14px">
         <label class="check"><input type="checkbox" name="insured" ${hr.insured === false ? '' : 'checked'} /> مؤمَّن عليه</label>
@@ -3258,6 +3287,7 @@ function openHrModal(e) {
         jobTitle: v('jobTitle'), department: v('department'), section: v('section'), hireDate: v('hireDate'), birthDate: v('birthDate'),
         leaveOpening: Number(v('leaveOpening') || 0), leaveDaysOverride: v('leaveDaysOverride') === '' ? null : Number(v('leaveDaysOverride')),
         insuranceWage: v('insuranceWage') === '' ? null : Number(v('insuranceWage')),
+        bankAccount: f.bankAccount ? v('bankAccount') : undefined,
         insured: f.insured.checked, taxExempt: f.taxExempt.checked, notes: v('notes'),
         probationMonths: Math.min(6, Math.max(0, Math.round(Number(v('probationMonths') || 0)))),
       });
@@ -5115,10 +5145,10 @@ return { render, build, exportExcel, printReport };
 
 // ===== js/pages/payroll.js =====
 const __m_js_pages_payroll = (() => {
-const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveAdjustment, savePayrollSettings } = __m_js_api;
+const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
-const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey } = __m_js_hr;
+const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, fromObjects, XF } = __m_js_excel;
 const { money, monthLabel, hrSettings, countFrom, openRaiseModal } = __m_js_pages_employee;
@@ -5152,6 +5182,8 @@ function render(page) {
         <div class="field"><label>الشهر</label><select class="input" id="month">${monthOptions().map((m) => `<option value="${m}">${monthLabel(m)}</option>`).join('')}</select></div>
         <div class="row" style="padding-bottom:2px">
           <button class="btn" id="xls">${icon('download')} تصدير Excel</button>
+          <button class="btn" id="bank">${icon('download')} ملف البنك</button>
+          ${isOwner() ? `<button class="btn" id="loan">${icon('plus')} سلفة بالأقساط</button>` : ''}
           <button class="btn" id="ps">${icon('settings')} إعدادات الرواتب</button>
         </div>
       </div>
@@ -5272,7 +5304,14 @@ function render(page) {
           <div class="field"><label>خصم (جزاء…)</label><input class="input ltr" type="number" step="0.01" min="0" name="deduction" value="${esc(l.adj.deduction || '')}" /></div>
           <div class="field"><label>سلفة</label><input class="input ltr" type="number" step="0.01" min="0" name="advance" value="${esc(l.adj.advance || '')}" /></div>
         </div>
+        ${l.p.hasSalary ? `<div class="field"><label>جزاء بالأيام (اختياري)</label><input class="input ltr" type="number" step="0.25" min="0" max="31" name="penaltyDays" style="max-width:160px" />
+          <span class="hint">أجر اليوم ${money(l.p.dayRate)}. القيمة تُضاف إلى خانة الخصم أعلاه، وتظهر في الملاحظة.</span></div>` : ''}
         <div class="field"><label>ملاحظة</label><input class="input" name="note" value="${esc(l.adj.note || '')}" /></div>`,
+      onOpen: (f) => f.penaltyDays?.addEventListener('input', () => {
+        const d = Number(f.penaltyDays.value || 0);
+        f.deduction.value = Math.round((Number(l.adj.deduction || 0) + d * l.p.dayRate) * 100) / 100 || '';
+        f.note.value = [l.adj.note, d ? `جزاء ${d} يوم` : ''].filter(Boolean).join(' - ');
+      }),
       onSubmit: async (f) => {
         await saveAdjustment(l.e.id, month, {
           bonus: Number(f.bonus.value || 0), deduction: Number(f.deduction.value || 0), advance: Number(f.advance.value || 0), note: f.note.value.trim(),
@@ -5289,6 +5328,35 @@ function render(page) {
     load();
   });
   $('#ps', page).addEventListener('click', () => settingsModal());
+  $('#bank', page).addEventListener('click', () => exportBank(lines, month));
+  $('#loan', page)?.addEventListener('click', () => {
+    const people = getState().engineers.filter((e) => e.active);
+    const parts = (f) => instalments(Number(f.total.value), Number(f.count.value), f.start.value);
+    const valid = (f) => Number(f.total.value) > 0 && Number.isInteger(Number(f.count.value)) && f.count.value >= 1 && f.count.value <= 24 && /^\d{4}-\d{2}$/.test(f.start.value);
+    modal({
+      title: 'سلفة بالأقساط',
+      body: `
+        <div class="field"><label>الموظف</label><select class="input" name="uid" required><option value="">اختر الموظف</option>${people.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></div>
+        <div class="grid-3">
+          <div class="field"><label>إجمالي السلفة</label><input class="input ltr" type="number" step="0.01" min="1" name="total" /></div>
+          <div class="field"><label>عدد الأقساط</label><input class="input ltr" type="number" step="1" min="1" max="24" name="count" value="3" /></div>
+          <div class="field"><label>أول قسط من راتب شهر</label><input class="input ltr" type="month" name="start" value="${today.slice(0, 7)}" /></div>
+        </div>
+        <div class="field"><label>ملاحظة</label><input class="input" name="note" value="سلفة" maxlength="80" /></div>
+        <div class="notice small" data-preview>اكتب قيمة السلفة لعرض الأقساط.</div>`,
+      submitLabel: 'تسجيل الأقساط',
+      onOpen: (f) => f.addEventListener('input', () => {
+        f.querySelector('[data-preview]').textContent = valid(f) ? parts(f).map((x) => `${monthLabel(x.month)}: ${money(x.amount)}`).join(' ، ') : 'اكتب قيمة السلفة لعرض الأقساط.';
+      }),
+      onSubmit: async (f) => {
+        if (!f.uid.value) throw new Error('اختر الموظف.');
+        if (!valid(f)) throw new Error('راجع قيمة السلفة وعدد الأقساط (من 1 إلى 24) وشهر البداية.');
+        await addInstalments(f.uid.value, parts(f), f.note.value.trim() || 'سلفة');
+        toast('تم تسجيل الأقساط، وستُخصم من راتب كل شهر', 'ok');
+        load();
+      },
+    });
+  });
   $('#xls', page).addEventListener('click', () => exportExcel(lines, month));
 
   const unsub = subscribe(draw);
@@ -5395,6 +5463,33 @@ function settingsModal() {
       refresh('hr');
       toast('تم حفظ إعدادات الرواتب', 'ok');
     },
+  });
+}
+
+function exportBank(lines, month) {
+  const pay = lines.filter((l) => l.p.net > 0);
+  if (!pay.length) return toast('لا توجد رواتب في هذا الشهر.', 'bad');
+  const missing = pay.filter((l) => !l.hr.bankAccount);
+  const run = () => {
+    const rows = pay.map(({ e, hr, p }) => ({ 'الكود': e.code, 'اسم الموظف': e.name, 'رقم الحساب / IBAN': hr.bankAccount || 'غير مسجل', 'صافي الراتب': p.net, 'البيان': `راتب ${monthLabel(month)}` }));
+    return exportBook({
+      file: `تحويل رواتب ${month}`,
+      sheets: [{
+        name: 'تحويل الرواتب', title: 'كشف تحويل الرواتب للبنك', period: monthLabel(month),
+        kpis: [['عدد الموظفين', rows.length, XF.int], ['إجمالي التحويل', rows.reduce((a, r) => a + r['صافي الراتب'], 0), XF.money]],
+        sign: ['إعداد: الحسابات', 'اعتماد: المدير'],
+        ...fromObjects(rows, { 'اسم الموظف': { align: 'right' }, 'رقم الحساب / IBAN': { w: 34 }, 'صافي الراتب': { fmt: XF.money, total: true, w: 16 } }),
+      }],
+    });
+  };
+  const partial = month === todayKey().slice(0, 7);
+  if (!missing.length && !partial) return run();
+  modal({
+    title: 'قبل تصدير ملف البنك',
+    body: `${partial ? '<div class="notice warn">الشهر لم ينتهِ بعد، فالأرقام ليست نهائية.</div>' : ''}
+      ${missing.length ? `<div class="notice warn" style="margin-top:10px">لم يُسجَّل رقم حساب لـ: ${missing.map((l) => esc(l.e.name)).join('، ')}. أضِفه من ملف الموظف.</div>` : ''}`,
+    submitLabel: 'تصدير على أي حال',
+    onSubmit: () => run(),
   });
 }
 
