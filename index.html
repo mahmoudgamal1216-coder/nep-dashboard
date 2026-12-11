@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cl1ZXvnfV8WZ7rzQaAVB+5PlmkO/7SA4knd5BeOv/gQ=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-l8KOMc2Q8QpcDeYwYsQyVW2vfvgMVAhEox3VNDluBrc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -414,9 +414,9 @@ body.ro-sites[data-page=sites] :is(#add, [data-edit], [data-del]) { display: non
 
 /* ================= MGS look: charts, tabs, motion ================= */
 :root {
-  --brand: #0b3478; --brand-2: #1f5fbf; --accent: #ee7a1f; --bg: #f2f5fa; --surface-2: #f6f8fc; --line: #dfe5ef; --muted: #54607a; --radius: 16px;
-  --shadow: 0 10px 26px -20px rgba(11, 52, 120, .45); --ease: cubic-bezier(.2, .8, .2, 1);
-  --c-on: #1f5fbf; --c-late: #ee7a1f; --c-abs: #b3394a;
+  --brand: #0a2553; --brand-2: #17407f; --accent: #ee7a1f; --bg: #f2f5fa; --surface-2: #f6f8fc; --line: #dfe5ef; --muted: #54607a; --radius: 16px;
+  --shadow: 0 10px 26px -20px rgba(10, 37, 83, .45); --ease: cubic-bezier(.2, .8, .2, 1);
+  --c-on: #17407f; --c-late: #ee7a1f; --c-abs: #b3394a;
 }
 h1, h2, h3, .kpi .value { font-family: Alexandria, var(--font); }
 .auth-wrap { background: radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 60%), linear-gradient(160deg, #071f4b, var(--brand) 60%, var(--brand-2)); }
@@ -492,7 +492,7 @@ table.t.grid .stick { position: sticky; inset-inline-start: 0; z-index: 2; backg
    Base layer above = structure. This layer = the look. Change colours in js/brand.js. */
 :root {
   --bg: #eef1f6; --surface-2: #f6f8fb; --line: #e1e6ef; --ink: #101b30; --ink-2: #36435c; --muted: #5a6780;
-  --night: #081c45; --radius: 18px; --shadow: none; --shadow-lg: 0 30px 70px -20px rgba(8, 28, 69, .45);
+  --night: #061633; --radius: 18px; --shadow: none; --shadow-lg: 0 30px 70px -20px rgba(6, 22, 51, .45);
   --display: Alexandria, var(--font);
   --paper:
     linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px) 0 -1px / 100% 28px,
@@ -590,7 +590,7 @@ table.t tr.total td { background: var(--surface-2); border-top: 0; }
 .slip-net { background: var(--night); border-radius: 14px; }
 
 /* dialogs */
-.modal-backdrop { background: rgba(8, 28, 69, .5); backdrop-filter: blur(5px); }
+.modal-backdrop { background: rgba(6, 22, 51, .5); backdrop-filter: blur(5px); }
 .modal { border-radius: 22px; }
 .modal-h { padding: 22px 26px 8px; border: 0; position: sticky; top: 0; background: #fff; z-index: 2; }
 .modal-h h3 { font-size: 18px; }
@@ -659,7 +659,7 @@ table.t tr.total td { background: var(--surface-2); border-top: 0; }
   #menu svg { width: 22px; height: 22px; }
   .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 41; width: 276px; height: auto; margin: 10px; flex-direction: column; align-items: stretch; overflow: hidden auto; padding: 18px 12px 12px; transform: translateX(115%); visibility: hidden; transition: transform .3s var(--ease), visibility .3s; }
   .nav-open .sidebar { transform: none; visibility: visible; }
-  .nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(8, 28, 69, .5); }
+  .nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(6, 22, 51, .5); }
   .sidebar .brand { padding: 2px 8px 16px; }
   .sidebar .brand > div:last-child, .sidebar .brand span, .sidebar .foot { display: block; }
   .nav { display: block; }
@@ -727,7 +727,7 @@ table.pay td { font-size: 13.5px; }
 .doc-card .doc-open b { padding-inline-end: 22px; }
 .doc-card .doc-open span { color: var(--muted); font-size: 12.5px; }
 .doc-card > .btn { position: absolute; inset-inline-end: 6px; top: 6px; }
-.doc-page { display: block; width: 100%; height: auto; border: 1px solid #d5dce9; border-radius: 6px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(11, 52, 120, .1); }
+.doc-page { display: block; width: 100%; height: auto; border: 1px solid #d5dce9; border-radius: 6px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(10, 37, 83, .1); }
 @media (prefers-reduced-motion: reduce) { .doc-card .doc-open { transition: none; } .doc-card .doc-open:hover { transform: none; } }
 
 /* reports centre */
@@ -817,6 +817,7 @@ table.t th { color: var(--brand); background: #eef2f9; border-bottom: 2px solid 
 table.t tbody tr:hover td { background: color-mix(in srgb, var(--brand-2) 4%, #fff); }
 table.t tr.total td { background: color-mix(in srgb, var(--accent) 9%, #fff); border-top: 2px solid var(--accent); color: var(--brand); }
 .kpi .value { font-variant-numeric: tabular-nums; }
+.warn-t{color:var(--warn,#a24b00)}.bad-t{color:var(--bad,#b3261e)}
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -1431,7 +1432,9 @@ const mapHr = (r) => ({
   insuranceWage: num(r.insurance_wage), bankAccount: r.bank_account || '', taxExempt: r.tax_exempt === true, disability: r.disability === true, leaveOpening: Number(r.leave_opening || 0),
   leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
   probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
-  probationNote: r.probation_note || '', probationDecided: r.probation_decided || null,
+  probationNote: r.probation_note || '', probationDecided: r.probation_decided || null, scheduleId: r.schedule_id || '',
+  employeeNo: r.employee_no || '', workType: r.work_type || 'full', contractStart: r.contract_start || null, contractMonths: r.contract_months ?? null,
+  contractEnd: r.contract_end || null, contractStatus: r.contract_status || '',
 });
 const mapSalary = (r) => ({
   id: r.id, uid: r.uid, effectiveDate: r.effective_date, basicSalary: Number(r.basic_salary), allowances: Number(r.allowances || 0),
@@ -1446,15 +1449,18 @@ const PS_MAP = {
   insuranceMax: 'insurance_max', insuranceEmployerRate: 'insurance_employer_rate', taxEnabled: 'tax_enabled', taxPersonalExemption: 'tax_personal_exemption',
   martyrsRate: 'martyrs_rate',
 };
-const mapPs = (r) =>
-  Object.fromEntries(Object.entries(PS_MAP).filter(([, col]) => r[col] != null).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])]));
+const mapPs = (r) => ({
+  ...Object.fromEntries(Object.entries(PS_MAP).filter(([, col]) => r[col] != null).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])])),
+  ...(r.late_rules ? { lateRules: r.late_rules } : {}),
+});
 
 async function loadHr() {
-  const [h, s, l, p] = await Promise.all([
+  const [h, s, l, p, w] = await Promise.all([
     access.role === 'staff' ? sb.rpc('staff_hr_employees') : sb.from('hr_employees').select('*'),
     sb.from('salary_changes').select('*').order('effective_date'),
     sb.from('leaves').select('*').order('start_date', { ascending: false }),
     sb.from('payroll_settings').select('*').eq('id', 1).maybeSingle(),
+    sb.from('work_schedules').select('*').order('id'),
   ]);
   if (h.error && /relation|does not exist|schema cache/i.test(h.error.message || '')) {
     return { hr: [], salaries: [], leaves: [], payrollSettings: null, missing: true };
@@ -1464,6 +1470,7 @@ async function loadHr() {
     salaries: must(s).map(mapSalary),
     leaves: must(l).map(mapLeave),
     payrollSettings: p.data ? mapPs(p.data) : null,
+    schedules: (w.data || []).map((r) => ({ id: r.id, name: r.name, workStart: r.work_start, workEnd: r.work_end })),
     missing: false,
   };
 }
@@ -1478,6 +1485,9 @@ async function saveHr(uid, o) {
   if (o.bankAccount != null && access.role !== 'staff') row.bank_account = o.bankAccount;
   if (o.disability != null && access.role !== 'staff') row.disability = o.disability;
   if (o.probationMonths != null) row.probation_months = Number(o.probationMonths);
+  if (o.scheduleId !== undefined) row.schedule_id = o.scheduleId || null;
+  if (o.contractEnd !== undefined) Object.assign(row, { employee_no: o.employeeNo || null, work_type: o.workType === 'part' ? 'part' : 'full',
+    contract_start: o.contractStart || null, contract_months: o.contractMonths || null, contract_end: o.contractEnd || null, contract_status: o.contractStatus || '' });
   if (access.role === 'staff') {
     const { uid: _id, insurance_wage: _w, updated_at: _u, ...proposal } = row; // the insurance wage is the owner's
     return submit('hr_employees', 'update', uid, proposal, 'البيانات الوظيفية');
@@ -1636,9 +1646,11 @@ const addLeave = (uid, l) => {
 const deleteLeave = (id) => write('leaves', 'delete', id, {}, 'حذف إجازة', () => sb.from('leaves').delete().eq('id', id));
 
 const savePayrollSettings = async (o) =>
-  must(await sb.from('payroll_settings').update(
-    Object.fromEntries(Object.entries(o).filter(([k]) => PS_MAP[k]).map(([k, v]) => [PS_MAP[k], v]))
-  ).eq('id', 1));
+  must(await sb.from('payroll_settings').update({
+    ...Object.fromEntries(Object.entries(o).filter(([k]) => PS_MAP[k]).map(([k, v]) => [PS_MAP[k], v])),
+    ...(o.lateRules ? { late_rules: o.lateRules } : {}),
+  }).eq('id', 1));
+const saveSchedule = async (s) => must(await sb.from('work_schedules').update({ name: s.name, work_start: s.workStart, work_end: s.workEnd, updated_at: new Date().toISOString() }).eq('id', s.id));
 
 /** Adjustments of `month`, or of every month up to `to`. */
 /** The month's sign-off (prepared → reviewed → approved), or null. */
@@ -1855,7 +1867,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1872,7 +1884,7 @@ const BRAND = {
   tagline: 'الموارد البشرية والحضور والانصراف',
   logo: 'logo.png',
   logoFull: 'logo-full.png',
-  colors: { dark: '#0b3478', main: '#1f5fbf', accent: '#ee7a1f' },
+  colors: { dark: '#0a2553', main: '#17407f', accent: '#ee7a1f' },
 };
 
 /** Applies the brand colours to the page. */
@@ -2048,17 +2060,28 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
     else if (LEAVE_KINDS[kind]?.paid) paidLeave += 1;
     else unpaid += 1;
   }
+  // Company late rules (when on): within the grace nothing; up to `half` minutes late the minutes count `mult` times;
+  // up to `full` minutes half a day; later a full day and no overtime that day.
+  const lr = settings.lateRules?.on ? settings.lateRules : null;
   let totalMinutes = 0, overtimeMinutes = 0, lateDays = 0, lateMinutes = 0, presentWork = 0, offDaysWorked = 0;
+  let lateTierMinutes = 0, lateHalfDays = 0, lateFullDays = 0;
   for (const [k, d] of days) {
     totalMinutes += d.minutes;
     if (isHoliday(k)) d.late = 0;
+    if (lr && d.late && d.late <= Number(lr.grace ?? 10)) d.late = 0;
+    let noOt = false;
     if (d.late) {
       lateDays += 1;
       lateMinutes += d.late;
+      if (lr) {
+        if (d.late <= Number(lr.half ?? 60)) lateTierMinutes += d.late * Number(lr.mult ?? 2);
+        else if (d.late <= Number(lr.full ?? 90)) lateHalfDays += 1;
+        else { lateFullDays += 1; noOt = true; }
+      }
     }
     if (isWorkday(k, workDays)) {
       presentWork += 1;
-      overtimeMinutes += Math.max(0, d.minutes - standard);
+      if (!noOt) overtimeMinutes += Math.max(0, d.minutes - standard);
     } else {
       offDaysWorked += 1;
       overtimeMinutes += d.minutes;
@@ -2067,6 +2090,7 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
   return {
     workdays: expected.length, presentDays: days.size, presentWork, offDaysWorked, missionDays,
     absent, unpaid, paidLeave, lateDays, lateMinutes, totalMinutes, overtimeMinutes, noCheckout, standard,
+    lateRules: !!lr, lateTierMinutes, lateHalfDays, lateFullDays, lateWarning: !!lr && lateDays > Number(lr.warn ?? 3),
   };
 }
 
@@ -2148,7 +2172,9 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null })
   const otPay = round2(otHours * hourRate * Number(ps.otMultiplier || 1.5));
   const absenceDed = ps.deductAbsence ? round2((att?.absent || 0) * dayRate) : 0;
   const unpaidDed = round2((att?.unpaid || 0) * dayRate);
-  const lateDed = ps.deductLate ? round2(((att?.lateMinutes || 0) / 60) * hourRate) : 0;
+  const lateDed = !ps.deductLate ? 0 : att?.lateRules
+    ? round2(((att.lateTierMinutes || 0) / 60) * hourRate + ((att.lateHalfDays || 0) * 0.5 + (att.lateFullDays || 0)) * dayRate)
+    : round2(((att?.lateMinutes || 0) / 60) * hourRate);
   const bonus = Number(adj?.bonus || 0);
   const gross = round2(earned + otPay + bonus);
   const attendanceDed = round2(absenceDed + unpaidDed + lateDed);
@@ -2176,7 +2202,7 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null })
   return {
     hasSalary: !!sal, basic, allowances, full, payDays, dim, earned, dayRate: round2(dayRate), hourRate: round2(hourRate),
     otHours, otPay, absent: att?.absent || 0, absenceDed, unpaid: att?.unpaid || 0, unpaidDed,
-    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, taxable: round2(taxableMonthly), tax, taxAdjust, taxBase, taxYearly, martyrs, otherDed, advance,
+    lateMinutes: att?.lateMinutes || 0, lateDed, lateHalfDays: att?.lateHalfDays || 0, lateFullDays: att?.lateFullDays || 0, lateWarning: !!att?.lateWarning, bonus, gross, insWage, insurance, insuranceEmployer, taxable: round2(taxableMonthly), tax, taxAdjust, taxBase, taxYearly, martyrs, otherDed, advance,
     attendanceDed, totalDed, net,
   };
 }
@@ -2258,6 +2284,21 @@ function probationState(hr, today) {
   return { state: daysLeft < 0 ? 'overdue' : daysLeft <= 7 ? 'due' : 'running', end, daysLeft };
 }
 
+/** Contract renewal (and the annual raise that goes with it): due within `days` days, or already ended. */
+function contractState(hr, today, days = 60) {
+  const end = hr?.contractEnd;
+  if (!end || hr?.contractStatus === 'ended') return { state: 'none', end: null, daysLeft: null };
+  const daysLeft = Math.round((keyToUTC(end) - keyToUTC(today)) / 864e5);
+  return { state: daysLeft < 0 ? 'overdue' : daysLeft <= days ? 'due' : 'running', end, daysLeft };
+}
+const CONTRACT_STATUS = { '': '—', active: 'العقد ساري', negotiating: 'مرحلة التفاوض', ended: 'انتهى ولم يُجدَّد' };
+
+/** The next free login code of a group: A (administration), E (engineering), F (finance) → e.g. E021. */
+function nextCode(codes, prefix) {
+  const max = codes.reduce((m, c) => { const x = new RegExp(`^${prefix}(\\d+)$`).exec(String(c || '').toUpperCase()); return x ? Math.max(m, Number(x[1])) : m; }, 0);
+  return `${prefix}${String(max + 1).padStart(3, '0')}`;
+}
+
 /* ---------------- performance evaluation ---------------- */
 
 const SCORE_LABELS = { 5: 'ممتاز', 4: 'جيد جدًا', 3: 'جيد', 2: 'مقبول', 1: 'ضعيف' };
@@ -2289,7 +2330,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -2329,6 +2370,7 @@ const DEFAULT_PAYROLL = {
   taxEnabled: true,
   taxPersonalExemption: 20000,
   martyrsRate: 0.05,
+  lateRules: { on: false, grace: 10, mult: 2, half: 60, full: 90, warn: 3 },
 };
 
 const state = {
@@ -2340,6 +2382,7 @@ const state = {
   leaves: [],
   payrollSettings: { ...DEFAULT_PAYROLL },
   hrMissing: false,
+  schedules: [],
   ready: { sites: false, engineers: false, settings: false, hr: false },
 };
 const subs = new Set();
@@ -2360,6 +2403,7 @@ async function load(key) {
       state.leaves = h.leaves;
       state.payrollSettings = { ...DEFAULT_PAYROLL, ...(h.payrollSettings || {}) };
       state.hrMissing = h.missing;
+      state.schedules = h.schedules || [];
     }
     state.ready[key] = true;
     emit();
@@ -3061,7 +3105,7 @@ const { exportBook, fromObjects, XF } = __m_js_excel;
 const { canView, isOwner, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, siteName, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, dateKey, toDate, fmtHours, fmtDuration, parseHHMM, addDaysKey, DOC_KINDS } = __m_js_ui;
-const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, } = __m_js_hr;
+const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, contractState, CONTRACT_STATUS, } = __m_js_hr;
 const { openSettlement } = __m_js_settlement;
 const { openEvalModal, printEvaluation, gradeKind } = __m_js_evalform;
 
@@ -3081,10 +3125,24 @@ const serviceText = (s) =>
   [s.years ? unit(s.years, 'سنة', 'سنتان', 'سنوات', 'سنة') : '', s.months ? unit(s.months, 'شهر', 'شهران', 'أشهر', 'شهرًا') : '']
     .filter(Boolean).join(' و') || 'أقل من شهر';
 
-/** Settings with work hours in minutes, as hr.js expects. */
-const hrSettings = () => {
+/** The employee's work schedule (HQ/branch or site), or null = the company hours in settings. */
+const scheduleOf = (uid) => {
+  const id = uid ? hrOf(uid)?.scheduleId : '';
+  return (id && (getState().schedules || []).find((s) => s.id === id)) || null;
+};
+/** Settings with work hours in minutes, as hr.js expects; with uid, that employee's own hours. */
+const hrSettings = (uid) => {
   const s = getState().settings;
-  return { ...s, workStartMin: parseHHMM(s.workStart) ?? 480, workEndMin: parseHHMM(s.workEnd) ?? 1020 };
+  const w = scheduleOf(uid);
+  const start = w ? w.workStart : s.workStart;
+  const end = w ? w.workEnd : s.workEnd;
+  return { ...s, lateRules: getState().payrollSettings?.lateRules, workStart: start, workEnd: end, workStartMin: parseHHMM(start) ?? 480, workEndMin: parseHHMM(end) ?? 1020 };
+};
+const contractFact = (hr, today) => {
+  if (!hr.contractEnd) return '—';
+  const c = contractState(hr, today);
+  const when = c.state === 'overdue' ? `<b class="bad-t">انتهى منذ ${-c.daysLeft} يوم</b>` : c.state === 'due' ? `<b class="warn-t">ينتهي بعد ${c.daysLeft} يوم</b>` : '';
+  return `<span class="ltr">${esc(hr.contractStart || '')}</span> ← <span class="ltr">${esc(hr.contractEnd)}</span>${hr.contractMonths ? ` (${hr.contractMonths} شهرًا)` : ''} · ${esc(CONTRACT_STATUS[hr.contractStatus] || '—')}${when ? ` · ${when}` : ''}`;
 };
 
 /** First day absences can be counted: the later of the hiring date and the account's creation. */
@@ -3144,7 +3202,10 @@ function render(page) {
           ${fact('تاريخ الميلاد', hr.birthDate ? `<span class="ltr">${hr.birthDate}</span>` : '—')}
           ${fact('الهاتف', esc(e.phone || '—'))}
           ${fact('مواقع العمل', (e.siteIds || []).map((s) => esc(siteName(s))).join('، ') || '—')}
-          ${fact('مواعيد العمل', `${esc(getState().settings.workStart)} – ${esc(getState().settings.workEnd)} (${fmtNum((hrSettings().workEndMin - hrSettings().workStartMin) / 60)} ساعات يوميًا)`)}
+          ${fact('مواعيد العمل', `${scheduleOf(id) ? `${esc(scheduleOf(id).name)}: ` : ''}<span class="ltr">${esc(hrSettings(id).workStart)} – ${esc(hrSettings(id).workEnd)}</span> (${fmtNum((hrSettings(id).workEndMin - hrSettings(id).workStartMin) / 60)} ساعات يوميًا)`)}
+          ${fact('الرقم الوظيفي بالشركة', esc(hr.employeeNo || '—'))}
+          ${fact('نوع الدوام', hr.workType === 'part' ? 'دوام جزئي' : 'دوام كلي')}
+          ${fact('العقد', contractFact(hr, today))}
           ${fact('التأمينات', hr.insured === false ? 'غير مؤمَّن عليه' : `مؤمَّن عليه${hr.insuranceWage ? ` — أجر الاشتراك ${money(hr.insuranceWage)}` : ''}`)}
           ${fact('ضريبة كسب العمل', hr.taxExempt ? 'معفى' : 'تُحتسب')}
           ${hr.notes ? fact('ملاحظات', esc(hr.notes)) : ''}
@@ -3259,7 +3320,7 @@ function render(page) {
     const e = getState().engineers.find((x) => x.id === id);
     const hr = hrOf(id);
     const today = todayKey();
-    const settings = hrSettings();
+    const settings = hrSettings(id);
     const out = [];
     for (let m = report.from.slice(0, 7); m <= today.slice(0, 7); m = addDays(monthEnd(m), 1).slice(0, 7)) {
       const from = maxKey(`${m}-01`, report.from);
@@ -3418,7 +3479,18 @@ function openHrModal(e) {
   modal({
     title: `البيانات الوظيفية — ${e.name}`,
     wide: true,
-    onOpen: (f) => wireDeptFields(f),
+    onOpen: (f) => {
+      wireDeptFields(f);
+      const calc = () => {
+        const s = f.contractStart.value; const m = Number(f.contractMonths.value);
+        if (!s || !(m > 0)) return;
+        const y = Number(s.slice(0, 4)); const mo = Number(s.slice(5, 7)) - 1 + m; const d = Number(s.slice(8));
+        const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); // same day N months later (end of month if shorter), minus one day
+        f.contractEnd.value = addDays(new Date(Date.UTC(y, mo, Math.min(d, last), 12)).toISOString().slice(0, 10), -1);
+      };
+      f.contractStart.addEventListener('change', calc);
+      f.contractMonths.addEventListener('input', calc);
+    },
     body: `
       <div class="grid-2">
         <div class="field"><label>الوظيفة</label><input class="input" name="jobTitle" value="${esc(hr.jobTitle || '')}" placeholder="مثال: مهندس مدني" list="jobList" /></div>
@@ -3431,6 +3503,17 @@ function openHrModal(e) {
           <span class="hint">بالسالب إذا استخدم أيامًا هذا العام قبل بدء النظام.</span></div>
         <div class="field"><label>رصيد سنوي مخصص (اتركه فارغًا لتطبيق القانون)</label><input class="input ltr" type="number" step="0.5" name="leaveDaysOverride" value="${esc(hr.leaveDaysOverride ?? '')}" /></div>
         <div class="field"><label>أجر الاشتراك التأميني (اتركه فارغًا = الأساسي + البدلات)</label><input class="input ltr" type="number" step="0.01" name="insuranceWage" value="${esc(hr.insuranceWage ?? '')}" /></div>
+        <div class="field"><label>مواعيد العمل</label><select class="input" name="scheduleId">
+          <option value="">مواعيد الشركة العامة (${esc(getState().settings.workStart)} – ${esc(getState().settings.workEnd)})</option>
+          ${(getState().schedules || []).map((s) => `<option value="${esc(s.id)}" ${hr.scheduleId === s.id ? 'selected' : ''}>${esc(s.name)} (${esc(s.workStart)} – ${esc(s.workEnd)})</option>`).join('')}</select>
+          <span class="hint">التأخير يُحسب من بداية مواعيده هو.</span></div>
+        <div class="field"><label>نوع الدوام</label><select class="input" name="workType"><option value="full">دوام كلي</option><option value="part" ${hr.workType === 'part' ? 'selected' : ''}>دوام جزئي</option></select></div>
+        <div class="field"><label>الرقم الوظيفي بالشركة (اختياري)</label><input class="input ltr" name="employeeNo" maxlength="20" value="${esc(hr.employeeNo || '')}" /></div>
+        <div class="field"><label>حالة العقد</label><select class="input" name="contractStatus">${Object.entries(CONTRACT_STATUS).map(([k, l]) => `<option value="${k}" ${(hr.contractStatus || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="field"><label>بداية العقد الحالي / آخر تجديد</label><input class="input ltr" type="date" name="contractStart" value="${esc(hr.contractStart || '')}" /></div>
+        <div class="field"><label>مدة العقد (شهر)</label><input class="input ltr" type="number" min="1" max="120" name="contractMonths" value="${esc(hr.contractMonths ?? 12)}" /></div>
+        <div class="field"><label>نهاية العقد</label><input class="input ltr" type="date" name="contractEnd" value="${esc(hr.contractEnd || '')}" />
+          <span class="hint">تُحسب تلقائيًا من البداية والمدة، وتصلك رسالة قبل نهايتها بشهرين للتجديد والزيادة السنوية.</span></div>
         ${isOwner() ? `<div class="field"><label>رقم الحساب البنكي / IBAN (لملف تحويل الرواتب)</label><input class="input ltr" name="bankAccount" maxlength="40" autocomplete="off" value="${esc(hr.bankAccount || '')}" /></div>` : ''}
       </div>
       <div class="checks" style="margin:4px 0 14px">
@@ -3449,6 +3532,8 @@ function openHrModal(e) {
         bankAccount: f.bankAccount ? v('bankAccount') : undefined,
         insured: f.insured.checked, taxExempt: f.taxExempt.checked, disability: f.disability?.checked, notes: v('notes'),
         probationMonths: Math.min(6, Math.max(0, Math.round(Number(v('probationMonths') || 0)))),
+        scheduleId: v('scheduleId'), workType: v('workType'), employeeNo: v('employeeNo'), contractStatus: v('contractStatus'),
+        contractStart: v('contractStart'), contractMonths: v('contractMonths') === '' ? null : Number(v('contractMonths')), contractEnd: v('contractEnd'),
       });
       refresh('hr');
       toast('تم الحفظ', 'ok');
@@ -3700,7 +3785,7 @@ function hrDatalists() {
   return `<datalist id="jobList">${jobs.map((d) => `<option value="${esc(d)}"></option>`).join('')}</datalist>`;
 }
 
-return { money, monthLabel, serviceText, hrSettings, countFrom, render, openHrModal, openRaiseModal, expiryBadge, openDocModal, openLeaveModal, DEPARTMENTS, deptLabel, deptFields, wireDeptFields, hrDatalists };
+return { money, monthLabel, serviceText, scheduleOf, hrSettings, countFrom, render, openHrModal, openRaiseModal, expiryBadge, openDocModal, openLeaveModal, DEPARTMENTS, deptLabel, deptFields, wireDeptFields, hrDatalists };
 })();
 
 // ===== js/photos.js =====
@@ -3951,6 +4036,7 @@ function build({ from, to, uid, siteId, rows, missions, perms }) {
     const leaves = leavesOf(x.id);
     const permissions = perms.filter((p) => p.uid === x.id);
     const startKey = x.e ? countFrom(x.e, hrOf(x.id) || {}) : from;
+    const s = hrSettings(x.id);
     const sum = summarize({ from, to, today: asOf, startKey, rows: mine, missions: mis, leaves, settings: s, permissions });
     const cells = days.map((k) => {
       const att = mine.filter((r) => r.date === k).sort((a, b) => String(a.checkInAt).localeCompare(String(b.checkInAt)));
@@ -4273,7 +4359,7 @@ const { mountPulse } = __m_js_pulse;
 const { showPhotos } = __m_js_photos;
 const { canView, attendanceOn, watch, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
 const { getState, subscribe, hrOf } = __m_js_store;
-const { probationState } = __m_js_hr;
+const { probationState, contractState } = __m_js_hr;
 const { esc, $, todayKey, fmtLongDate, fmtTime, fmtTime24, parseHHMM, fmtDuration, minutesBetween, badge, flagBadges, icon, avatar, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
 
 
@@ -4330,6 +4416,12 @@ function render(page) {
     if (prob.length) {
       out.push(`<div>${icon('user')}<span><b>فترة الاختبار، قرار التثبيت مطلوب:</b> ${prob.map(({ e, p }) =>
         `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)}</a> (${p.state === 'overdue' ? `انتهت منذ ${dayCount(-p.daysLeft)}` : p.daysLeft === 0 ? 'تنتهي اليوم' : `تنتهي بعد ${dayCount(p.daysLeft)}`})`).join('، ')}</span></div>`);
+    }
+    const renew = getState().engineers.map((e) => ({ e, c: contractState(hrOf(e.id), today) }))
+      .filter((x) => x.c.state === 'due' || x.c.state === 'overdue').sort((a, b) => a.c.daysLeft - b.c.daysLeft);
+    if (renew.length) {
+      out.push(`<div>${icon('file')}<span><b>تجديد العقد والزيادة السنوية خلال شهرين (${renew.length}):</b> ${renew.map(({ e, c }) =>
+        `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)}</a> (${c.daysLeft < 0 ? `انتهى منذ ${dayCount(-c.daysLeft)}` : c.daysLeft === 0 ? 'ينتهي اليوم' : `ينتهي بعد ${dayCount(c.daysLeft)}`})`).join('، ')}</span></div>`);
     }
     if (live.length) {
       out.push(`<div>${icon('file')}<span><b>مستندات وعقود انتهت أو تنتهي خلال 30 يومًا (${live.length}):</b> ${live.slice(0, 8).map((d) =>
@@ -5363,7 +5455,7 @@ const { exportBook, fromObjects, XF } = __m_js_excel;
 const { fn, isOwner, updateEngineer, saveHr, addSalaryChange, attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
 const { getState, subscribe, refresh, hrOf, salariesOf, leavesOf } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, todayKey, fmtHours } = __m_js_ui;
-const { leaveBalance, salaryOn, summarize } = __m_js_hr;
+const { leaveBalance, salaryOn, summarize, nextCode } = __m_js_hr;
 const { hrSettings, countFrom, money, hrDatalists, deptFields, wireDeptFields, DEPARTMENTS } = __m_js_pages_employee;
 
 
@@ -5468,7 +5560,7 @@ function render(page) {
       return summarize({
         from, to: today, today, startKey: countFrom(e, hrOf(e.id)),
         rows: month.rows.filter((r) => r.uid === e.id), missions: month.missions.filter((m) => m.uid === e.id),
-        leaves: leavesOf(e.id), settings, permissions: (month.perms || []).filter((p) => p.uid === e.id),
+        leaves: leavesOf(e.id), settings: hrSettings(e.id), permissions: (month.perms || []).filter((p) => p.uid === e.id),
       });
     };
     $('#list', page).innerHTML = `<table class="t emp"><thead><tr>
@@ -5597,6 +5689,9 @@ function sitesChecklist(selected = []) {
     .join('')}</div>`;
 }
 
+const CODE_GROUPS = [['E', 'E — المهندسون والإدارة الفنية'], ['A', 'A — الشئون الإدارية والإدارة العليا'], ['F', 'F — الإدارة المالية']];
+const codesNow = () => getState().engineers.map((x) => x.code);
+
 function openEngineerModal(eng) {
   const isEdit = !!eng;
   const e = eng || { name: '', code: '', phone: '', siteIds: [] };
@@ -5607,8 +5702,10 @@ function openEngineerModal(eng) {
       <div class="field"><label>الاسم الكامل *</label><input class="input" name="fullName" value="${esc(e.name)}" required /></div>
       <div class="grid-2">
         <div class="field"><label>الرمز (للدخول) *</label>
-          <input class="input ltr" name="code" value="${esc(e.code)}" ${isEdit ? 'disabled' : ''} placeholder="E012" />
-          ${isEdit ? '<span class="hint">الرمز لا يتغير.</span>' : '<span class="hint">حروف إنجليزية وأرقام، مثل رمز الموظف.</span>'}</div>
+          ${isEdit ? `<input class="input ltr" name="code" value="${esc(e.code)}" disabled /><span class="hint">الرمز لا يتغير.</span>` : `
+          <div class="row"><select class="input" name="codeGroup" style="flex:1">${CODE_GROUPS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+          <input class="input ltr" name="code" style="width:96px" value="${nextCode(codesNow(), 'E')}" /></div>
+          <span class="hint">الكود التالي يظهر تلقائيًا حسب المجموعة: A إداري، E هندسي، F مالي.</span>`}</div>
         <div class="field"><label>الهاتف</label><input class="input ltr" name="phone" value="${esc(e.phone || '')}" placeholder="01xxxxxxxxx" /></div>
       </div>
       ${isEdit ? '' : `<div class="field"><label>كلمة المرور *</label>
@@ -5630,6 +5727,16 @@ function openEngineerModal(eng) {
         يستخدم آيفون (يسجّل من نسخة المتصفح، ولا تكشف تطبيقات تزييف الموقع)</label>` : ''}`,
     onOpen: (form) => {
       if (form.department) wireDeptFields(form);
+      if (form.codeGroup) {
+        const pick = () => (form.code.value = nextCode(codesNow(), form.codeGroup.value));
+        form.codeGroup.addEventListener('change', pick);
+        // Choosing the department picks the group: finance → F, engineering → E, anything else → A.
+        form.department?.addEventListener('change', () => {
+          const d = form.department.value;
+          form.codeGroup.value = /مالي/.test(d) ? 'F' : /فني|هندس|تنفيذ/.test(d) ? 'E' : 'A';
+          pick();
+        });
+      }
       const gen = form.querySelector('[data-gen]');
       if (gen) gen.addEventListener('click', () => (form.password.value = genPassword()));
     },
@@ -7578,7 +7685,7 @@ function lineOf(e, m, data) {
   const hr = hrOf(e.id) || {};
   const from = monthStart(m);
   const to = monthEnd(m);
-  const settings = hrSettings();
+  const settings = hrSettings(e.id);
   const mine = (list) => list.filter((r) => r.uid === e.id && r.date >= from && r.date <= to);
   const att = summarize({
     from, to, today: todayKey(), startKey: countFrom(e, hr), rows: mine(data.rows), missions: mine(data.missions),
@@ -7673,6 +7780,7 @@ function settingsModal() {
       <div class="checks">
         <label class="check"><input type="checkbox" name="deductAbsence" ${ps.deductAbsence ? 'checked' : ''} /> خصم الغياب</label>
         <label class="check"><input type="checkbox" name="deductLate" ${ps.deductLate ? 'checked' : ''} /> خصم التأخير</label>
+        <label class="check"><input type="checkbox" name="lateRulesOn" ${ps.lateRules?.on ? 'checked' : ''} /> لائحة التأخير: حتى 10 دقائق سماح، حتى ساعة تُخصم الدقائق مضاعفة، حتى ساعة ونصف نصف يوم، وبعدها يوم كامل بدون إضافي</label>
         <label class="check"><input type="checkbox" name="insuranceEnabled" ${ps.insuranceEnabled ? 'checked' : ''} /> احتساب التأمينات</label>
         <label class="check"><input type="checkbox" name="taxEnabled" ${ps.taxEnabled ? 'checked' : ''} /> احتساب ضريبة كسب العمل</label>
       </div>
@@ -7682,7 +7790,7 @@ function settingsModal() {
       await savePayrollSettings({
         otMultiplier: n('otMultiplier'), dayDivisor: n('dayDivisor'), insuranceRate: n('insuranceRate'), insuranceEmployerRate: n('insuranceEmployerRate'), insuranceMin: n('insuranceMin'),
         insuranceMax: n('insuranceMax'), taxPersonalExemption: n('taxPersonalExemption'), martyrsRate: n('martyrsRate'),
-        deductAbsence: f.deductAbsence.checked, deductLate: f.deductLate.checked, insuranceEnabled: f.insuranceEnabled.checked, taxEnabled: f.taxEnabled.checked,
+        deductAbsence: f.deductAbsence.checked, deductLate: f.deductLate.checked, lateRules: { ...(ps.lateRules || {}), on: f.lateRulesOn.checked }, insuranceEnabled: f.insuranceEnabled.checked, taxEnabled: f.taxEnabled.checked,
       });
       refresh('hr');
       toast('تم حفظ إعدادات الرواتب', 'ok');
