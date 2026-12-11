@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tC4Ck1zoXmCkeH1uqCbRWEOfDRZrGaYh4xWDFIoCzxI=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NhTUZryFej/DveeTh/CTKvYDOlTEAtwaOQSBpAFVTlM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1339,11 +1339,11 @@ const mapLeave = (r) => ({
 const PS_MAP = {
   otMultiplier: 'ot_multiplier', dayDivisor: 'day_divisor', deductAbsence: 'deduct_absence', deductLate: 'deduct_late',
   insuranceEnabled: 'insurance_enabled', insuranceRate: 'insurance_rate', insuranceMin: 'insurance_min',
-  insuranceMax: 'insurance_max', taxEnabled: 'tax_enabled', taxPersonalExemption: 'tax_personal_exemption',
+  insuranceMax: 'insurance_max', insuranceEmployerRate: 'insurance_employer_rate', taxEnabled: 'tax_enabled', taxPersonalExemption: 'tax_personal_exemption',
   martyrsRate: 'martyrs_rate',
 };
 const mapPs = (r) =>
-  Object.fromEntries(Object.entries(PS_MAP).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])]));
+  Object.fromEntries(Object.entries(PS_MAP).filter(([, col]) => r[col] != null).map(([k, col]) => [k, typeof r[col] === 'boolean' ? r[col] : Number(r[col])]));
 
 async function loadHr() {
   const [h, s, l, p] = await Promise.all([
@@ -1477,6 +1477,9 @@ const listAdjustments = async (month) =>
     uid: r.uid, month: r.month, bonus: Number(r.bonus || 0), deduction: Number(r.deduction || 0),
     advance: Number(r.advance || 0), note: r.note || '',
   }));
+/** Advance instalments still to be taken from the months after `month`. */
+const advancesAfter = async (uid, month) =>
+  must(await sb.from('payroll_adjustments').select('advance').eq('uid', uid).gt('month', month)).reduce((a, r) => a + Number(r.advance || 0), 0);
 const saveAdjustment = async (uid, month, a) =>
   must(await sb.from('payroll_adjustments').upsert({
     uid, month, bonus: a.bonus || 0, deduction: a.deduction || 0, advance: a.advance || 0, note: a.note || '',
@@ -1653,7 +1656,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, advancesAfter, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1891,20 +1894,35 @@ function annualTax(taxable) {
   return tax;
 }
 
+// NOSI contribution terms by year (Law 148/2019): the wage limits rise every January, and the 2027
+// rise of 1% of the wage is split between the employee and the company.
+const INSURANCE_YEARS = {
+  2026: { min: 2700, max: 16700, rate: 11, employer: 18.75 },
+  2027: { min: 3200, max: 19300, rate: 11.5, employer: 19.25 },
+};
+/** Terms for month `m`. While the saved settings hold a year's official numbers, each month gets its own year's; numbers typed by the owner win. */
+function insuranceTerms(m, ps) {
+  const own = { min: Number(ps.insuranceMin || 0), max: Number(ps.insuranceMax || Infinity), rate: Number(ps.insuranceRate || 0), employer: Number(ps.insuranceEmployerRate ?? 18.75) };
+  const official = Object.values(INSURANCE_YEARS).some((y) => Object.keys(y).every((k) => y[k] === own[k]));
+  const years = Object.keys(INSURANCE_YEARS).filter((y) => y <= m.slice(0, 4));
+  return official && years.length ? INSURANCE_YEARS[years.sort().pop()] : own;
+}
+
 /**
  * One employee's payroll for month `m` ('YYYY-MM').
  * att = summarize(...) for that month; adj = { bonus, deduction, advance }.
  */
-function payrollLine({ m, hr, changes, att, adj, ps, settings }) {
-  const end = monthEnd(m);
+function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null }) {
+  const end = minKey(monthEnd(m), lastDay);
   const sal = salaryOn(changes, end);
   const basic = Number(sal?.basicSalary || 0);
   const allowances = Number(sal?.allowances || 0);
   const full = basic + allowances;
-  // Joined during the month → pay only the days from the hire date.
+  // Joined or left during the month → pay only the days worked under contract.
   const dim = daysInMonth(m);
-  let payDays = dim;
-  if (hr?.hireDate && hr.hireDate > monthStart(m) && hr.hireDate <= end) payDays = dim - Number(hr.hireDate.slice(8)) + 1;
+  const endDay = Number(end.slice(8));
+  let payDays = endDay;
+  if (hr?.hireDate && hr.hireDate > monthStart(m) && hr.hireDate <= end) payDays = endDay - Number(hr.hireDate.slice(8)) + 1;
   if (hr?.hireDate && hr.hireDate > end) payDays = 0;
   const earned = round2((full * payDays) / dim);
 
@@ -1921,11 +1939,13 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings }) {
   const gross = round2(earned + otPay + bonus);
   const attendanceDed = round2(absenceDed + unpaidDed + lateDed);
 
-  let insWage = 0, insurance = 0;
+  let insWage = 0, insurance = 0, insuranceEmployer = 0;
   if (ps.insuranceEnabled && hr?.insured !== false && full > 0) {
     insWage = Number(hr?.insuranceWage || 0) || full;
-    insWage = Math.min(Math.max(insWage, Number(ps.insuranceMin || 0)), Number(ps.insuranceMax || Infinity));
-    insurance = round2((insWage * Number(ps.insuranceRate || 0)) / 100);
+    const ins = insuranceTerms(m, ps);
+    insWage = Math.min(Math.max(insWage, ins.min), ins.max);
+    insurance = round2((insWage * ins.rate) / 100);
+    insuranceEmployer = round2((insWage * ins.employer) / 100);
   }
   const taxableMonthly = Math.max(0, gross - attendanceDed - insurance);
   let tax = 0;
@@ -1940,9 +1960,40 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings }) {
   return {
     hasSalary: !!sal, basic, allowances, full, payDays, dim, earned, dayRate: round2(dayRate), hourRate: round2(hourRate),
     otHours, otPay, absent: att?.absent || 0, absenceDed, unpaid: att?.unpaid || 0, unpaidDed,
-    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, tax, martyrs, otherDed, advance,
+    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, tax, martyrs, otherDed, advance,
     attendanceDed, totalDed, net,
   };
+}
+
+/* ---------------- end of service (Labour Law 14/2025) ---------------- */
+
+const SETTLEMENT_REASONS = {
+  resign: 'استقالة', end: 'انتهاء مدة العقد', agree: 'اتفاق الطرفين', retire: 'بلوغ سن التقاعد أو عجز أو وفاة',
+  end5: 'إنهاء الشركة لعقد محدد المدة زاد على 5 سنوات', noNotice: 'إنهاء الشركة لعقد غير محدد المدة دون إخطار', unfair: 'إنهاء دون سبب مشروع (عقد غير محدد المدة)', probation: 'عدم اجتياز فترة الاختبار',
+};
+
+/** Suggested dues besides the last salary. The owner can change every number. */
+function settlement({ lastDay, reason, hr, changes, leaves, ps }) {
+  const sal = salaryOn(changes, lastDay);
+  const full = Number(sal?.basicSalary || 0) + Number(sal?.allowances || 0);
+  const dayRate = full / (ps.dayDivisor || 30);
+  const bal = leaveBalance(hr, leaves, lastDay);
+  // This year's leave is earned month by month; the carried-over part is fully due.
+  const yearStart = `${lastDay.slice(0, 4)}-01-01`;
+  const from = maxKey(yearStart, hr.hireDate);
+  const worked = Math.round((keyToUTC(lastDay) - keyToUTC(from)) / 864e5) + 1;
+  const year = Math.round((keyToUTC(`${lastDay.slice(0, 4)}-12-31`) - keyToUTC(yearStart)) / 864e5) + 1;
+  // (a first-year entitlement already covers a partial year only through this fraction)
+  const leaveDays = Math.max(0, round2((bal.entitlement * worked) / year + bal.opening - bal.used));
+  const years = serviceLength(hr.hireDate, lastDay).totalMonths / 12;
+  const notice = reason === 'noNotice' || reason === 'unfair' ? round2(full * 3) : 0;
+  const compensation = reason === 'unfair' ? round2(full * 2 * years) : reason === 'end5' && years > 5 ? round2(full * years) : 0;
+  const why = {
+    unfair: 'أُضيف أجر 3 أشهر عن الإخطار (مادة 156 و164)، وتعويض شهرين عن كل سنة كحد أدنى (مادة 165).',
+    noNotice: 'أُضيف أجر 3 أشهر عن مهلة الإخطار (مادة 156 و164).',
+    end5: years > 5 ? 'أُضيفت مكافأة شهر عن كل سنة خدمة (مادة 154).' : 'الخدمة لم تتجاوز 5 سنوات، فلا مكافأة وفق المادة 154.',
+  }[reason] || 'المستحق: الراتب ورصيد الإجازات (مادة 125)، ولا مكافأة إضافية لهذا السبب.';
+  return { full, dayRate, leaveDays, fullBalance: bal.remaining, leavePay: round2(leaveDays * dayRate), notice, compensation, why };
 }
 
 /* ---------------- probation (فترة الاختبار) ---------------- */
@@ -2002,7 +2053,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, payrollLine, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, INSURANCE_YEARS, insuranceTerms, payrollLine, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -2038,7 +2089,7 @@ const DEFAULT_PAYROLL = {
   insuranceEnabled: true,
   insuranceRate: 11,
   insuranceMin: 2700,
-  insuranceMax: 16700,
+  insuranceMax: 16700, insuranceEmployerRate: 18.75,
   taxEnabled: true,
   taxPersonalExemption: 20000,
   martyrsRate: 0.05,
@@ -3481,6 +3532,132 @@ function openSiteModal(site) {
 return { render, parseCoords };
 })();
 
+// ===== js/settlement.js =====
+const __m_js_settlement = (() => {
+const { attendanceForUser, missionsBetween, approvedPermissions, listAdjustments, advancesAfter } = __m_js_api;
+const { getState, hrOf, salariesOf, leavesOf } = __m_js_store;
+const { esc, modal, toast, todayKey } = __m_js_ui;
+const { summarize, payrollLine, settlement, SETTLEMENT_REASONS, salaryOn, monthEnd, serviceLength } = __m_js_hr;
+const { printDoc } = __m_js_print;
+// End-of-service settlement: what an employee is owed on his last day (Labour Law 14/2025), editable and printable.
+
+
+
+
+
+const money = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+async function openSettlement(e, { settings, startKey, serviceText }) {
+  const hr = hrOf(e.id) || {};
+  const changes = salariesOf(e.id);
+  if (!hr.hireDate) throw new Error('حدّد تاريخ التعيين في البيانات الوظيفية أولًا.');
+  if (!changes.length) throw new Error('سجّل راتب الموظف أولًا.');
+  const today = todayKey();
+  const ps = getState().payrollSettings;
+  const num = (name, label, hint = '') => `<div class="field"><label>${label}</label><input class="input ltr" type="number" step="0.01" min="0" name="${name}" />${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  let result = null;
+  let run = 0;
+
+  modal({
+    title: `تسوية نهاية الخدمة — ${e.name}`,
+    wide: true,
+    submitLabel: 'طباعة المخالصة',
+    cancelLabel: 'إغلاق',
+    body: `
+      <div class="grid-2">
+        <div class="field"><label>آخر يوم عمل</label><input class="input ltr" type="date" name="last" min="${esc(hr.hireDate)}" value="${today}" /></div>
+        <div class="field"><label>سبب انتهاء الخدمة</label><select class="input" name="reason">${Object.entries(SETTLEMENT_REASONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+      </div>
+      <div class="notice small" data-service></div>
+      <div class="grid-3" style="margin-top:14px">
+        ${num('salary', 'صافي راتب الشهر الأخير', 'يُحسب من الحضور حتى آخر يوم')}
+        ${num('days', 'رصيد الإجازات (يوم)', '<span data-full></span>')}
+        ${num('leavePay', 'مقابل رصيد الإجازات')}
+        ${num('notice', 'مقابل مهلة الإخطار')}
+        ${num('compensation', 'مكافأة أو تعويض')}
+        ${num('extra', 'مستحقات أخرى')}
+        ${num('advances', 'سلف لم تُسدَّد')}
+        ${num('deduction', 'خصومات أخرى (عهدة…)')}
+      </div>
+      <div class="field"><label>ملاحظة تظهر في المخالصة</label><input class="input" name="note" maxlength="200" /></div>
+      <div class="slip-net"><span>صافي المستحق للموظف</span><b data-net>—</b></div>
+      <p class="muted small">الأرقام اقتراح وفق قانون العمل 14 لسنة 2025، ويمكن تعديل أي خانة. راجعها مع المحامي قبل التوقيع، خصوصًا عند الفصل. يُلزم القانون بصرف المستحقات خلال 7 أيام عمل.</p>`,
+    onOpen: (f) => {
+      const total = () => {
+        const n = (k) => Number(f[k].value || 0);
+        const due = n('salary') + n('leavePay') + n('notice') + n('compensation') + n('extra');
+        const net = Math.round((due - n('advances') - n('deduction')) * 100) / 100;
+        f.querySelector('[data-net]').textContent = money(net);
+        return { n, due, net };
+      };
+      const fill = async () => {
+        const mine = ++run;
+        const btn = f.querySelector('[data-submit]');
+        const last = f.last.value;
+        if (!last || last < hr.hireDate) return;
+        btn.disabled = true;
+        try {
+          const m = last.slice(0, 7);
+          const from = `${m}-01`;
+          const [rows, missions, perms, adjs, later] = await Promise.all([
+            attendanceForUser(e.id, from, last), missionsBetween(from, last, e.id), approvedPermissions(from, last, e.id), listAdjustments(m), advancesAfter(e.id, m),
+          ]);
+          if (mine !== run) return;
+          const att = summarize({ from, to: last, today: today < last ? today : last, startKey, rows, missions, leaves: leavesOf(e.id), settings, permissions: perms });
+          const pay = payrollLine({ m, hr, changes, att, adj: adjs.find((a) => a.uid === e.id), ps, settings, lastDay: last });
+          result = settlement({ lastDay: last, reason: f.reason.value, hr, changes, leaves: leavesOf(e.id), ps });
+          const set = (k, v) => (f[k].value = v || 0);
+          set('salary', Math.max(0, pay.net));
+          set('days', result.leaveDays);
+          set('leavePay', result.leavePay);
+          set('notice', result.notice);
+          set('compensation', result.compensation);
+          set('advances', Math.round((later + Math.max(0, -pay.net)) * 100) / 100);
+          const svc = serviceLength(hr.hireDate, last);
+          f.querySelector('[data-service]').innerHTML = `مدة الخدمة: ${esc(serviceText(svc))} (من ${esc(hr.hireDate)} حتى ${esc(last)})، وآخر راتب شهري ${money(result.full)}.<br />${esc(result.why)}`;
+          f.querySelector('[data-full]').textContent = `محسوب حتى آخر يوم. رصيد السنة كاملة ${result.fullBalance}`;
+          total();
+        } catch (err) {
+          if (mine === run) toast(err.message, 'bad');
+        } finally {
+          if (mine === run) btn.disabled = false;
+        }
+      };
+      f.last.addEventListener('change', fill);
+      f.reason.addEventListener('change', fill);
+      f.days.addEventListener('input', () => result && (f.leavePay.value = Math.round(Number(f.days.value || 0) * result.dayRate * 100) / 100));
+      f.addEventListener('input', total);
+      f.total = total;
+      fill();
+    },
+    onSubmit: (f) => {
+      if (!result) throw new Error('راجع تاريخ آخر يوم عمل.');
+      const { n, due, net } = f.total();
+      if (net < 0) throw new Error('الخصومات أكبر من المستحقات. راجع الأرقام.');
+      const line = (label, v) => (v ? `<tr><td class="r">${label}</td><td>${money(v)}</td></tr>` : '');
+      const svc = serviceLength(hr.hireDate, f.last.value);
+      printDoc({
+        title: 'مخالصة نهاية خدمة', file: `مخالصة ${e.name}`, sub: f.last.value,
+        kpis: [['إجمالي المستحقات', money(due)], ['إجمالي الخصومات', money(n('advances') + n('deduction'))], ['الصافي', money(net)]],
+        body: `<h2>بيانات الموظف</h2><table><tbody>
+            <tr><td class="r">الاسم</td><td>${esc(e.name)}</td><td class="r">الرمز</td><td>${esc(e.code)}</td></tr>
+            <tr><td class="r">الوظيفة</td><td>${esc(hr.jobTitle || '')}</td><td class="r">مدة الخدمة</td><td>${esc(serviceText(svc))}</td></tr>
+            <tr><td class="r">تاريخ التعيين</td><td>${esc(hr.hireDate)}</td><td class="r">آخر يوم عمل</td><td>${esc(f.last.value)}</td></tr>
+            <tr><td class="r">سبب انتهاء الخدمة</td><td colspan="3">${esc(SETTLEMENT_REASONS[f.reason.value])}</td></tr></tbody></table>
+          <h2>المستحقات</h2><table><tbody>${line('صافي راتب الشهر الأخير', n('salary'))}${line(`مقابل رصيد إجازات ${n('days')} يوم`, n('leavePay'))}${line('مقابل مهلة الإخطار', n('notice'))}${line('مكافأة أو تعويض', n('compensation'))}${line('مستحقات أخرى', n('extra'))}<tr><td class="r"><b>الإجمالي</b></td><td><b>${money(due)}</b></td></tr></tbody></table>
+          ${n('advances') + n('deduction') ? `<h2>الخصومات</h2><table><tbody>${line('سلف لم تُسدَّد', n('advances'))}${line('خصومات أخرى', n('deduction'))}</tbody></table>` : ''}
+          ${f.note.value.trim() ? `<p>ملاحظة: ${esc(f.note.value.trim())}</p>` : ''}
+          <p>استلمتُ أنا الموقّع أدناه مبلغ <b>${money(net)}</b> جنيه مصري، وهو صافي المستحقات المبيّنة أعلاه حتى آخر يوم عمل.</p>`,
+        sign: ['توقيع الموظف والتاريخ', 'الموارد البشرية', 'المدير'],
+      });
+      return false;
+    },
+  });
+}
+
+return { openSettlement };
+})();
+
 // ===== js/evalform.js =====
 const __m_js_evalform = (() => {
 const { saveEvaluation, listCriteria } = __m_js_api;
@@ -3664,9 +3841,11 @@ const { canView, isOwner, saveHr, addSalaryChange, deleteSalaryChange, addLeave,
 const { getState, subscribe, hrOf, salariesOf, leavesOf, siteName, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, dateKey, toDate, fmtHours, fmtDuration, parseHHMM, addDaysKey, DOC_KINDS } = __m_js_ui;
 const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, } = __m_js_hr;
+const { openSettlement } = __m_js_settlement;
 const { openEvalModal, printEvaluation, gradeKind } = __m_js_evalform;
 
 // Employee file: job data, salary & raises history, leave balance, and a monthly report since hiring.
+
 
 
 
@@ -3720,6 +3899,7 @@ function render(page) {
         <div class="row">
           <a class="btn" href="#/engineers">رجوع</a>
           <button class="btn primary" data-act="edit">${icon('edit')} البيانات الوظيفية</button>
+          ${isOwner() ? `<button class="btn" data-act="settle">${icon('file')} نهاية الخدمة</button>` : ''}
           <button class="btn" data-act="xls">${icon('download')} تصدير Excel</button>
         </div></div></section>
 
@@ -3906,6 +4086,7 @@ function render(page) {
     if (b.dataset.act === 'edit') openHrModal(e);
     if (b.dataset.act === 'raise') openRaiseModal(e);
     if (b.dataset.act === 'leave') openLeaveModal(e);
+    if (b.dataset.act === 'settle') await openSettlement(e, { settings: hrSettings(), startKey: countFrom(e, hrOf(id)), serviceText });
     if (b.dataset.act === 'xls') exportFile(e, months());
     const findEval = (k) => (Array.isArray(evals) ? evals.find((v) => v.id === k) : null);
     if (b.dataset.act === 'eval') openEvalModal({ uid: id, done: loadEvals });
@@ -5516,14 +5697,12 @@ const __m_js_pages_reports = (() => {
 const { attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
 const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
 const { summarize, isWorkday, isHoliday } = __m_js_hr;
-const { BRAND } = __m_js_brand;
 const { exportBook, xDate, XF } = __m_js_excel;
 const { printDoc } = __m_js_print;
 const { hrSettings, countFrom } = __m_js_pages_employee;
 const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
 const { showPhotos } = __m_js_pages_today;
 // تقرير الحضور والانصراف: أرقام ورسوم + ملخص + كشف أيام + سجل تفصيلي + Excel + طباعة PDF.
-
 
 
 
@@ -5884,7 +6063,7 @@ const __m_js_pages_payroll = (() => {
 const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
-const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments } = __m_js_hr;
+const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, fromObjects, XF } = __m_js_excel;
 const { money, monthLabel, hrSettings, countFrom, openRaiseModal } = __m_js_pages_employee;
@@ -5918,6 +6097,7 @@ function render(page) {
         <div class="field"><label>الشهر</label><select class="input" id="month">${monthOptions().map((m) => `<option value="${m}">${monthLabel(m)}</option>`).join('')}</select></div>
         <div class="row" style="padding-bottom:2px">
           <button class="btn" id="xls">${icon('download')} تصدير Excel</button>
+          <button class="btn" id="ins">${icon('download')} كشف التأمينات</button>
           <button class="btn" id="bank">${icon('download')} ملف البنك</button>
           ${isOwner() ? `<button class="btn" id="loan">${icon('plus')} سلفة بالأقساط</button>` : ''}
           <button class="btn" id="ps">${icon('settings')} إعدادات الرواتب</button>
@@ -5972,6 +6152,7 @@ function render(page) {
     }
     lines = compute();
     const ps = st.payrollSettings;
+    const ins = insuranceTerms(month, ps);
     const partial = month === today.slice(0, 7);
     $('#title', page).textContent = `كشف رواتب ${monthLabel(month)}${partial ? ' (حتى اليوم)' : ''}`;
     const missing = lines.filter((l) => !l.p.hasSalary);
@@ -6003,7 +6184,7 @@ function render(page) {
     $('#rules', page).innerHTML = `طريقة الحساب: أجر اليوم = (الأساسي + البدلات) ÷ ${ps.dayDivisor}، وأجر الساعة = أجر اليوم ÷ ${fmt((hrSettings().workEndMin - hrSettings().workStartMin) / 60)} ساعات.
       الإضافي = ساعات العمل الزائدة على الدوام وساعات أيام الإجازة × أجر الساعة × ${ps.otMultiplier}.
       ${ps.deductAbsence ? 'يوم الغياب يُخصم بأجر يوم، ' : ''}${ps.deductLate ? `والتأخير يُخصم بالدقيقة بعد سماحية ${getState().settings.graceMinutes} دقيقة، ` : ''}والإجازة بدون أجر تُخصم بأجر يوم.
-      التأمينات ${ps.insuranceEnabled ? `${ps.insuranceRate}% من أجر الاشتراك (بين ${money(ps.insuranceMin)} و${money(ps.insuranceMax)})` : 'غير مفعّلة'}،
+      التأمينات ${ps.insuranceEnabled ? `${ins.rate}% من أجر الاشتراك (بين ${money(ins.min)} و${money(ins.max)}) وحصة الشركة ${ins.employer}%` : 'غير مفعّلة'}،
       وضريبة كسب العمل ${ps.taxEnabled ? `بالشرائح السنوية بعد إعفاء شخصي ${money(ps.taxPersonalExemption)} سنويًا` : 'غير مفعّلة'}${Number(ps.martyrsRate) ? `، وصندوق الشهداء ${ps.martyrsRate}%` : ''}.
       راجع الأرقام قبل الصرف، ويمكن تعديل النسب من "إعدادات الرواتب".`;
   };
@@ -6064,6 +6245,7 @@ function render(page) {
     load();
   });
   $('#ps', page).addEventListener('click', () => settingsModal());
+  $('#ins', page).addEventListener('click', () => exportInsurance(lines, month));
   $('#bank', page).addEventListener('click', () => exportBank(lines, month));
   $('#loan', page)?.addEventListener('click', () => {
     const people = getState().engineers.filter((e) => e.active);
@@ -6177,6 +6359,7 @@ function settingsModal() {
         <div class="field"><label>معامل الإضافي</label><input class="input ltr" type="number" step="0.05" min="1" name="otMultiplier" value="${ps.otMultiplier}" /><span class="hint">1.5 = الساعة ونصف</span></div>
         <div class="field"><label>قسمة أجر اليوم على</label><input class="input ltr" type="number" min="20" max="31" name="dayDivisor" value="${ps.dayDivisor}" /><span class="hint">30 يومًا عادةً</span></div>
         <div class="field"><label>نسبة تأمينات الموظف %</label><input class="input ltr" type="number" step="0.01" name="insuranceRate" value="${ps.insuranceRate}" /></div>
+        <div class="field"><label>نسبة تأمينات الشركة %</label><input class="input ltr" type="number" step="0.01" name="insuranceEmployerRate" value="${ps.insuranceEmployerRate}" /></div>
         <div class="field"><label>الحد الأدنى لأجر الاشتراك</label><input class="input ltr" type="number" step="0.01" name="insuranceMin" value="${ps.insuranceMin}" /></div>
         <div class="field"><label>الحد الأقصى لأجر الاشتراك</label><input class="input ltr" type="number" step="0.01" name="insuranceMax" value="${ps.insuranceMax}" /></div>
         <div class="field"><label>الإعفاء الشخصي السنوي (ضريبة)</label><input class="input ltr" type="number" step="0.01" name="taxPersonalExemption" value="${ps.taxPersonalExemption}" /></div>
@@ -6188,17 +6371,35 @@ function settingsModal() {
         <label class="check"><input type="checkbox" name="insuranceEnabled" ${ps.insuranceEnabled ? 'checked' : ''} /> احتساب التأمينات</label>
         <label class="check"><input type="checkbox" name="taxEnabled" ${ps.taxEnabled ? 'checked' : ''} /> احتساب ضريبة كسب العمل</label>
       </div>
-      <p class="muted small">القيم الافتراضية: حدود أجر الاشتراك لعام 2026 (2,700 – 16,700)، وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
+      <p class="muted small">التأمينات: ما دامت الأرقام الرسمية لم تُعدَّل، يطبّق النظام حدود ونسب كل سنة تلقائيًا (2026: من 2,700 إلى 16,700 بنسبة 11% و18.75%، و2027: من 3,200 إلى 19,300 بنسبة 11.5% و19.25%). وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
     onSubmit: async (f) => {
       const n = (k) => Number(f[k].value);
       await savePayrollSettings({
-        otMultiplier: n('otMultiplier'), dayDivisor: n('dayDivisor'), insuranceRate: n('insuranceRate'), insuranceMin: n('insuranceMin'),
+        otMultiplier: n('otMultiplier'), dayDivisor: n('dayDivisor'), insuranceRate: n('insuranceRate'), insuranceEmployerRate: n('insuranceEmployerRate'), insuranceMin: n('insuranceMin'),
         insuranceMax: n('insuranceMax'), taxPersonalExemption: n('taxPersonalExemption'), martyrsRate: n('martyrsRate'),
         deductAbsence: f.deductAbsence.checked, deductLate: f.deductLate.checked, insuranceEnabled: f.insuranceEnabled.checked, taxEnabled: f.taxEnabled.checked,
       });
       refresh('hr');
       toast('تم حفظ إعدادات الرواتب', 'ok');
     },
+  });
+}
+
+function exportInsurance(lines, month) {
+  const on = lines.filter((l) => l.p.insWage > 0);
+  if (!on.length) return toast('لا توجد اشتراكات تأمينية في هذا الشهر.', 'bad');
+  const rows = on.map(({ e, hr, p }) => ({ 'الرمز': e.code, 'اسم الموظف': e.name, 'الوظيفة': hr.jobTitle || '', 'تاريخ التعيين': hr.hireDate || '', 'أجر الاشتراك': p.insWage,
+    'حصة الموظف': p.insurance, 'حصة الشركة': p.insuranceEmployer, 'إجمالي الاشتراك': Math.round((p.insurance + p.insuranceEmployer) * 100) / 100 }));
+  const t = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const cash = { fmt: XF.money, total: true, w: 16 };
+  const off = lines.filter((l) => !l.p.insWage).map(({ e, hr, p }) => ({ 'الرمز': e.code, 'اسم الموظف': e.name, 'السبب': !p.hasSalary ? 'لم يُسجَّل راتب' : hr.insured === false ? 'غير مؤمَّن عليه' : 'التأمينات غير مفعّلة' }));
+  return exportBook({
+    file: `كشف التأمينات ${month}`,
+    sheets: [{
+      name: 'التأمينات', title: 'كشف اشتراكات التأمينات الاجتماعية', period: monthLabel(month), landscape: true, sign: ['إعداد: الموارد البشرية', 'مراجعة: الحسابات', 'اعتماد: المدير'],
+      kpis: [['عدد المؤمَّن عليهم', rows.length, XF.int], ['حصة الموظفين', t('حصة الموظف'), XF.money], ['حصة الشركة', t('حصة الشركة'), XF.money], ['المطلوب سداده', t('إجمالي الاشتراك'), XF.money]],
+      ...fromObjects(rows, { 'اسم الموظف': { align: 'right' }, 'أجر الاشتراك': cash, 'حصة الموظف': cash, 'حصة الشركة': cash, 'إجمالي الاشتراك': cash }),
+    }, ...(off.length ? [{ name: 'خارج الكشف', title: 'موظفون خارج كشف التأمينات', period: monthLabel(month), ...fromObjects(off, { 'اسم الموظف': { align: 'right' }, 'السبب': { align: 'right', w: 28 } }) }] : [])],
   });
 }
 
