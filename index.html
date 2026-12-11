@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-T7p819wQIzaaLuuqJqDqfVLQPEIvYCklePo0hpK81xo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-s7yLoGuerybgFEIsn9khpGv79gnjTm+1MuzegJ2NCTk=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -792,6 +792,31 @@ table.pay td { font-size: 13.5px; }
 .signoff .notice { margin-bottom: 12px; } .ok-note { background: color-mix(in srgb, #14683c 8%, #fff); color: #14532f; }
 .signoff-actions { gap: 10px; flex-wrap: wrap; align-items: center; }
 @media (max-width: 700px) { .stamps { grid-template-columns: 1fr; } }
+
+/* reports: on-screen sheet */
+.rep-head .card-h { position: relative; padding-block: 16px; border-bottom: 4px solid var(--brand); }
+.rep-head .card-h::after { content: ""; position: absolute; inset-inline-start: 0; bottom: -4px; height: 4px; width: 22%; background: var(--accent); }
+.rep-head { overflow: hidden; }
+.rep-kind { display: block; color: var(--accent); font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+.rep-k { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.rep-k div { padding: 14px 18px; border-inline-start: 1px solid var(--line); display: grid; gap: 4px; }
+.rep-k div:first-child { border: 0; background: var(--brand); color: #c9d6ef; }
+.rep-k span { font-size: 12.5px; color: var(--muted); } .rep-k div:first-child span { color: #c9d6ef; }
+.rep-k b { font: 700 24px/1.25 Alexandria, var(--font); color: var(--brand); font-variant-numeric: tabular-nums; } .rep-k div:first-child b { color: #fff; }
+@media (max-width: 900px) { .rep-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rep-k div { border-top: 1px solid var(--line); } }
+.rep-table .table-wrap { max-height: 72vh; }
+.rep-table .t thead th { position: sticky; top: 0; z-index: 1; background: var(--brand); color: #fff; font-weight: 600; }
+.rep-table .t td, .t td.num { font-variant-numeric: tabular-nums; }
+.t td.z { color: #b3bccd; }
+.t tr.tot td { background: color-mix(in srgb, var(--accent) 9%, #fff); border-top: 2px solid var(--accent); color: var(--brand); position: sticky; bottom: 0; }
+.rep-table .t tbody tr:hover td { background: color-mix(in srgb, var(--brand-2) 5%, #fff); }
+.rep-table .t th, .rep-table .t td { white-space: nowrap; }
+/* tables across the dashboard: ledger-like header, steady digits, clear totals */
+table.t { font-variant-numeric: tabular-nums; }
+table.t th { color: var(--brand); background: #eef2f9; border-bottom: 2px solid color-mix(in srgb, var(--brand) 30%, #fff); }
+table.t tbody tr:hover td { background: color-mix(in srgb, var(--brand-2) 4%, #fff); }
+table.t tr.total td { background: color-mix(in srgb, var(--accent) 9%, #fff); border-top: 2px solid var(--accent); color: var(--brand); }
+.kpi .value { font-variant-numeric: tabular-nums; }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -2426,8 +2451,10 @@ return { openPunchFix };
 const __m_js_excel = (() => {
 const { BRAND } = __m_js_brand;
 const { getState } = __m_js_store;
-const { toast } = __m_js_ui;
+const { toast, todayKey } = __m_js_ui;
+const { access } = __m_js_api;
 // Professional Excel files (real .xlsx): logo, title, figures, totals, signatures, A4 print setup.
+
 
 
 
@@ -2466,7 +2493,8 @@ const TONES = {
   ok: { fill: 'FFE7F6EC', ink: 'FF15803D' }, warn: { fill: 'FFFDEBDB', ink: 'FF9A4A00' }, bad: { fill: 'FFFDE8E8', ink: 'FFB3261E' },
   info: { fill: 'FFE8F1FB', ink: 'FF1D5FA8' }, off: { fill: 'FFEDEFF3', ink: 'FF6B7682' },
 };
-const XF = { int: '#,##0', money: '#,##0.00', hours: '#,##0.00', pct: '0.0%', date: 'yyyy-mm-dd' };
+// Zero shows as a quiet dash, like a printed ledger.
+const XF = { int: '#,##0;-#,##0;"–"', money: '#,##0.00;-#,##0.00;"–"', hours: '#,##0.00;-#,##0.00;"–"', pct: '0.0%', date: 'yyyy-mm-dd' };
 
 /** 'YYYY-MM-DD' → a real Excel date (or '' when empty). */
 const xDate = (key) => (key ? new Date(`${key}T00:00:00Z`) : '');
@@ -2498,7 +2526,7 @@ function addSheet(wb, logoId, logo, company, s) {
       paperSize: 9, orientation: landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
       horizontalCentered: true, printTitlesRow: '8:8', margins: { left: 0.35, right: 0.35, top: 0.4, bottom: 0.6, header: 0.2, footer: 0.3 },
     },
-    headerFooter: { oddFooter: `&Rصفحة &P من &N&C${company.replace(/&/g, '&&')}&Lطُبع &D` },
+    headerFooter: { oddFooter: `&L&8صفحة &P من &N&C&8${company.replace(/&/g, '&&')}، سري للاستخدام الداخلي&R&8${BRAND.product}` },
   });
   const widths = s.columns.map((c) => c.w || 14);
   const sum = widths.reduce((a, b) => a + b, 0);
@@ -2522,7 +2550,9 @@ function addSheet(wb, logoId, logo, company, s) {
   if (first < n) w.mergeCells(2, first, 3, n);
   if (first < n) w.mergeCells(4, first, 4, n);
   put(2, first, s.title, { font: font({ size: 20, bold: true, color: { argb: C.dark } }), alignment: mid() });
-  put(4, first, s.period || '', { font: font({ size: 12, color: { argb: C.muted } }), alignment: mid() });
+  const now = new Date();
+  const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  put(4, first, [(s.period || '').replace(/[\u2066-\u2069]/g, ''), `أُصدر ${todayKey()} ${hm}`, access.name ? `أعدّه ${access.name}` : ''].filter(Boolean).join('   |   '), { font: font({ size: 11, color: { argb: C.muted } }), alignment: mid() });
   w.getRow(5).height = 5;
   for (let i = 1; i <= n; i++) w.getCell(5, i).fill = fill(C.accent);
 
@@ -2599,11 +2629,13 @@ function addSheet(wb, logoId, logo, company, s) {
     sign.forEach((t, i) => {
       const a = i * step + 1;
       const b = i === sign.length - 1 ? n : a + step - 1;
-      if (b > a) w.mergeCells(r, a, r, b), w.mergeCells(r + 2, a, r + 2, b);
-      put(r, a, t, { font: font({ bold: true }), alignment: mid() });
-      put(r + 2, a, '........................', { font: font({ color: { argb: 'FF9FADC4' } }), alignment: mid() });
+      for (let k = 0; k < 4; k++) if (b > a) w.mergeCells(r + k, a, r + k, b);
+      put(r, a, t, { font: font({ bold: true, color: { argb: C.white } }), fill: fill(C.dark), alignment: mid() });
+      ['الاسم:', 'التوقيع:', 'التاريخ:'].forEach((x, k) => put(r + 1 + k, a, x, { font: font({ size: 10, color: { argb: C.muted } }), alignment: { horizontal: 'right', vertical: 'bottom', indent: 1 },
+        border: { bottom: { style: 'dotted', color: { argb: 'FF9FADC4' } }, left: side, right: side } }));
+      for (let k = 1; k < 4; k++) w.getRow(r + k).height = 24;
     });
-    end = r + 2;
+    end = r + 3;
   }
   w.pageSetup.printArea = 'A$1:' + L(n) + '$' + end;
 }
@@ -2622,7 +2654,7 @@ async function exportBook({ file, sheets }) {
     const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${file.replace(/[\\/:*?"<>|]/g, '-')}.xlsx`;
+    a.download = `${file.replace(/[\u2066-\u2069]/g, '').replace(/[\\/:*?"<>|]/g, '-')}.xlsx`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     toast('تم تجهيز ملف Excel', 'ok');
@@ -2648,39 +2680,74 @@ return { TONES, XF, xDate, exportBook, fromObjects };
 const __m_js_print = (() => {
 const { BRAND } = __m_js_brand;
 const { getState } = __m_js_store;
+const { access } = __m_js_api;
 const { esc, toast, todayKey } = __m_js_ui;
 // Professional A4 documents: opens a print window; "حفظ بصيغة PDF" in the print box makes the file.
+// The header is laid out like an engineering title block: logo, title, and a grid of reference details.
 
 
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap';
 
-const css = (landscape) => `@page{size:A4${landscape ? ' landscape' : ''};margin:11mm 11mm 15mm;@bottom-right{content:"${BRAND.product}";font:9px Arial;color:#54607a}@bottom-left{content:counter(page) " / " counter(pages);font:9px Arial;color:#54607a}}
+const FONTS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+const NAVY = BRAND.colors.dark;
+const ORANGE = BRAND.colors.accent;
+
+const css = (landscape, company) => `@page{size:A4${landscape ? ' landscape' : ''};margin:10mm 10mm 14mm;
+  @bottom-right{content:"${company.replace(/["\\]/g, '')}  |  سري، للاستخدام الداخلي";font:8.5px 'IBM Plex Sans Arabic',Arial;color:#6a7591}
+  @bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:8.5px 'IBM Plex Sans Arabic',Arial;color:#6a7591}
+  @bottom-center{content:"${BRAND.product}";font:8px Arial;color:#a3adc2}}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:13px/1.55 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#101b30;margin:0}
+body{font:12.5px/1.6 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#141d33;margin:0;font-variant-numeric:tabular-nums}
 h1,h2,.k b{font-family:Alexandria,'IBM Plex Sans Arabic',Tahoma,sans-serif}
-header{display:flex;align-items:center;gap:20px;background:linear-gradient(250deg,${BRAND.colors.dark},#081c45);color:#fff;border-radius:14px;border-bottom:5px solid ${BRAND.colors.accent};padding:16px 20px;margin-bottom:14px}
-header .lg{background:#fff;border-radius:10px;padding:8px 12px;display:flex}header img{height:46px}h1{font-size:22px;line-height:1.4;margin:0}header div div{color:#cbd8f0}
-h2{font-size:15.5px;margin:20px 0 8px;color:${BRAND.colors.dark};break-after:avoid}.mut{color:#54607a}
-.k{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #d5dce9;border-radius:12px;margin-bottom:6px}.k div{padding:9px 14px;border-inline-start:1px solid #d5dce9;color:#54607a}.k div:first-child{border:0}.k b{display:block;font-size:20px;line-height:1.5;color:${BRAND.colors.dark}}
-table{width:100%;border-collapse:collapse;font-size:12px}thead{display:table-header-group}tr{break-inside:avoid}th{background:${BRAND.colors.dark};color:#fff;font-weight:600}
-th,td{border:1px solid #d5dce9;padding:6px 7px;text-align:center}td.r{text-align:right}td.r small{display:block;color:#54607a}tbody tr:nth-child(even) td{background:#f4f7fb}
+.tb{display:grid;grid-template-columns:auto 1fr auto;border:1.5px solid ${NAVY};border-radius:4px;margin-bottom:14px;overflow:hidden}
+.tb .lg{display:grid;place-items:center;padding:10px 16px;border-inline-end:1.5px solid ${NAVY}}.tb img{height:52px}
+.tb .tt{padding:10px 18px;display:flex;flex-direction:column;justify-content:center}
+.tb .tt small{color:${ORANGE};font-weight:700;font-size:11px}
+h1{font-size:21px;line-height:1.35;margin:1px 0 2px;color:${NAVY}}.tb .tt div{color:#4a5670}
+.tb dl{display:grid;grid-template-columns:auto auto;margin:0;border-inline-start:1.5px solid ${NAVY};font-size:11px;min-width:230px;align-content:stretch}
+.tb dt,.tb dd{margin:0;padding:5px 10px;border-bottom:1px solid #c9d2e3;display:flex;align-items:center}.tb dt{background:#eef2f9;color:#4a5670}.tb dd{font-weight:600;direction:ltr;justify-content:flex-end}
+.tb dt:last-of-type,.tb dd:last-of-type{border-bottom:0}
+.tb .bar{grid-column:1/-1;height:4px;background:linear-gradient(270deg,${ORANGE} 0 22%,${NAVY} 22%)}
+h2{font-size:14.5px;margin:18px 0 8px;color:${NAVY};break-after:avoid;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:4px;height:15px;background:${ORANGE};border-radius:2px}
+.mut{color:#5a6580}
+.k{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #cdd5e4;border-radius:4px;margin-bottom:6px;overflow:hidden}
+.k div{padding:8px 12px;border-inline-start:1px solid #cdd5e4;color:#5a6580;font-size:11px}.k div:first-child{border:0;background:${NAVY};color:#c9d6ef}
+.k b{display:block;font-size:19px;line-height:1.45;color:${NAVY};font-weight:700}.k div:first-child b{color:#fff}
+.chart{display:grid;gap:5px;margin:2px 0 4px}.chart div{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:11.5px}
+.chart u{display:block;height:9px;background:#edf1f7;border-radius:2px;overflow:hidden}.chart i{display:block;height:100%;background:${NAVY};border-radius:2px}
+.chart div:first-child i{background:${ORANGE}}.chart b{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:11.5px}thead{display:table-header-group}tr{break-inside:avoid}
+th{background:${NAVY};color:#fff;font-weight:600;font-size:11px;line-height:1.35}
+th,td{border:1px solid #d3dae7;padding:5px 7px;text-align:center}td.r{text-align:right}td.r small{display:block;color:#5a6580}
+tbody tr:nth-child(even) td{background:#f5f7fb}td.z{color:#b3bccd}
+tr.tot td{background:#fff4ea!important;font-weight:700;color:${NAVY};border-top:2px solid ${ORANGE}}
 table.g{font-size:10px}table.g th,table.g td{padding:3px 1px}table.g td.r{padding-inline:5px;white-space:nowrap}
 td.ok{background:#e7f6ec!important;color:#15803d}td.warn{background:#fdebdb!important;color:#9a4a00;font-weight:700}td.bad{background:#fde8e8!important;color:#b3261e;font-weight:700}td.info{background:#e8f1fb!important;color:#1d5fa8}td.off{background:#edeff3!important}
-.sig{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:40px;margin-top:38px;text-align:center;break-inside:avoid}.sig div{border-top:1px dotted #54607a;padding-top:6px}
-.new{break-before:page}footer{margin-top:14px;font-size:10.5px;color:#54607a}`;
+.sig{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:18px;margin-top:30px;break-inside:avoid}
+.sig div{border:1px solid #cdd5e4;border-top:3px solid ${NAVY};border-radius:4px;padding:8px 12px 10px;font-size:11px;color:#5a6580}
+.sig b{display:block;color:${NAVY};font-size:12.5px;margin-bottom:6px}.sig p{margin:9px 0 0;border-bottom:1px dotted #9aa6bd;padding-bottom:2px}
+.new{break-before:page}footer{margin-top:12px;font-size:10px;color:#6a7591}`;
 
-/** kpis: [[label, value]]   body: ready HTML   sign: ['إعداد', …] */
-function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, sign = [] }) {
+const pad = (n) => String(n).padStart(2, '0');
+
+/** kpis: [[label, value]]   body: ready HTML   sign: ['إعداد', …]   kind: the small line above the title */
+function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, sign = [], kind = 'تقرير' }) {
   const w = window.open('', '_blank');
   if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
   const company = getState().settings.companyName || BRAND.company;
   const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(file || title)}</title><link rel="stylesheet" href="${FONTS}"><style>${css(landscape)}</style></head><body>
-    <header><span class="lg"><img src="${esc(logo)}" alt=""></span><div><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div></header>
+  const now = new Date();
+  const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const meta = [['المرجع', `HR-${todayKey().replace(/-/g, '')}-${hm.replace(':', '')}`], ['تاريخ الإصدار', `${todayKey()}  ${hm}`], ['أعدّه', access.name || '—']];
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(String(file || title).replace(/[\u2066-\u2069]/g, ''))}</title><link rel="stylesheet" href="${FONTS}"><style>${css(landscape, company)}</style></head><body>
+    <header class="tb"><div class="lg"><img src="${esc(logo)}" alt=""></div>
+      <div class="tt"><small>${esc(kind)}</small><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div>
+      <dl>${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="bar"></div></header>
     ${kpis.length ? `<div class="k">${kpis.map(([l, v]) => `<div>${esc(l)}<b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     ${body}
-    ${sign.length ? `<div class="sig">${sign.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<footer>تاريخ الطباعة ${todayKey()}</footer></body></html>`);
+    ${sign.length ? `<div class="sig">${sign.map((x) => `<div><b>${esc(x)}</b><p>الاسم:</p><p>التوقيع:</p><p>التاريخ:</p></div>`).join('')}</div>` : ''}
+    <footer>صادر من ${esc(BRAND.product)}، والأرقام فيه كما كانت وقت إصداره.</footer></body></html>`);
   w.document.close();
   // Print once the logo and the fonts are in (or after 3 seconds at most).
   const img = w.document.querySelector('img');
@@ -8117,7 +8184,7 @@ const totals = (d) => (d.rows.length > 1 && d.columns.some((x) => x.total) ? d.c
 const chartHtml = (ch, print) => {
   if (!ch || ch.items.length < 2) return '';
   const max = ch.items[0][1];
-  return print ? `<h2>${esc(ch.title)}</h2><div>${ch.items.map(([l, v, t]) => `<div style="display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin:4px 0;font-size:12px"><span>${esc(l)}</span><span style="background:#edf1f7;border-radius:4px;height:12px;overflow:hidden"><i style="display:block;height:12px;border-radius:4px;background:#1f5fbf;width:${(v / max) * 100}%"></i></span><b>${esc(t)}</b></div>`).join('')}</div>`
+  return print ? `<h2>${esc(ch.title)}</h2><div class="chart">${ch.items.map(([l, v, t]) => `<div><span>${esc(l)}</span><u><i style="width:${(v / max) * 100}%"></i></u><b>${esc(t)}</b></div>`).join('')}</div>`
     : `<section class="card"><div class="card-h"><h3>${esc(ch.title)}</h3></div><div class="card-b">${ch.items.map(([l, v, t], i) => `<div class="hbar plain" style="--k:${i}"><span class="nm">${esc(l)}</span><u><i style="width:${Math.max(2, (v / max) * 100)}%"></i></u><b>${esc(t)}</b></div>`).join('')}</div></section>`;
 };
 const tableHtml = (d, print) => {
@@ -8125,10 +8192,12 @@ const tableHtml = (d, print) => {
   const t = totals(d);
   const num = (i) => typeof raw(d.rows[0][i]) === 'number';
   return `<table class="${print ? '' : 't'}"><thead><tr>${d.columns.map((x) => `<th>${esc(x.h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map((r) => `<tr>${r.map((v, i) => {
-    const s = esc(show(raw(v), d.columns[i].fmt));
-    const tone = v && typeof v === 'object' ? v.tone : '';
-    return print ? `<td class="${tone || (d.columns[i].align === 'right' ? 'r' : '')}">${s}</td>` : `<td class="${num(i) || d.columns[i].fmt === XF.date ? 'num' : ''}">${tone && s ? badge(show(raw(v), d.columns[i].fmt), tone === 'off' ? '' : tone) : s}</td>`;
-  }).join('')}</tr>`).join('')}${t ? `<tr>${t.map((v) => `<td><b>${esc(v)}</b></td>`).join('')}</tr>` : ''}</tbody></table>`;
+    const zero = raw(v) === 0 && d.columns[i].fmt !== XF.pct;
+    const s = zero ? '—' : esc(show(raw(v), d.columns[i].fmt));
+    const tone = v && typeof v === 'object' && !zero ? v.tone : '';
+    return print ? `<td class="${tone || (zero ? 'z' : d.columns[i].align === 'right' ? 'r' : '')}">${s}</td>`
+      : `<td class="${[num(i) || d.columns[i].fmt === XF.date ? 'num' : '', zero ? 'z' : ''].join(' ').trim()}">${tone && s ? badge(show(raw(v), d.columns[i].fmt), tone === 'off' ? '' : tone) : s}</td>`;
+  }).join('')}</tr>`).join('')}${t ? `<tr class="tot">${t.map((v, i) => `<td class="${i ? 'num' : ''}"><b>${esc(v)}</b></td>`).join('')}</tr>` : ''}</tbody></table>`;
 };
 const notesHtml = (d) => (d.notes || []).map((n) => `<p class="mut muted small">${esc(n)}</p>`).join('');
 const sheet = (d) => ({ name: d.name, title: d.title, period: d.period, kpis: d.kpis.map(([l, v, f]) => [l, v ?? '—', f]), notes: d.notes, landscape: d.columns.length > 6, freeze: 1, sign: ['إعداد', 'مراجعة', 'اعتماد'], columns: d.columns,
@@ -8158,7 +8227,7 @@ function render(page) {
     who.innerHTML = `<option value="">جميع الموظفين</option>${l.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}`;
     who.value = v;
   };
-  const period = (x, r) => (r.period === false ? `حتى ${today}` : `من ${x.from} إلى ${x.to}`);
+  const period = (x, r) => (r.period === false ? `حتى ${today}` : `من \u2066${x.from}\u2069 إلى \u2066${x.to}\u2069`);
   const open = async (keys, full) => {
     const x = { from: $('#cfrom', page).value, to: $('#cto', page).value, uid: full ? '' : who.value, cache: {} };
     if (!x.from || !x.to || x.from > x.to) return toast('راجع التواريخ.', 'bad');
@@ -8175,7 +8244,7 @@ function render(page) {
         const d = await r.get(x);
         const one = person && r.person !== false ? `: ${person.name}` : '';
         if (full && !d.rows.length) continue; // nothing to say about it this period
-        docs.push({ key: k, name: r.name, title: `تقرير ${r.name}${one}`, ...d, period: d.period || period(x, r) });
+        docs.push({ key: k, group: r.group, name: r.name, title: `تقرير ${r.name}${one}`, ...d, period: d.period || period(x, r) });
       }
       if (my !== turn) return;
       if (!docs.length) throw new Error('لا توجد بيانات في هذه الفترة.');
@@ -8189,12 +8258,12 @@ function render(page) {
   const title = () => (current.full ? 'تقرير الإدارة الشامل' : current.docs[0].title);
   const draw = () => {
     const d0 = current.docs[0];
-    $('#cout', page).innerHTML = `<section class="card"><div class="card-h"><div><h3>${esc(title())}</h3><div class="muted small">${esc(current.full ? `من ${current.x.from} إلى ${current.x.to}` : d0.period)}</div></div>
+    $('#cout', page).innerHTML = `<section class="card rep-head"><div class="card-h"><div><small class="rep-kind">${current.full ? 'تقرير شامل' : esc(d0.group || 'تقرير')}</small><h3>${esc(title())}</h3><div class="muted small">${esc(current.full ? `من \u2066${current.x.from}\u2069 إلى \u2066${current.x.to}\u2069` : d0.period)}</div></div>
       <div class="row"><button class="btn" data-out="xls">${icon('download')} Excel</button><button class="btn primary" data-out="pdf">${icon('print')} طباعة / PDF</button></div></div></section>
       ${current.docs.map((d) => `${current.full ? `<h3 class="rep-h">${esc(d.name)} <span class="muted small">${esc(d.period)}</span></h3>` : ''}
-        <section class="kpis">${d.kpis.map(([l, v, f]) => `<div class="card kpi"><div class="label">${esc(l)}</div><div class="value">${esc(show(v ?? '—', f))}</div></div>`).join('')}</section>
+        ${d.kpis.length ? `<section class="rep-k" style="--n:${d.kpis.length}">${d.kpis.map(([l, v, f]) => `<div><span>${esc(l)}</span><b>${esc(show(v ?? '—', f))}</b></div>`).join('')}</section>` : ''}
         ${chartHtml(d.chart)}
-        <section class="card"><div class="card-b flush table-wrap">${tableHtml(d)}</div>${d.notes?.length ? `<div class="card-b">${notesHtml(d)}</div>` : ''}</section>`).join('')}`;
+        <section class="card rep-table"><div class="card-b flush table-wrap">${tableHtml(d)}</div>${d.notes?.length ? `<div class="card-b">${notesHtml(d)}</div>` : ''}</section>`).join('')}`;
   };
 
   page.addEventListener('click', async (ev) => {
@@ -8206,8 +8275,8 @@ function render(page) {
     if (b.dataset.out === 'pdf') {
       const d = current.docs[0];
       const strip = (list) => `<div class="k">${list.map(([l, v, f]) => `<div>${esc(l)}<b>${esc(show(v ?? '—', f))}</b></div>`).join('')}</div>`;
-      printDoc({ title: title(), file: `${title()} ${current.x.from} ${current.x.to}`, sub: current.full ? `من ${current.x.from} إلى ${current.x.to}` : d.period,
-        landscape: current.full || d.columns.length > 6, sign: ['إعداد', 'مراجعة', 'اعتماد'],
+      printDoc({ title: title(), file: `${title()} ${current.x.from} ${current.x.to}`, sub: current.full ? `من \u2066${current.x.from}\u2069 إلى \u2066${current.x.to}\u2069` : d.period,
+        kind: current.full ? 'تقرير شامل' : d.group, landscape: current.full || d.columns.length > 6, sign: ['إعداد', 'مراجعة', 'اعتماد'],
         kpis: current.full ? [] : d.kpis.map(([l, v, f]) => [l, show(v ?? '—', f)]),
         body: current.docs.map((y, i) => `${current.full ? `<h2 class="${i ? 'new' : ''}" style="font-size:19px">${i + 1}. ${esc(y.name)}</h2>${strip(y.kpis)}` : ''}${chartHtml(y.chart, true)}<h2>التفاصيل</h2>${tableHtml(y, true)}${notesHtml(y)}`).join('') });
     }
