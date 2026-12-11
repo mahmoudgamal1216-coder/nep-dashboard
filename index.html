@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-l8KOMc2Q8QpcDeYwYsQyVW2vfvgMVAhEox3VNDluBrc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WL6PhXHdQuWompVdQfyW6XDedv8bo8H8YDn1rSqJiXc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1155,7 +1155,35 @@ function mapsLink(lat, lng, label = 'خريطة') {
   return `<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${esc(label)}</a>`;
 }
 
-return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, avatar, badge, flagBadges, muteOkToasts, toast, modal, confirmDialog, withBusy, icon, mapsLink };
+/** Dates are shown day/month/year everywhere (2026-09-12 → 12/09/2026), so the month sits in the middle. */
+const ISO_DAY = /\b(20\d\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/g;
+const dmy = (s) => String(s ?? '').replace(ISO_DAY, '$3/$2/$1');
+/** Rewrites dates in the visible text of `root` and of whatever is added to it later (inputs keep their own format). */
+function showDatesDayFirst(root = document.body) {
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'CODE']);
+  const fix = (node) => {
+    if (node.nodeType === 3) {
+      if (ISO_DAY.test(node.data)) node.data = dmy(node.data);
+      ISO_DAY.lastIndex = 0;
+      return;
+    }
+    if (node.nodeType !== 1 || SKIP.has(node.nodeName)) return;
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (SKIP.has(n.parentNode?.nodeName) ? 2 : 1) });
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (ISO_DAY.test(n.data)) n.data = dmy(n.data);
+      ISO_DAY.lastIndex = 0;
+    }
+  };
+  fix(root);
+  new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === 'characterData') fix(m.target);
+      else m.addedNodes.forEach(fix);
+    }
+  }).observe(root, { childList: true, subtree: true, characterData: true });
+}
+
+return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, avatar, badge, flagBadges, muteOkToasts, toast, modal, confirmDialog, withBusy, icon, mapsLink, dmy, showDatesDayFirst };
 })();
 
 // ===== js/api.js =====
@@ -2495,7 +2523,7 @@ return { openPunchFix };
 const __m_js_excel = (() => {
 const { BRAND } = __m_js_brand;
 const { getState } = __m_js_store;
-const { toast, todayKey } = __m_js_ui;
+const { toast, todayKey, dmy } = __m_js_ui;
 const { access } = __m_js_api;
 // Professional Excel files (real .xlsx): logo, title, figures, totals, signatures, A4 print setup.
 
@@ -2538,7 +2566,7 @@ const TONES = {
   info: { fill: 'FFE8F1FB', ink: 'FF1D5FA8' }, off: { fill: 'FFEDEFF3', ink: 'FF6B7682' },
 };
 // Zero shows as a quiet dash, like a printed ledger.
-const XF = { int: '#,##0;-#,##0;"–"', money: '#,##0.00;-#,##0.00;"–"', hours: '#,##0.00;-#,##0.00;"–"', pct: '0.0%', date: 'yyyy-mm-dd' };
+const XF = { int: '#,##0;-#,##0;"–"', money: '#,##0.00;-#,##0.00;"–"', hours: '#,##0.00;-#,##0.00;"–"', pct: '0.0%', date: 'dd/mm/yyyy' };
 
 /** 'YYYY-MM-DD' → a real Excel date (or '' when empty). */
 const xDate = (key) => (key ? new Date(`${key}T00:00:00Z`) : '');
@@ -2596,7 +2624,7 @@ function addSheet(wb, logoId, logo, company, s) {
   put(2, first, s.title, { font: font({ size: 20, bold: true, color: { argb: C.dark } }), alignment: mid() });
   const now = new Date();
   const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  put(4, first, [(s.period || '').replace(/[\u2066-\u2069]/g, ''), `أُصدر ${todayKey()} ${hm}`, access.name ? `أعدّه ${access.name}` : ''].filter(Boolean).join('   |   '), { font: font({ size: 11, color: { argb: C.muted } }), alignment: mid() });
+  put(4, first, [dmy((s.period || "").replace(/[\u2066-\u2069]/g, "")), `أُصدر ${dmy(todayKey())} ${hm}`, access.name ? `أعدّه ${access.name}` : ''].filter(Boolean).join('   |   '), { font: font({ size: 11, color: { argb: C.muted } }), alignment: mid() });
   w.getRow(5).height = 5;
   for (let i = 1; i <= n; i++) w.getCell(5, i).fill = fill(C.accent);
 
@@ -2629,7 +2657,8 @@ function addSheet(wb, logoId, logo, company, s) {
     s.columns.forEach((c, i) => {
       const raw = row[i];
       const tone = raw && typeof raw === 'object' && 'v' in raw ? TONES[raw.tone] : null;
-      const v = raw && typeof raw === 'object' && 'v' in raw ? raw.v : raw;
+      const v0 = raw && typeof raw === 'object' && 'v' in raw ? raw.v : raw;
+      const v = typeof v0 === 'string' ? dmy(v0) : v0;
       const cell = put(r, i + 1, v ?? '', { font: font(tone ? { bold: true, color: { argb: tone.ink } } : {}), border, alignment: mid(c.align || 'center') });
       if (c.fmt && typeof v !== 'string') cell.numFmt = c.fmt;
       if (tone) cell.fill = fill(tone.fill);
@@ -2725,7 +2754,7 @@ const __m_js_print = (() => {
 const { BRAND } = __m_js_brand;
 const { getState } = __m_js_store;
 const { access } = __m_js_api;
-const { esc, toast, todayKey } = __m_js_ui;
+const { esc, toast, todayKey, dmy } = __m_js_ui;
 // Professional A4 documents: opens a print window; "حفظ بصيغة PDF" in the print box makes the file.
 // The header is laid out like an engineering title block: logo, title, and a grid of reference details.
 
@@ -2771,13 +2800,16 @@ const pad = (n) => String(n).padStart(2, '0');
 
 /** kpis: [[label, value]]   body: ready HTML   sign: ['إعداد', …]   kind: the small line above the title */
 function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, sign = [], kind = 'تقرير' }) {
+  // Dates day/month/year in the text (not inside tags).
+  body = String(body).replace(/>([^<]*)</g, (m, x) => `>${dmy(x)}<`);
+  sub = dmy(sub);
   const w = window.open('', '_blank');
   if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
   const company = getState().settings.companyName || BRAND.company;
   const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
   const now = new Date();
   const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const meta = [['المرجع', `HR-${todayKey().replace(/-/g, '')}-${hm.replace(':', '')}`], ['تاريخ الإصدار', `${todayKey()}  ${hm}`], ['أعدّه', access.name || '—']];
+  const meta = [['المرجع', `HR-${todayKey().replace(/-/g, '')}-${hm.replace(':', '')}`], ['تاريخ الإصدار', `${dmy(todayKey())}  ${hm}`], ['أعدّه', access.name || '—']];
   w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(String(file || title).replace(/[\u2066-\u2069]/g, ''))}</title><link rel="stylesheet" href="${FONTS}"><style>${css(landscape, company)}</style></head><body>
     <header class="tb"><img src="${esc(logo)}" alt="">
       <div class="tt"><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div>
@@ -9666,7 +9698,7 @@ return { render };
 // ===== js/app.js =====
 {
 const { configured, fn, access, needsLoginCode, loginCodeFactor, checkLoginCode, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
-const { esc, icon, avatar, toast, modal, $ } = __m_js_ui;
+const { esc, icon, avatar, toast, modal, $, showDatesDayFirst } = __m_js_ui;
 const { BRAND, applyBrand } = __m_js_brand;
 const { startStore, stopStore, getState, subscribe } = __m_js_store;
 const today = __m_js_pages_today;
@@ -9748,6 +9780,7 @@ function markBody() {
 
 const root = document.getElementById('app');
 applyBrand();
+showDatesDayFirst();
 // A missing picture is hidden instead of showing a broken icon.
 document.addEventListener('error', (e) => e.target.tagName === 'IMG' && !e.target.closest('.selfies') && e.target.remove(), true);
 // Never run inside another site's frame (clickjacking).
