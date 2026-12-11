@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YajiJ3iLo3muC0mSswOfLuez3UqWrTyBn88SEYKTBe4=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X9ZyJ9HctjhFSr8psqhjBVFt7C9yz7zPRYEkZhUr9ss=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -743,8 +743,8 @@ table.pay td { font-size: 13.5px; }
 .hbar.plain { cursor: default; grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr) 110px; }
 @media (max-width: 1000px) { .center-grid { grid-template-columns: minmax(0, 1fr); } .center-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } .center-nav h4 { grid-column: 1 / -1; } }
 /* the month at a glance */
-.pulse { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; }
-.pulse:empty { display: none; }
+.pulse-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; }
+.pulse-grid:empty { display: none; }
 .pulse-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .pulse-fig span, .pulse-fig small { display: block; font-size: 12.5px; color: var(--muted); } .pulse-fig b { font-size: 21px; }
 .pulse-fig small.good { color: var(--ok); } .pulse-fig small.poor { color: var(--bad); }
@@ -754,9 +754,26 @@ table.pay td { font-size: 13.5px; }
 .best li:first-child::before { background: var(--accent); }
 .best li span { font-size: 12.5px; color: var(--muted); }
 .soon li { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: center; font-size: 14px; } .soon svg { width: 18px; height: 18px; color: var(--accent); } .soon small { color: var(--muted); white-space: nowrap; }
-@media (max-width: 1000px) { .pulse { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .pulse-grid { grid-template-columns: minmax(0, 1fr); } }
 .hbar.plain i { background: var(--brand); }
 .center-grid .kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } .center-grid .kpi .value { font-size: 22px; }
+
+/* CV filter */
+.row.between { justify-content: space-between; }
+.cand { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 18px; padding: 20px 22px; border-radius: var(--radius); background: #fff; }
+.cand-score { --c: var(--muted); width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(closest-side, #fff 80%, transparent 81%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--bg) 0); }
+.cand.fit .cand-score { --c: var(--ok); } .cand.review .cand-score { --c: var(--accent); }
+.cand-score b { font-size: 18px; }
+.cand-h { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; } .cand-h h4 { margin: 0; font-size: 17px; }
+.cand p { margin: 6px 0; } .cand .cand-alt { color: var(--info); }
+.conds { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 18px; font-size: 13.5px; }
+.conds li { display: flex; gap: 8px; } .conds small { color: var(--muted); }
+.conds i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--muted); }
+.conds .yes i { background: var(--ok-bg); color: var(--ok); } .conds .half i { background: var(--warn-bg); color: var(--warn); } .conds .no i { background: var(--bad-bg); color: var(--bad); }
+.crit { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: flex-end; padding: 12px; margin-bottom: 10px; border-radius: 12px; background: var(--bg); }
+.crit .field { margin: 0 0 4px; min-width: 120px; } .crit .grow { flex: 1 1 190px; }
+@media (max-width: 640px) { .cand { grid-template-columns: 1fr; padding: 16px; } }
+[hidden] { display: none !important; }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -1266,7 +1283,7 @@ async function callAdmin(action, params) {
 const BACKUP_TABLES = ['settings', 'sites', 'profiles', 'attendance', 'attempts', 'missions', 'requests', 'hr_employees', 'salary_changes',
   'leaves', 'payroll_adjustments', 'payroll_settings', 'employee_documents', 'eval_criteria', 'evaluations', 'interviews',
   'owner_tasks', 'staff_permissions', 'change_requests', 'attendance_edits',
-  'hr_forms', 'employee_private', 'issued_docs'];
+  'hr_forms', 'employee_private', 'issued_docs', 'jobs', 'applications'];
 
 /** Owner only: every row of every table. Throws rather than return an incomplete backup. */
 async function fullBackup() {
@@ -1500,7 +1517,7 @@ async function saveInterview(id, o, file) {
     const clean = file.name.replace(/[^\w.\-]+/g, '_').slice(-60) || 'cv';
     cvPath = `${uploadDir('interviews')}/${Date.now()}-${clean}`;
     must(await sb.storage.from('hr-docs').upload(cvPath, file, { contentType: file.type || undefined, upsert: false }));
-    if (isOwner() && o.cvPath && o.cvPath !== cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
+    if (isOwner() && o.cvPath && o.cvPath !== cvPath && !o.cvPath.startsWith('applicants/')) await sb.storage.from('hr-docs').remove([o.cvPath]);
   }
   const row = {
     candidate_name: o.candidateName, phone: o.phone || '', job_title: o.jobTitle || '', department: o.department || '',
@@ -1514,8 +1531,44 @@ async function saveInterview(id, o, file) {
     () => (id ? sb.from('interviews').update(row).eq('id', id) : sb.from('interviews').insert(row)));
 }
 async function deleteInterview(o) {
-  if (isOwner() && o.cvPath) await sb.storage.from('hr-docs').remove([o.cvPath]);
+  // an applicant's CV stays with his application
+  if (isOwner() && o.cvPath && !o.cvPath.startsWith('applicants/')) await sb.storage.from('hr-docs').remove([o.cvPath]);
   return write('interviews', 'delete', o.id, {}, `حذف متقدم: ${o.candidateName}`, () => sb.from('interviews').delete().eq('id', o.id));
+}
+
+/* ---------------- open jobs and applicants (CV filter) ---------------- */
+
+const mapJob = (r) => ({ id: r.id, code: r.code, title: r.title, department: r.department, about: r.about, open: r.open, strictness: r.strictness, salaryMax: num(r.salary_max), criteria: r.criteria || [] });
+const mapApplication = (r) => ({ id: r.id, jobId: r.job_id, name: r.name, phone: r.phone, email: r.email, expectedSalary: num(r.expected_salary), answers: r.answers || {}, cvPath: r.cv_path, cvText: r.cv_text || '', source: r.source, status: r.status, note: r.note || '', interviewId: r.interview_id, createdAt: r.created_at });
+const listJobs = async () => must(await sb.from('jobs').select('*').order('open', { ascending: false }).order('created_at', { ascending: false })).map(mapJob);
+async function saveJob(id, j) {
+  const cols = { title: 'title', department: 'department', about: 'about', open: 'open', strictness: 'strictness', salaryMax: 'salary_max', criteria: 'criteria' };
+  const row = Object.fromEntries(Object.entries(cols).filter(([k]) => k in j).map(([k, col]) => [col, j[k]]));
+  must(await (id ? sb.from('jobs').update(row).eq('id', id) : sb.from('jobs').insert(row)));
+}
+const deleteJob = async (id) => must(await sb.from('jobs').delete().eq('id', id));
+const listApplications = async () => must(await sb.from('applications').select('*').order('created_at', { ascending: false }).limit(1000)).map(mapApplication);
+async function addApplication(a, file) {
+  const ext = (file.name.match(/\.(pdf|docx|jpe?g|png)$/i) || [])[1]?.toLowerCase();
+  if (!ext) throw new Error('يجب أن يكون الملف PDF أو Word (docx) أو صورة.');
+  const path = `applicants/${crypto.randomUUID()}.${ext}`;
+  const types = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', png: 'image/png' };
+  must(await sb.storage.from('hr-docs').upload(path, file, { contentType: types[ext] || 'image/jpeg' }));
+  const { error } = await sb.from('applications').insert({ job_id: a.jobId, name: a.name, phone: a.phone, email: a.email, cv_text: a.cvText.replaceAll('\u0000', ''), cv_path: path, source: 'manual' });
+  if (error) {
+    await sb.storage.from('hr-docs').remove([path]);
+    throw new Error(error.message);
+  }
+}
+const saveApplication = async (id, row) => must(await sb.from('applications').update(row).eq('id', id));
+async function deleteApplication(a) {
+  must(await sb.from('applications').delete().eq('id', a.id));
+  if (a.cvPath && !must(await sb.from('interviews').select('id').eq('cv_path', a.cvPath).limit(1)).length) await sb.storage.from('hr-docs').remove([a.cvPath]);
+}
+/** Puts the applicant in the interviews register and links the two. */
+async function bookInterview(a, { job, date, who, notes }) {
+  const iv = must(await sb.from('interviews').insert({ candidate_name: a.name, phone: a.phone, job_title: job.title, department: job.department, interview_date: date, interviewer: who, status: 'new', expected_salary: a.expectedSalary, cv_path: a.cvPath, notes }).select('id').single());
+  await saveApplication(a.id, { status: 'interview', interview_id: iv.id });
 }
 const addSalaryChange = async (uid, c) =>
   must(await sb.from('salary_changes').insert({
@@ -1738,7 +1791,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -4140,7 +4193,7 @@ function render(page) {
   page.innerHTML = `
     <section class="board" id="board"></section>
     <nav id="alerts" class="todo" aria-label="بانتظار قرارك"></nav>
-    <div class="pulse" id="pulse"></div>
+    <div class="pulse-grid" id="pulse"></div>
     <section class="card">
       <div class="card-h"><h3>ساعات العمل اليوم</h3><div class="legend"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span></div></div>
       <div class="card-b" id="line"></div>
@@ -6217,16 +6270,522 @@ function render(page) {
 return { render };
 })();
 
+// ===== js/screen.js =====
+const __m_js_screen = (() => {
+
+// The CV filter. Pure functions: reads what the applicant answered and what his CV says, and measures both against the job.
+// It never rejects anyone. It only sorts people into: fits, close (look at him yourself), far.
+
+const NEED = { must: ['أساسي', 3], important: ['مهم', 2], plus: ['ميزة إضافية', 1] };
+const DEGREES = ['بدون مؤهل', 'مؤهل متوسط', 'مؤهل فوق متوسط', 'بكالوريوس أو ليسانس', 'ماجستير أو دكتوراه'];
+const STRICT = { flexible: ['مرن', 65, 40], balanced: ['متوازن', 75, 50], strict: ['دقيق', 85, 60] };
+const VERDICTS = { fit: ['مناسب', 'ok'], review: ['قريب من الشروط', 'warn'], far: ['بعيد عن الشروط', 'off'] };
+
+function norm(s) {
+  return String(s || '').normalize('NFKC').toLowerCase().replace(/[ً-ْـ​-‏‪-‮]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, ' ').trim();
+}
+const ESC = /[.*+?^${}()|[\]\\]/g;
+/** Does the text mention the word? "AutoCAD/أوتوكاد" = either spelling; spaces and dashes inside a word do not matter. */
+function mentions(text, item) {
+  return item.split('/').map(norm).filter(Boolean).some((w) => {
+    const body = w.split(/[\s\-_.]+/).map((p) => p.replace(ESC, '\\$&')).join('[\\s\\-_.]*');
+    return new RegExp(`(^|[^\\p{L}\\p{N}])(?:ال|وال|و|بال|ب)?${body}(?![\\p{L}\\p{N}])`, 'u').test(text);
+  });
+}
+
+/** Best guesses from a CV, used only where the applicant was not asked (a CV that came by e-mail or WhatsApp). */
+function readCv(raw) {
+  const text = norm(raw);
+  const years = [...text.matchAll(/(\d{1,2})\s*\+?\s*(?:years?|yrs?|سنوات|سنه|سنين|اعوام|عام)(?![\p{L}])/gu)].map((m) => Number(m[1])).filter((n) => n > 0 && n <= 40);
+  // "2019 – 2023", "2021 - present": the span of the working dates
+  const now = new Date().getFullYear();
+  let span = 0;
+  for (const m of text.matchAll(/\b((?:19|20)\d\d)\s*(?:-|–|—|to|الي|حتي)\s*((?:19|20)\d\d|present|now|current|الان|حتي الان|تاريخه)/g)) {
+    const to = /^\d/.test(m[2]) ? Number(m[2]) : now;
+    if (to >= Number(m[1]) && to <= now) span = Math.max(span, to - Number(m[1]));
+  }
+  const degree = /\b(master|msc|m\.sc|phd|doctorate)\b|ماجستير|دكتوراه/.test(text) ? 4
+    : /\b(bachelor|bsc|b\.sc|b\.a|ba|faculty|university)\b|بكالوريوس|ليسانس|كليه/.test(text) ? 3
+      : /\bdiploma\b|دبلوم|معهد/.test(text) ? 2 : null;
+  const phone = (String(raw).normalize('NFKC').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-()]/g, '').match(/(?:\+?20)?01[0125]\d{8}/) || [''])[0].replace(/^\+?20/, '0').replace(/^00/, '0');
+  const email = (String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]{2,}/) || [''])[0];
+  return { years: years.length ? Math.max(...years) : span || null, yearsSure: years.length > 0, degree, phone, email };
+}
+
+/** One condition: { s: 0..1 or null when unknown, why }. */
+function measure(c, a, text, cv) {
+  const asked = a.answers?.[c.id];
+  if (c.kind === 'years') {
+    const v = asked !== '' && asked != null && Number.isFinite(Number(asked)) ? Number(asked) : null;
+    const n = v ?? cv.years;
+    if (n == null) return { s: null, why: 'غير مذكورة' };
+    const min = Number(c.min) || 1;
+    return { s: Math.min(1, n / min), why: `${v == null ? 'من السيرة تقريبًا: ' : ''}${n} من ${min} سنوات` };
+  }
+  if (c.kind === 'degree') {
+    const n = asked !== '' && asked != null && DEGREES[Number(asked)] ? Number(asked) : cv.degree;
+    if (n == null) return { s: null, why: 'غير مذكور' };
+    const gap = Number(c.min) - n;
+    return { s: gap <= 0 ? 1 : gap === 1 ? 0.5 : 0, why: DEGREES[n] };
+  }
+  if (c.kind === 'yes') {
+    const v = asked === true || asked === 'yes' ? 1 : asked === false || asked === 'no' ? 0 : null;
+    return { s: v, why: v == null ? 'لم يُسأل' : v ? 'نعم' : 'لا' };
+  }
+  // skills: what he ticked and what his CV mentions
+  const items = (c.items || []).filter(Boolean);
+  if (!items.length) return { s: null, why: '' };
+  if (!Array.isArray(asked) && !text) return { s: null, why: 'لم تُقرأ السيرة' };
+  const got = items.map((it, i) => {
+    const said = Array.isArray(asked) && asked.map(Number).includes(i);
+    const found = !!text && mentions(text, it);
+    return { name: it.split('/')[0].trim(), s: found ? 1 : said ? (text ? 0.8 : 0.9) : 0, onlySaid: said && !found && !!text };
+  });
+  const has = got.filter((g) => g.s);
+  const no = got.filter((g) => !g.s);
+  const said = got.filter((g) => g.onlySaid);
+  return { s: got.reduce((t, g) => t + g.s, 0) / got.length,
+    why: [has.length ? `لديه: ${has.map((g) => g.name).join('، ')}` : '', no.length ? `لم تظهر: ${no.map((g) => g.name).join('، ')}` : '', said.length ? `ذكرها ولم تظهر في سيرته: ${said.map((g) => g.name).join('، ')}` : ''].filter(Boolean).join('. ') };
+}
+
+/** The applicant against the job: score out of 100, verdict, and the reason for each condition. */
+function screen(job, a) {
+  const text = norm(a.cvText);
+  const cv = readCv(a.cvText);
+  const list = (job.criteria || []).map((c) => ({ c, ...measure(c, a, text, cv) }));
+  if (job.salaryMax && a.expectedSalary) {
+    const over = a.expectedSalary / job.salaryMax - 1;
+    list.push({ c: { label: 'الراتب المتوقع', need: 'important', kind: 'salary' }, s: over <= 0 ? 1 : over <= 0.1 ? 0.8 : over <= 0.25 ? 0.5 : 0, why: over <= 0 ? 'في حدود الميزانية' : `أعلى من الميزانية بنسبة ${Math.round(over * 100)}%` });
+  }
+  const w = (x) => NEED[x.c.need]?.[1] || 1;
+  const total = list.reduce((t, x) => t + w(x), 0);
+  // Not knowing is not failing: an unknown counts as half, and the person is shown for a look.
+  const score = total ? Math.round((list.reduce((t, x) => t + w(x) * (x.s ?? 0.5), 0) / total) * 100) : 100;
+  const [, pass, near] = STRICT[job.strictness] || STRICT.flexible;
+  const missing = list.filter((x) => x.c.need === 'must' && x.s != null && x.s < 0.6);
+  const unknown = list.filter((x) => x.s == null);
+  const musts = list.filter((x) => x.c.need === 'must');
+  const verdict = score >= pass && !missing.length && !unknown.some((x) => x.c.need === 'must') ? 'fit'
+    : score >= near || (musts.length > 0 && !missing.length) ? 'review' : 'far';
+  return { score, verdict, list, missing, unknown };
+}
+
+return { NEED, DEGREES, STRICT, VERDICTS, norm, mentions, readCv, screen };
+})();
+
+// ===== js/cvread.js =====
+const __m_js_cvread = (() => {
+
+// The text inside a CV file (PDF or Word), read in a sealed frame: apply/read.html. '' when it cannot be read.
+function cvText(file, page = 'apply/read.html') {
+  return new Promise((done) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.hidden = true;
+    const id = Math.random().toString(36);
+    const end = (text) => {
+      removeEventListener('message', on);
+      clearTimeout(timer);
+      f.remove();
+      done(text);
+    };
+    const timer = setTimeout(() => end(''), 20000);
+    const on = async (e) => {
+      if (e.source !== f.contentWindow) return;
+      if (e.data?.cvReady) f.contentWindow.postMessage({ id, buf: await file.arrayBuffer() }, '*');
+      else if (e.data?.cv === id) end(String(e.data.text || ''));
+    };
+    addEventListener('message', on);
+    f.src = page;
+    document.body.append(f);
+  });
+}
+
+return { cvText };
+})();
+
+// ===== js/pages/screening.js =====
+const __m_js_pages_screening = (() => {
+const { isOwner, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, saveTask, docUrl, watch } = __m_js_api;
+const { getState } = __m_js_store;
+const { screen, readCv, NEED, DEGREES, STRICT, VERDICTS } = __m_js_screen;
+const { cvText } = __m_js_cvread;
+const { esc, $, $$, badge, icon, modal, toast, confirmDialog, withBusy, todayKey, addDaysKey, weekdayOfKey, fmtDateTime, fmtTime } = __m_js_ui;
+const { DEPARTMENTS, money } = __m_js_pages_employee;
+// The CV filter in the recruitment page: open jobs and their conditions, and every applicant measured against them.
+// Nobody is ever rejected automatically; the owner decides, and any decision can be taken back.
+
+
+
+
+
+
+const KINDS = { years: ['سنوات خبرة', 'سنوات الخبرة في المجال'], degree: ['مؤهل دراسي', 'المؤهل الدراسي'], skills: ['مهارات وبرامج', 'البرامج والمهارات'], yes: ['سؤال نعم أو لا', ''] };
+const VIEWS = { new: 'الجدد', fit: 'مناسبون', review: 'قريبون من الشروط', far: 'بعيدون', interview: 'حُددت لهم مقابلة', pool: 'احتياطي', declined: 'تم الاعتذار لهم' };
+const PRESETS = {
+  'مهندس موقع': ['الإدارة الفنية', [['years', 'سنوات الخبرة في تنفيذ المواقع', 'must', 3], ['degree', 'المؤهل الدراسي', 'must', 3], ['skills', 'البرامج والمهارات', 'important', ['AutoCAD/أوتوكاد', 'Excel/اكسل/إكسيل', 'حصر/Quantity Survey/BOQ']], ['yes', 'هل توافق على العمل في مواقع خارج محافظتك؟', 'plus']]],
+  'مهندس مكتب فني': ['الإدارة الفنية', [['years', 'سنوات الخبرة في المكتب الفني', 'must', 3], ['degree', 'المؤهل الدراسي', 'must', 3], ['skills', 'البرامج والمهارات', 'must', ['AutoCAD/أوتوكاد', 'Revit/ريفيت', 'Excel/اكسل/إكسيل', 'Shop Drawing', 'BOQ/حصر']]]],
+  'محاسب': ['', [['years', 'سنوات الخبرة في المحاسبة', 'must', 2], ['degree', 'المؤهل الدراسي', 'must', 3], ['skills', 'البرامج والمهارات', 'important', ['Excel/اكسل/إكسيل', 'ERP/Odoo/أودو', 'VAT/ضريبة القيمة المضافة', 'مستخلصات']]]],
+  'موظف إداري': ['الإدارة التشغيلية', [['years', 'سنوات الخبرة في الأعمال الإدارية', 'important', 1], ['degree', 'المؤهل الدراسي', 'important', 2], ['skills', 'البرامج والمهارات', 'important', ['Excel/اكسل/إكسيل', 'Word/وورد', 'أرشفة/Archiving']]]],
+};
+const newId = () => Math.random().toString(36).slice(2, 10);
+const linkOf = (j) => `https://mahmoudgamal1216-coder.github.io/nep-dashboard/apply/?j=${j.code}`;
+const wa = (phone) => {
+  const d = String(phone).replace(/\D/g, '').replace(/^00/, '');
+  return d.startsWith('0') ? `2${d}` : d;
+};
+const shortDate = (k) => `${Number(k.slice(8))}/${Number(k.slice(5, 7))}/${k.slice(0, 4)}`;
+async function copy(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done, 'ok');
+  } catch {
+    toast('تعذّر النسخ. انسخه يدويًا.', 'bad');
+  }
+}
+
+function mountScreening(page) {
+  let jobs = null;
+  let apps = [];
+  let error = '';
+  let tab = 'people';
+  let jobId = '';
+  let view = 'new';
+  page.innerHTML = `<div class="row between"><div class="seg" role="tablist">
+      <button type="button" data-tab="people" class="on">السير الذاتية</button><button type="button" data-tab="jobs">الوظائف وشروطها</button><button type="button" data-tab="ivs">المقابلات</button></div><div class="row" id="scAct"></div></div>
+    <div id="scOut"><div class="card"><div class="empty"><span class="spinner"></span></div></div></div>
+    <input type="file" id="scFiles" accept=".pdf,.docx,.jpg,.jpeg,.png" multiple hidden />`;
+
+  const jobOf = (a) => jobs.find((j) => j.id === a.jobId);
+  const load = async () => {
+    try {
+      [jobs, apps] = await Promise.all([listJobs(), listApplications()]);
+      error = '';
+      apps.forEach((a) => (a.r = screen(jobOf(a) || {}, a)));
+    } catch (err) {
+      error = err.message;
+    }
+    draw();
+  };
+
+  /* ---------------- applicants ---------------- */
+
+  const inView = (a) => (view === 'new' ? a.status === 'new' : VERDICTS[view] ? a.status === 'new' && a.r.verdict === view : a.status === view);
+  const advice = (a) => {
+    const names = (list) => list.map((x) => x.c.label).join('، ');
+    const { verdict, missing, unknown } = a.r;
+    const ask = unknown.length ? ` اسأله عن: ${names(unknown)}.` : '';
+    if (verdict === 'fit') return `يستوفي الشروط الأساسية، حدّد له مقابلة.${ask}`;
+    if (verdict === 'review') return `${missing.length ? `ينقصه: ${names(missing)}، لكن باقي مؤهلاته جيدة. راجعه بنفسك.` : 'قريب من المطلوب، راجعه بنفسك قبل القرار.'}${ask}`;
+    return `${missing.length ? `ينقصه: ${names(missing)}.` : 'أغلب الشروط غير متوفرة.'} محفوظ ولن يُحذف.`;
+  };
+  /** Another open job he may suit better (from his CV alone). */
+  const other = (a) => jobs.filter((j) => j.open && j.id !== a.jobId && j.criteria.length)
+    .map((j) => ({ j, r: screen(j, { ...a, answers: {} }) })).filter((x) => x.r.verdict === 'fit' || (x.r.verdict === 'review' && x.r.score > a.r.score + 10 && !x.r.unknown.length)).sort((p, q) => q.r.score - p.r.score)[0];
+  const mark = (x) => (x.s == null ? ['ask', '؟'] : x.s >= 0.95 ? ['yes', '✓'] : x.s >= 0.5 ? ['half', '≈'] : ['no', '✕']);
+  const card = (a) => {
+    const [label, tone] = VERDICTS[a.r.verdict];
+    const o = a.status === 'new' && a.r.verdict !== 'fit' ? other(a) : null;
+    const own = isOwner();
+    return `<article class="cand ${a.r.verdict}"><div class="cand-score" style="--p:${a.r.score}"><b class="num">${a.r.score}%</b></div>
+      <div class="cand-main"><div class="cand-h"><h4>${esc(a.name)}</h4>${badge(label, tone === 'off' ? '' : tone)}${a.source === 'manual' ? badge('أضيف يدويًا') : ''}
+        <span class="muted small">${esc(jobOf(a)?.title || '')}، ${esc(fmtDateTime(a.createdAt))}${a.expectedSalary ? `، يطلب ${money(a.expectedSalary)} جنيه` : ''}</span></div>
+        <p>${esc(advice(a))}</p>
+        ${o ? `<p class="cand-alt">قد يناسب وظيفة «${esc(o.j.title)}» أكثر (${o.r.score}%). ${own ? `<button type="button" class="linkish" data-move="${esc(a.id)}" data-to="${esc(o.j.id)}">انقله إليها</button>` : ''}</p>` : ''}
+        <ul class="conds">${a.r.list.map((x) => `<li class="${mark(x)[0]}"><i aria-hidden="true">${mark(x)[1]}</i><span><b>${esc(x.c.label)}</b> <small>${esc(NEED[x.c.need]?.[0] || '')}</small><br>${esc(x.why)}</span></li>`).join('')}</ul>
+        ${a.note ? `<p class="muted small">ملاحظة: ${esc(a.note)}</p>` : ''}
+        <div class="row">${own && a.status !== 'interview' ? `<button class="btn primary sm" data-book="${esc(a.id)}">${icon('today')} تحديد مقابلة</button>` : ''}
+          ${a.cvPath ? `<button class="btn sm" data-cv="${esc(a.id)}">${icon('file')} السيرة الذاتية</button>` : ''}
+          ${a.phone ? `<a class="btn sm" href="https://wa.me/${esc(wa(a.phone))}" target="_blank" rel="noopener noreferrer">واتساب</a><span class="muted small ltr">${esc(a.phone)}</span>` : ''}
+          ${own ? `<button class="btn sm" data-edit="${esc(a.id)}">${icon('edit')} استكمال بياناته</button>
+          ${a.status === 'new' ? `<button class="btn sm" data-set="pool" data-id="${esc(a.id)}">احتياطي</button><button class="btn sm" data-sorry="${esc(a.id)}">اعتذار</button>` : `<button class="btn sm" data-set="new" data-id="${esc(a.id)}">إرجاعه للجدد</button>`}
+          <button class="btn sm danger" data-del="${esc(a.id)}" title="حذف">${icon('trash')}</button>` : ''}</div></div></article>`;
+  };
+  const people = () => {
+    if (!jobs.length) return `<div class="card"><div class="empty">أضف أول وظيفة وحدّد شروطها، ثم أرسل رابط التقديم للمتقدمين.${isOwner() ? '<br><br><button class="btn primary" data-job="">إضافة وظيفة</button>' : ''}</div></div>`;
+    const pool = apps.filter((a) => !jobId || a.jobId === jobId);
+    const keep = view;
+    const counts = Object.fromEntries(Object.keys(VIEWS).map((k) => {
+      view = k;
+      return [k, pool.filter(inView).length];
+    }));
+    view = keep;
+    const list = pool.filter(inView).sort((a, b) => b.r.score - a.r.score || b.createdAt.localeCompare(a.createdAt));
+    return `<div class="row"><select class="input sm" id="scJob" style="width:auto" aria-label="الوظيفة"><option value="">كل الوظائف</option>${jobs.map((j) => `<option value="${esc(j.id)}" ${j.id === jobId ? 'selected' : ''}>${esc(j.title)}</option>`).join('')}</select>
+        <div class="tabs-mini">${Object.entries(VIEWS).map(([k, l]) => `<button type="button" data-view="${k}" class="${k === view ? 'on' : ''}">${l} ${counts[k]}</button>`).join('')}</div></div>
+      <div class="stack" style="gap:14px;margin-top:14px">${list.length ? list.map(card).join('') : '<div class="card"><div class="empty">لا يوجد أحد هنا.</div></div>'}</div>`;
+  };
+
+  /* ---------------- jobs ---------------- */
+
+  const jobCard = (j) => {
+    const mine = apps.filter((a) => a.jobId === j.id);
+    const n = (v) => mine.filter((a) => a.r.verdict === v).length;
+    return `<section class="card"><div class="card-h"><div><h3>${esc(j.title)} ${badge(j.open ? 'التقديم مفتوح' : 'التقديم مغلق', j.open ? 'ok' : '')}</h3><div class="muted small">${mine.length ? `${mine.length} متقدم: ${n('fit')} مناسب، ${n('review')} قريب، ${n('far')} بعيد` : 'لا يوجد متقدمون بعد'}</div></div>
+        ${isOwner() ? `<div class="row">${j.open ? `<button class="btn primary sm" data-link="${esc(j.id)}">نسخ رابط التقديم</button>` : ''}<button class="btn sm" data-job="${esc(j.id)}">${icon('edit')} تعديل الشروط</button>
+        <button class="btn sm" data-open="${esc(j.id)}">${j.open ? 'إغلاق التقديم' : 'فتح التقديم'}</button><button class="btn sm danger" data-jobdel="${esc(j.id)}" title="حذف">${icon('trash')}</button></div>` : ''}</div>
+      <div class="card-b"><ul class="conds">${j.criteria.map((c) => `<li><span><b>${esc(c.label)}</b> <small>${NEED[c.need]?.[0] || ''}</small><br>${esc(c.kind === 'years' ? `${c.min} سنوات فأكثر` : c.kind === 'degree' ? `${DEGREES[c.min]} فأعلى` : c.kind === 'skills' ? c.items.map((x) => x.split('/')[0]).join('، ') : 'نعم')}</span></li>`).join('')}
+        ${j.salaryMax ? `<li><span><b>الراتب</b><br>حتى ${money(j.salaryMax)} جنيه، ولا يظهر للمتقدم</span></li>` : ''}</ul><div class="muted small">درجة المرونة: ${STRICT[j.strictness][0]}. من ${STRICT[j.strictness][1]}% مناسب، ومن ${STRICT[j.strictness][2]}% يُراجع.</div></div></section>`;
+  };
+
+  const critRow = (c) => `<div class="crit" data-id="${esc(c.id)}"><div class="field"><label>نوع الشرط</label><select class="input" data-k="kind">${Object.entries(KINDS).map(([k, [l]]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field grow"><label>${c.kind === 'yes' ? 'السؤال (الإجابة المطلوبة: نعم)' : 'الاسم كما يظهر للمتقدم'}</label><input class="input" data-k="label" maxlength="120" value="${esc(c.label)}" /></div>
+      ${c.kind === 'years' ? `<div class="field"><label>أقل عدد سنوات</label><input class="input ltr" type="number" min="1" max="30" data-k="min" value="${Number(c.min) || 1}" /></div>`
+    : c.kind === 'degree' ? `<div class="field"><label>أقل مؤهل</label><select class="input" data-k="min">${DEGREES.map((d, i) => (i ? `<option value="${i}" ${Number(c.min) === i ? 'selected' : ''}>${d}</option>` : '')).join('')}</select></div>`
+      : c.kind === 'skills' ? `<div class="field grow"><label>الكلمات، بينها فاصلة</label><input class="input" data-k="items" maxlength="600" value="${esc((c.items || []).join('، '))}" placeholder="AutoCAD/أوتوكاد، Excel" /></div>` : ''}
+      <div class="field"><label>الأهمية</label><select class="input" data-k="need">${Object.entries(NEED).map(([k, [l]]) => `<option value="${k}" ${c.need === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <button type="button" class="btn sm danger" data-cdel title="حذف الشرط">${icon('trash')}</button></div>`;
+  const jobForm = (j) => {
+    const make = (list) => list.map(([kind, label, need, v]) => ({ id: newId(), kind, label, need, ...(kind === 'skills' ? { items: v } : kind === 'yes' ? {} : { min: v }) }));
+    let crit = j ? structuredClone(j.criteria) : make(PRESETS['مهندس موقع'][1]);
+    const titles = [...new Set([...Object.keys(PRESETS), ...getState().hr.map((h) => h.jobTitle)].filter(Boolean))];
+    modal({
+      title: j ? `شروط وظيفة ${j.title}` : 'وظيفة جديدة', wide: true,
+      body: `${j ? '' : `<div class="field"><label>ابدأ من نموذج جاهز</label><div class="tabs-mini">${Object.keys(PRESETS).map((p) => `<button type="button" data-preset="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>`}
+        <div class="grid-2"><div class="field"><label>اسم الوظيفة *</label><input class="input" name="title" maxlength="80" list="jobTitles" value="${esc(j?.title || '')}" /><datalist id="jobTitles">${titles.map((t) => `<option value="${esc(t)}">`).join('')}</datalist></div>
+        <div class="field"><label>الإدارة</label><select class="input" name="dept"><option value="">—</option>${Object.keys(DEPARTMENTS).map((d) => `<option ${j?.department === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+        <div class="field"><label>أعلى راتب (لا يظهر للمتقدم)</label><input class="input ltr" type="number" min="0" step="100" name="salary" value="${j?.salaryMax ?? ''}" /></div>
+        <div class="field"><label>درجة المرونة</label><select class="input" name="strict">${Object.entries(STRICT).map(([k, [l, p, n]]) => `<option value="${k}" ${(j?.strictness || 'flexible') === k ? 'selected' : ''}>${l}: مناسب من ${p}%، ويُراجع من ${n}%</option>`).join('')}</select></div></div>
+        <div class="field"><label>نبذة تظهر للمتقدم</label><textarea class="input" name="about" rows="3" maxlength="2000" placeholder="مكان العمل، المواعيد، وما يهم المتقدم معرفته">${esc(j?.about || '')}</textarea></div>
+        <h4 style="margin:16px 0 4px">الشروط</h4><p class="hint">«أساسي» له أكبر وزن، ومن ينقصه يظهر لك للمراجعة ولا يُرفض. في المهارات اكتب بديل الكلمة بعد «/».</p>
+        <div id="crits"></div><button type="button" class="btn sm" data-cadd>${icon('plus')} إضافة شرط</button>`,
+      onOpen: (f) => {
+        const box = f.querySelector('#crits');
+        const read = () => (crit = [...box.querySelectorAll('.crit')].map((el) => {
+          const g = (k) => el.querySelector(`[data-k="${k}"]`)?.value;
+          const kind = g('kind');
+          return { id: el.dataset.id, kind, label: g('label').trim(), need: g('need'), ...(kind === 'skills' ? { items: (g('items') || '').split(/[,،\n]/).map((x) => x.trim()).filter(Boolean).slice(0, 15) } : kind === 'yes' ? {} : { min: Number(g('min')) || (kind === 'degree' ? 3 : 1) }) };
+        }));
+        const show = () => (box.innerHTML = crit.map(critRow).join(''));
+        show();
+        f.readCriteria = read;
+        f.addEventListener('change', (e) => {
+          if (e.target.dataset.k !== 'kind') return;
+          read();
+          const c = crit.find((x) => x.id === e.target.closest('.crit').dataset.id);
+          if (!c.label || Object.values(KINDS).some((k) => k[1] === c.label)) c.label = KINDS[c.kind][1];
+          show();
+        });
+        f.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if ('cadd' in b.dataset) {
+            read();
+            crit.push({ id: newId(), kind: 'yes', label: '', need: 'important' });
+            show();
+          }
+          if ('cdel' in b.dataset) {
+            const id = b.closest('.crit').dataset.id;
+            read();
+            crit = crit.filter((x) => x.id !== id);
+            show();
+          }
+          if (b.dataset.preset) {
+            const [dept, list] = PRESETS[b.dataset.preset];
+            f.title.value = b.dataset.preset;
+            f.dept.value = dept;
+            crit = make(list);
+            show();
+          }
+        });
+      },
+      onSubmit: async (f) => {
+        const criteria = f.readCriteria().slice(0, 20);
+        const title = f.title.value.trim();
+        if (title.length < 2) throw new Error('اكتب اسم الوظيفة.');
+        if (!criteria.length) throw new Error('أضف شرطًا واحدًا على الأقل.');
+        if (criteria.some((c) => !c.label || (c.kind === 'skills' && !c.items.length))) throw new Error('أكمل بيانات الشروط.');
+        await saveJob(j?.id || null, { title, department: f.dept.value, about: f.about.value.trim(), strictness: f.strict.value, salaryMax: f.salary.value === '' ? null : Number(f.salary.value), criteria });
+        toast('تم الحفظ', 'ok');
+        tab = 'jobs';
+        load();
+      },
+    });
+  };
+
+  /* ---------------- decisions ---------------- */
+
+  const message = (title, a, text) => modal({
+    title, hideFooter: true,
+    body: `<div class="field"><label>رسالة جاهزة، عدّلها كما تحب</label><textarea class="input" rows="8" data-msg>${esc(text)}</textarea></div><div class="row">${a.phone ? `<a class="btn primary" data-wa target="_blank" rel="noopener noreferrer">فتح واتساب</a>` : ''}<button type="button" class="btn" data-copy>نسخ الرسالة</button></div><p class="hint">لا تُرسل أي رسالة للمتقدم إلا منك.</p>`,
+    onOpen: (f) => {
+      const t = f.querySelector('[data-msg]');
+      f.querySelector('[data-wa]')?.addEventListener('click', (e) => (e.currentTarget.href = `https://wa.me/${wa(a.phone)}?text=${encodeURIComponent(t.value)}`));
+      f.querySelector('[data-wa]')?.setAttribute('href', `https://wa.me/${wa(a.phone)}`);
+      f.querySelector('[data-copy]').addEventListener('click', () => copy(t.value, 'تم نسخ الرسالة'));
+    },
+  });
+  const company = () => getState().settings.companyName || 'الشركة';
+  const book = (a) => {
+    const job = jobOf(a);
+    const saved = JSON.parse(localStorage.getItem('interviewDefaults') || '{}');
+    modal({
+      title: `تحديد مقابلة: ${a.name}`, submitLabel: 'تحديد المقابلة',
+      body: `<div class="grid-2"><div class="field"><label>اليوم</label><input class="input ltr" type="date" name="date" min="${todayKey()}" value="${addDaysKey(todayKey(), 1)}" /></div>
+        <div class="field"><label>الساعة</label><input class="input ltr" type="time" name="time" value="${esc(saved.time || '11:00')}" /></div>
+        <div class="field"><label>من يُجري المقابلة</label><input class="input" name="who" maxlength="120" value="${esc(saved.who || '')}" /></div>
+        <div class="field"><label>المكان</label><input class="input" name="place" maxlength="200" value="${esc(saved.place || 'مقر الشركة')}" /></div></div>
+        <label class="check"><input type="checkbox" name="remind" checked /> أضفها إلى مهامي وذكّرني قبلها بساعة</label>`,
+      onSubmit: async (f) => {
+        const [date, time, who, place] = ['date', 'time', 'who', 'place'].map((k) => f[k].value.trim());
+        if (!date || !time) throw new Error('حدّد اليوم والساعة.');
+        const at = new Date(`${date}T${time}:00`);
+        localStorage.setItem('interviewDefaults', JSON.stringify({ time, who, place }));
+        const ask = [...a.r.missing, ...a.r.unknown].map((x) => x.c.label).join('، ');
+        await bookInterview(a, { job, date, who, notes: `موعد المقابلة: ${fmtTime(at)}${place ? `، ${place}` : ''}. نتيجة الفلتر: ${a.r.score}%.${ask ? ` اسأله عن: ${ask}.` : ''}`.slice(0, 500) });
+        let reminded = true;
+        if (f.remind.checked) {
+          try {
+            await saveTask(null, { title: `مقابلة ${a.name} لوظيفة ${job.title}`, dueDate: date, remindAt: new Date(at - 36e5).toISOString(), priority: 'high', category: 'التوظيف' });
+          } catch {
+            reminded = false;
+          }
+        }
+        toast(reminded ? 'تم تحديد المقابلة' : 'تم تحديد المقابلة، وتعذّر ضبط التذكير', reminded ? 'ok' : 'bad');
+        load();
+        message('أبلغ المتقدم بالموعد', a, `السلام عليكم ${a.name}،\nيسعدنا دعوتك إلى مقابلة شخصية لوظيفة «${job.title}» في ${company()}.\nالموعد: ${weekdayOfKey(date)} ${shortDate(date)}، الساعة ${fmtTime(at)}.${place ? `\nالمكان: ${place}.` : ''}\nنرجو تأكيد الحضور. شكرًا لك.`);
+      },
+    });
+  };
+  const edit = (a) => {
+    const job = jobOf(a);
+    const v = (c) => a.answers?.[c.id];
+    modal({
+      title: `بيانات ${a.name}`, wide: true,
+      body: `<p class="hint">املأ ما عرفته من المتقدم، وستُعاد الدرجة فورًا.</p><div class="grid-2"><div class="field"><label>الاسم</label><input class="input" name="pname" maxlength="120" value="${esc(a.name)}" /></div><div class="field"><label>الهاتف</label><input class="input ltr" name="phone" maxlength="30" value="${esc(a.phone)}" /></div>
+        <div class="field"><label>الراتب المتوقع</label><input class="input ltr" type="number" min="0" name="salary" value="${a.expectedSalary ?? ''}" /></div><div class="field"><label>ملاحظة</label><input class="input" name="pnote" maxlength="500" value="${esc(a.note)}" /></div>
+        ${job.criteria.map((c) => `<div class="field"><label>${esc(c.label)}</label>${c.kind === 'years' ? `<input class="input ltr" type="number" min="0" max="50" step="any" data-a="${esc(c.id)}" value="${esc(v(c) ?? '')}" />`
+    : c.kind === 'degree' ? `<select class="input" data-a="${esc(c.id)}"><option value="">غير معروف</option>${DEGREES.map((d, i) => `<option value="${i}" ${v(c) != null && v(c) !== '' && Number(v(c)) === i ? 'selected' : ''}>${d}</option>`).join('')}</select>`
+      : c.kind === 'yes' ? `<select class="input" data-a="${esc(c.id)}" data-yes><option value="">غير معروف</option><option value="yes" ${v(c) === true ? 'selected' : ''}>نعم</option><option value="no" ${v(c) === false ? 'selected' : ''}>لا</option></select>`
+        : `<div class="row" data-skills="${esc(c.id)}">${c.items.map((x, i) => `<label class="check"><input type="checkbox" value="${i}" ${Array.isArray(v(c)) && v(c).map(Number).includes(i) ? 'checked' : ''} /> ${esc(x.split('/')[0])}</label>`).join('')}</div>`}</div>`).join('')}</div>`,
+      onSubmit: async (f) => {
+        if (f.pname.value.trim().length < 2) throw new Error('اكتب الاسم.');
+        const answers = { ...a.answers };
+        f.querySelectorAll('[data-a]').forEach((i) => (answers[i.dataset.a] = i.value === '' ? null : 'yes' in i.dataset ? i.value === 'yes' : Number(i.value)));
+        f.querySelectorAll('[data-skills]').forEach((b) => {
+          const on = [...b.querySelectorAll(':checked')].map((i) => Number(i.value));
+          if (on.length || Array.isArray(answers[b.dataset.skills])) answers[b.dataset.skills] = on;
+        });
+        await saveApplication(a.id, { name: f.pname.value.trim(), phone: f.phone.value.trim(), expected_salary: f.salary.value === '' ? null : Number(f.salary.value), note: f.pnote.value.trim(), answers });
+        toast('تم الحفظ', 'ok');
+        load();
+      },
+    });
+  };
+
+  /** CVs that came by e-mail or WhatsApp: read here, then measured like the others. */
+  const addFiles = async (files) => {
+    const job = jobs.find((j) => j.id === jobId) || (jobs.length === 1 ? jobs[0] : null);
+    if (!job) return toast('اختر الوظيفة أولًا من القائمة.', 'bad');
+    let ok = 0;
+    const bad = [];
+    for (const file of files) {
+      try {
+        if (file.size > 4 * 1024 * 1024) throw new Error('أكبر من 4 ميجابايت');
+        const text = await cvText(file);
+        const cv = readCv(text);
+        const line = text.split('\n').map((l) => l.trim()).find((l) => /^[\p{L}.' ]{5,50}$/u.test(l) && l.split(' ').length >= 2 && l.split(' ').length <= 5 && !/resume|curriculum|vitae|cv|السيرة|سيرة/i.test(l));
+        const name = line || file.name.replace(/\.\w+$/, '').replace(/[_\-]+/g, ' ').trim().slice(0, 100) || 'متقدم';
+        const same = cv.phone && apps.find((a) => a.jobId === job.id && wa(a.phone) === wa(cv.phone));
+        if (same) throw new Error(`مسجل من قبل باسم ${same.name}`);
+        await addApplication({ jobId: job.id, name: name.length < 2 ? 'متقدم' : name, phone: cv.phone, email: cv.email, cvText: text }, file);
+        ok += 1;
+        if (!text) bad.push(`${file.name}: لم تُقرأ (قد تكون صورة)، أكمل بياناته يدويًا`);
+      } catch (err) {
+        bad.push(`${file.name}: ${err.message}`);
+      }
+    }
+    if (ok) toast(ok === 1 ? 'تمت إضافة السيرة الذاتية' : `تمت إضافة ${ok} من السير الذاتية`, 'ok');
+    view = 'new';
+    await load();
+    if (bad.length) modal({ title: 'ملفات تحتاج إلى مراجعة', hideFooter: true, body: `<ul>${bad.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` });
+  };
+
+  /* ---------------- page ---------------- */
+
+  const draw = () => {
+    if (!page.isConnected) return;
+    $$('[data-tab]', page).forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    const ivs = document.getElementById('ivs');
+    ivs.hidden = tab !== 'ivs';
+    $('#scOut', page).hidden = tab === 'ivs';
+    $('#scAct', page).hidden = tab === 'ivs';
+    if (error || !jobs) return ($('#scOut', page).innerHTML = `<div class="card"><div class="empty">${esc(error)}</div></div>`);
+    $('#scAct', page).innerHTML = !isOwner() ? '' : tab === 'jobs' ? `<button class="btn primary" data-job="">${icon('plus')} وظيفة جديدة</button>` : jobs.length ? `<button class="btn" data-files>${icon('plus')} إضافة سير ذاتية</button>` : '';
+    $('#scOut', page).innerHTML = tab === 'jobs' ? (jobs.length ? `<div class="stack">${jobs.map(jobCard).join('')}</div>` : people()) : people();
+  };
+  const onClick = async (ev) => {
+    const b = ev.target.closest('button');
+    if (!b || !page.contains(b)) return;
+    const d = b.dataset;
+    const app = (id) => apps.find((a) => a.id === id);
+    const job = (id) => jobs.find((j) => j.id === id);
+    try {
+      if (d.tab) { tab = d.tab; draw(); }
+      if (d.view) { view = d.view; draw(); }
+      if ('job' in d) jobForm(job(d.job));
+      if (d.link) await copy(linkOf(job(d.link)), 'تم نسخ رابط التقديم');
+      if (d.open) { await saveJob(d.open, { open: !job(d.open).open }); load(); }
+      if (d.jobdel) {
+        const n = apps.filter((a) => a.jobId === d.jobdel).length;
+        if (n) return toast(`لهذه الوظيفة ${n} متقدم. أغلق التقديم بدل حذفها.`, 'bad');
+        if (await confirmDialog('حذف الوظيفة', `حذف وظيفة «${job(d.jobdel).title}» وشروطها؟`, { confirmLabel: 'حذف', danger: true })) { await deleteJob(d.jobdel); load(); }
+      }
+      if ('files' in d) $('#scFiles', page).click();
+      if (d.book) book(app(d.book));
+      if (d.edit) edit(app(d.edit));
+      if (d.set) { await saveApplication(d.id, { status: d.set }); toast('تم', 'ok'); load(); }
+      if (d.move) { await saveApplication(d.move, { job_id: d.to }); toast('تم نقله', 'ok'); load(); }
+      if (d.sorry) {
+        const a = app(d.sorry);
+        await saveApplication(a.id, { status: 'declined' });
+        load();
+        message('رسالة اعتذار', a, `السلام عليكم ${a.name}،\nنشكرك على اهتمامك بالعمل في ${company()} والتقديم على وظيفة «${jobOf(a).title}». نعتذر عن عدم استكمال التقديم حاليًا، وسنحتفظ بسيرتك الذاتية لأي فرصة مناسبة قادمة.\nنتمنى لك التوفيق.`);
+      }
+      if (d.cv) {
+        const w = window.open('', '_blank');
+        const url = await docUrl(app(d.cv).cvPath);
+        if (url && w) w.location.href = url;
+        else w?.close();
+      }
+      if (d.del) {
+        const a = app(d.del);
+        if (await confirmDialog('حذف المتقدم', `حذف «${a.name}» وسيرته الذاتية نهائيًا؟ يمكنك وضعه في «احتياطي» بدل الحذف.`, { confirmLabel: 'حذف', danger: true })) { await deleteApplication(a); load(); }
+      }
+    } catch (err) {
+      toast(err.message || 'حدث خطأ', 'bad');
+    }
+  };
+  page.addEventListener('click', onClick);
+  page.addEventListener('change', async (e) => {
+    if (e.target.id === 'scJob') { jobId = e.target.value; draw(); }
+    if (e.target.id === 'scFiles') {
+      const files = [...e.target.files];
+      e.target.value = '';
+      const btn = $('[data-files]', page);
+      if (files.length) await withBusy(btn, () => addFiles(files));
+    }
+  });
+  load();
+  return watch('applications', load);
+}
+
+return { mountScreening };
+})();
+
 // ===== js/pages/recruitment.js =====
 const __m_js_pages_recruitment = (() => {
 const { exportBook, fromObjects, XF } = __m_js_excel;
 const { isOwner, listInterviews, saveInterview, deleteInterview, docUrl, watch } = __m_js_api;
+const { mountScreening } = __m_js_pages_screening;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey } = __m_js_ui;
 const { getState } = __m_js_store;
 const { DEPARTMENTS, money } = __m_js_pages_employee;
 
 // التوظيف والمقابلات: a record of every interview for every job — candidate, status, reject reason,
 // offered vs expected salary, contact result and who interviewed him.
+
 
 
 
@@ -6246,7 +6805,8 @@ function render(page) {
   const f = { q: '', job: '', status: '' };
 
   page.innerHTML = `
-    <div class="notice">سجّل كل متقدم لأي وظيفة: موقفه (مرشح / تحت الدراسة / مرفوض / تم التعيين)، سبب الرفض، الراتب المعروض والمتوقع، نتيجة التواصل، ومن أجرى المقابلة.</div>
+    <div id="screening" class="stack"></div>
+    <div id="ivs" class="stack" hidden><div class="notice">سجّل كل متقدم لأي وظيفة: موقفه (مرشح / تحت الدراسة / مرفوض / تم التعيين)، سبب الرفض، الراتب المعروض والمتوقع، نتيجة التواصل، ومن أجرى المقابلة.</div>
     <section class="kpis" id="kpis"></section>
     <section class="card">
       <div class="card-h"><h3>${icon('briefcase')} سجل المقابلات</h3>
@@ -6259,7 +6819,7 @@ function render(page) {
           <button class="btn primary sm" data-act="new">${icon('plus')} متقدم جديد</button>
         </div></div>
       <div class="card-b flush table-wrap" id="list"><div class="empty"><span class="spinner"></span></div></div>
-    </section>`;
+    </section></div>`;
 
   const filtered = () => rows.filter((r) =>
     (!f.job || r.jobTitle === f.job) && (!f.status || r.status === f.status)
@@ -6412,7 +6972,12 @@ function render(page) {
     draw();
   };
   load();
-  return watch('interviews', load);
+  const unScreen = mountScreening($('#screening', page));
+  const unWatch = watch('interviews', load);
+  return () => {
+    unScreen();
+    unWatch();
+  };
 }
 
 return { INTERVIEW_STATUS, render };
@@ -7005,17 +7570,19 @@ return { render, lineOf };
 
 // ===== js/pages/center.js =====
 const __m_js_pages_center = (() => {
-const { canView, isOwner, attendanceRange, missionsBetween, approvedPermissions, listMissions, listRequests, listDocs, listEvaluations, listInterviews, listAttempts, listIssued, listAdjustments, listTasks, listChanges } = __m_js_api;
+const { canView, isOwner, attendanceRange, missionsBetween, approvedPermissions, listMissions, listRequests, listDocs, listEvaluations, listInterviews, listJobs, listApplications, listAttempts, listIssued, listAdjustments, listTasks, listChanges } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf } = __m_js_store;
 const { esc, $, $$, icon, badge, toast, withBusy, todayKey, addDaysKey, dateKey, toDate, fmtDateTime, fmtTime, fmtDuration, weekdayOfKey, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, REQUEST_STATUS, DOC_KINDS, LEAVE_KINDS, FLAG_LABELS } = __m_js_ui;
 const { leaveBalance, salaryOn, serviceLength, monthEnd, addDays, probationState } = __m_js_hr;
 const { exportBook, xDate, XF } = __m_js_excel;
+const { screen, VERDICTS } = __m_js_screen;
 const { printDoc } = __m_js_print;
 const { build } = __m_js_pages_reports;
 const { lineOf } = __m_js_pages_payroll;
 const { money, monthLabel, serviceText } = __m_js_pages_employee;
 const { INTERVIEW_STATUS } = __m_js_pages_recruitment;
 // مركز التقارير: every report of the system in one place. Each one shows on screen, prints as PDF and exports to Excel.
+
 
 
 
@@ -7195,6 +7762,15 @@ const REPORTS = {
     return { kpis: [['المتقدمون', l.length, XF.int], ['مرشحون', n('candidate'), XF.int], ['تم التعيين', n('hired'), XF.int], ['مرفوضون', n('rejected'), XF.int]], chart: bars('المتقدمون لكل وظيفة', [...by(l, (r) => r.jobTitle || 'غير محدد')].map(([k, y]) => [k, y.length])),
       columns: [c('التاريخ', D), c('المتقدم', R), c('الوظيفة', { w: 20 }), c('الموقف', { w: 18 }), c('التقييم', N), c('الراتب المعروض', { fmt: XF.money }), c('الراتب المتوقع', { fmt: XF.money }), c('من قابله', { w: 18 }), c('نتيجة التواصل', R)],
       rows: l.map((r) => [r.interviewDate || '', r.candidateName, r.jobTitle, { v: INTERVIEW_STATUS[r.status]?.[0] || r.status, tone: INTERVIEW_STATUS[r.status]?.[1] }, r.rating || '', r.offeredSalary ?? '', r.expectedSalary ?? '', r.interviewer, r.status === 'rejected' ? r.rejectReason : r.contactResult]) };
+  } },
+  applicants: { group: 'التوظيف والإدارة', name: 'فلتر السير الذاتية', hint: 'كل متقدم ودرجته على شروط الوظيفة', perm: 'recruitment', person: false, async get(x) {
+    const S = { new: 'جديد', interview: 'حُددت له مقابلة', pool: 'احتياطي', declined: 'تم الاعتذار له' };
+    const jobs = new Map((await listJobs()).map((j) => [j.id, j]));
+    const l = (await listApplications()).filter((a) => within(x, dateKey(toDate(a.createdAt)))).map((a) => ({ a, j: jobs.get(a.jobId) || {}, r: screen(jobs.get(a.jobId) || {}, a) })).sort((p, q) => q.r.score - p.r.score);
+    const n = (v) => l.filter((y) => y.r.verdict === v).length;
+    return { kpis: [['المتقدمون', l.length, XF.int], ['مناسبون', n('fit'), XF.int], ['قريبون من الشروط', n('review'), XF.int], ['بعيدون', n('far'), XF.int]], chart: bars('المتقدمون لكل وظيفة', [...by(l, (y) => y.j.title)].map(([k, y]) => [k, y.length])),
+      columns: [c('التاريخ', D), c('المتقدم', R), c('الوظيفة', { w: 20 }), c('الدرجة', { fmt: XF.pct }), c('النتيجة', { w: 18 }), c('ما ينقصه', R), c('الراتب المتوقع', { fmt: XF.money }), c('الهاتف', { w: 16 }), c('الموقف', { w: 18 })],
+      rows: l.map(({ a, j, r }) => [dateKey(toDate(a.createdAt)), a.name, j.title || '', r.score / 100, { v: VERDICTS[r.verdict][0], tone: VERDICTS[r.verdict][1] }, r.missing.map((m) => m.c.label).join('، '), a.expectedSalary ?? '', a.phone, S[a.status]]) };
   } },
   tasks: { group: 'التوظيف والإدارة', name: 'المهام', hint: 'المنجز والمتأخر والجاري', owner: true, person: false, async get(x) {
     const l = (await listTasks(`${x.from}T00:00:00Z`)).filter((t) => (t.done ? within(x, dateKey(toDate(t.doneAt))) : t.dueDate <= x.to));

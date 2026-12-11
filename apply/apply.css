@@ -1,0 +1,26 @@
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:#eef0f5;color:#16233f;font:16px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+main{max-width:680px;margin:28px auto 14px;background:#fff;border-radius:18px;overflow:hidden}
+header{display:flex;gap:18px;align-items:center;padding:22px 26px;background:#16254c;color:#fff;border-bottom:4px solid #e0813a}
+header img{width:118px;background:#fff;border-radius:10px;padding:8px}
+h1{margin:0;font:700 22px/1.4 Alexandria,Tahoma,sans-serif} header p{margin:2px 0 0;color:#cbd6ee}
+#body{padding:24px 26px 30px}
+.about{white-space:pre-line;margin:0 0 20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+label,.q>span{display:block;font-weight:600;margin:14px 0 6px}
+.opt{font-weight:400;color:#5b6780}
+input:not([type=checkbox]):not([type=radio]),select{width:100%;min-height:48px;padding:10px 14px;border:1px solid #c9d1e0;border-radius:12px;font:inherit;background:#fff;color:inherit}
+input.ltr{direction:ltr;text-align:right}
+:focus-visible{outline:3px solid #8fb0ee;outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label,.ok{display:flex;gap:8px;align-items:center;margin:0;padding:9px 14px;border:1px solid #c9d1e0;border-radius:12px;font-weight:400;cursor:pointer}
+.chips label:has(:checked){border-color:#1f5fbf;background:#e9f0fd}
+.chips input,.ok input{width:19px;height:19px;accent-color:#1f5fbf;margin:0;flex:none}
+.ok{border:0;padding:0;margin-top:20px;align-items:flex-start}
+button{width:100%;margin-top:20px;min-height:52px;border:0;border-radius:12px;background:#1f3f86;color:#fff;font:700 17px 'IBM Plex Sans Arabic',Tahoma,sans-serif;cursor:pointer}
+button:hover{background:#16306b} button:disabled{opacity:.6;cursor:default}
+.err{color:#a32222;margin:14px 0 0;font-weight:600}
+.done{text-align:center;padding:26px 0} .done h2{font:700 22px Alexandria,Tahoma,sans-serif;margin:0 0 8px}
+.hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+footer{text-align:center;color:#5b6780;font-size:13px;padding-bottom:26px;direction:ltr}
+@media(max-width:560px){main{margin:0;border-radius:0}header,#body{padding-inline:18px}header img{width:92px}h1{font-size:19px}.row{grid-template-columns:1fr}}
