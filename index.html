@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d9yPoY4EWw0SmGttzmBJYoIWqUk5WPtj+CNhj1HvHbA=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-q1qyqPa1iet7qUznUWg5gqPr1vaZXqGs9TpP0Ja1TcQ=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -487,6 +487,199 @@ table.t.grid .stick { position: sticky; inset-inline-start: 0; z-index: 2; backg
   .filters { display: grid; grid-template-columns: 1fr 1fr; } .filters .field { min-width: 0; } .filters .row { grid-column: 1 / -1; }
   .topbar .who > span { overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
 }
+
+/* ================= MGS identity: site board on blueprint paper =================
+   Base layer above = structure. This layer = the look. Change colours in js/brand.js. */
+:root {
+  --bg: #eef1f6; --surface-2: #f6f8fb; --line: #e1e6ef; --ink: #101b30; --ink-2: #36435c; --muted: #5a6780;
+  --night: #081c45; --radius: 18px; --shadow: none; --shadow-lg: 0 30px 70px -20px rgba(8, 28, 69, .45);
+  --display: Alexandria, var(--font);
+  --paper:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px) 0 -1px / 100% 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px) -1px 0 / 28px 100%,
+    linear-gradient(250deg, var(--brand) 0%, var(--night) 75%);
+}
+body { background: var(--bg); }
+::selection { background: color-mix(in srgb, var(--accent) 35%, #fff); }
+h1, h2, h3, h4 { text-wrap: balance; }
+
+/* shell */
+.shell { grid-template-columns: 268px minmax(0, 1fr); }
+.sidebar { margin: 14px; margin-inline-end: 0; height: calc(100vh - 28px); top: 14px; padding: 18px 12px 12px; border-radius: 22px; background: var(--night); gap: 0; scrollbar-width: none; }
+.sidebar .brand { padding: 2px 8px 16px; gap: 12px; }
+.sidebar .brand .brand-mark { width: 42px; height: 42px; border-radius: 13px; background: #fff; flex: none; }
+.sidebar .brand b { font: 700 15.5px/1.4 var(--display); }
+.sidebar .brand span { font-size: 12.5px; opacity: .75; }
+.nav-group { padding: 14px 12px 4px; font-size: 12px; color: #8fa5d0; }
+.nav a { min-height: 40px; padding: 8px 12px; margin-bottom: 2px; border-radius: 12px; opacity: 1; color: #d3def3; font-weight: 500; }
+.nav a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.nav a.active { background: #fff; color: var(--night); box-shadow: none; font-weight: 600; }
+.nav a.active svg { color: var(--accent); }
+.nav svg { width: 19px; height: 19px; }
+.sidebar .foot { padding: 14px 12px 4px; color: #8fa5d0; opacity: 1; }
+.topbar { padding: 20px 32px 12px; border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); z-index: 20; }
+.topbar h2 { font: 700 24px/1.4 var(--display); }
+.topbar .titles { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.me { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px; padding-inline-end: 14px; background: #fff; border-radius: 99px; color: var(--ink-2); }
+.me > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.avatar { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--brand-2) 14%, #fff); color: var(--brand); font: 700 14px/1 var(--display); }
+.me .avatar { width: 30px; height: 30px; background: var(--night); color: #fff; font-size: 12.5px; }
+.content { padding: 8px 32px 56px; gap: 22px; max-width: 1480px; }
+#menu { display: none; }
+.scrim { display: none; }
+
+/* surfaces */
+.card { border-color: transparent; box-shadow: 0 1px 0 rgba(16, 27, 48, .04); }
+.card-h { padding: 18px 22px 14px; border: 0; }
+.card-h h3 { font: 600 17px/1.5 var(--display); }
+.card-b { padding: 4px 22px 22px; }
+.card > .card-b:first-child { padding-top: 22px; }
+.card-b.flush { padding: 0 8px 8px; }
+.kpis, .hr-kpis { gap: 1px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); background: #fff; border-radius: var(--radius); overflow: hidden; }
+.kpis .card.kpi { border: 0; border-radius: 0; box-shadow: 0 0 0 1px var(--bg); padding: 18px 22px; }
+.kpi .label { gap: 8px; }
+.kpi .dot { width: 10px; height: 10px; border-radius: 3px; }
+.kpi .value { font-weight: 700; font-size: 27px; letter-spacing: -.01em; }
+.kpi.brand { background: var(--night); }
+
+/* controls */
+.btn { border-radius: 11px; min-height: 40px; padding: 8px 16px; border-color: var(--line); }
+.btn.sm { min-height: 34px; border-radius: 9px; }
+.btn.primary { background: var(--brand); box-shadow: 0 8px 18px -10px var(--brand); }
+.btn.primary:hover { background: var(--brand-2); border-color: var(--brand-2); }
+.btn:not(.primary):hover { border-color: #c4cee0; background: #fff; }
+.btn.ghost, .btn.ghost:hover { border-color: transparent; }
+.btn.ghost:hover { background: var(--bg); }
+.btn.danger[type=submit] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.input, select.input, textarea.input { border-radius: 11px; padding: 10px 14px; border-color: #d8dfea; min-height: 42px; }
+select.input { appearance: none; padding-inline-end: 36px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6780' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") left 12px center / 16px no-repeat; }
+.input:focus { border-color: var(--brand-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-2) 14%, transparent); }
+.input::placeholder { color: #78849b; }
+.input.sm { min-height: 36px; padding: 6px 10px; }
+.seg, .tabs-mini { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg); }
+.tabs-mini button, .seg button { border: 0; border-radius: 10px; padding: 7px 16px; font-size: 14px; color: var(--ink-2); min-height: 36px; }
+.tabs-mini button:hover, .seg button:hover { background: rgba(255, 255, 255, .7); }
+.tabs-mini button.on, .seg button.on { background: #fff; color: var(--brand); font-weight: 600; box-shadow: 0 1px 4px rgba(16, 27, 48, .12); }
+.check { border-radius: 11px; min-height: 40px; }
+.check:has(input:checked) { border-color: var(--brand-2); background: color-mix(in srgb, var(--brand-2) 7%, #fff); }
+
+/* tables */
+table.t th { background: #fff; color: var(--muted); font-weight: 500; font-size: 13px; padding: 8px 14px; }
+table.t td { padding: 13px 14px; border-color: #edf0f5; }
+table.t tbody tr { transition: background .15s; }
+table.t tbody tr:hover { background: #f4f7fc; }
+table.t tbody tr:hover td:first-child { border-start-start-radius: 12px; border-end-start-radius: 12px; }
+table.t tbody tr:hover td:last-child { border-start-end-radius: 12px; border-end-end-radius: 12px; }
+table.t tr.total td { background: var(--surface-2); border-top: 0; }
+.who-cell { display: flex; align-items: center; gap: 12px; }
+.badge { padding: 3px 10px; border-radius: 8px; font-size: 12.5px; background: #eef1f6; }
+.badge.ok { background: var(--ok-bg); } .badge.warn { background: #fdebdb; color: #9a4a00; } .badge.bad { background: var(--bad-bg); } .badge.info { background: var(--info-bg); }
+.empty { padding: 40px 16px; }
+
+/* blocks */
+.notice { border-radius: 14px; padding: 14px 18px; background: color-mix(in srgb, var(--brand-2) 8%, #fff); color: #24466f; }
+.site-grid { gap: 14px; }
+.site-tile, .dept-main, .balance .bx, .req-card, .mission-card, .doc-row, .crit-group, .task { border-radius: 14px; border-color: var(--line); }
+.site-tile { background: #fff; padding: 16px 18px; }
+.site-tile h4 { font: 600 15px/1.5 var(--display); align-items: center; }
+.dept-main { background: #fff; }
+.dept-main .dm { padding: 16px 18px; font-family: var(--display); font-weight: 600; }
+.dept-main.total { background: var(--night); border-color: var(--night); }
+.balance .bx { background: var(--surface-2); border-color: transparent; }
+.charts { gap: 22px; }
+.slip-net { background: var(--night); border-radius: 14px; }
+
+/* dialogs */
+.modal-backdrop { background: rgba(8, 28, 69, .5); backdrop-filter: blur(5px); }
+.modal { border-radius: 22px; }
+.modal-h { padding: 22px 26px 8px; border: 0; position: sticky; top: 0; background: #fff; z-index: 2; }
+.modal-h h3 { font-size: 18px; }
+.modal-b { padding: 12px 26px 10px; }
+.modal-f { padding: 14px 26px 22px; border: 0; background: #fff; border-radius: 0 0 22px 22px; position: sticky; bottom: 0; z-index: 2; }
+.toast { border-radius: 14px; animation: up .3s var(--ease) both; }
+
+/* sign in */
+.auth-wrap { background: var(--paper); }
+.auth-card { max-width: 420px; padding: 40px 36px 32px; border-radius: 26px; border-top: 5px solid var(--accent); }
+.auth-card h1 { font-size: 23px; }
+
+/* today: the board */
+.board { border-radius: 24px; padding: 30px 32px 28px; background: var(--paper); color: #fff; display: grid; gap: 26px; }
+.board-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.board h1 { margin: 4px 0 0; font: 500 30px/1.35 var(--display); }
+.board h1 b { font-weight: 700; font-size: 46px; font-variant-numeric: tabular-nums; }
+.board .when { color: #b9c9ea; }
+.board dl { display: flex; margin: 0; gap: 34px; }
+.board dt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #cfdbf3; }
+.board dt i { width: 12px; height: 12px; border-radius: 4px; }
+.board dd { margin: 2px 0 0; font: 700 26px/1.3 var(--display); font-variant-numeric: tabular-nums; }
+.crew { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.crew > * { display: grid; align-content: center; gap: 1px; min-height: 60px; padding: 8px 14px; border: 1.5px solid transparent; border-radius: 12px; font: inherit; text-align: start; cursor: pointer; text-decoration: none !important; transition: transform .2s var(--ease), box-shadow .2s; }
+.crew > *:hover { transform: translateY(-3px); box-shadow: 0 14px 24px -12px rgba(0, 0, 0, .6); }
+.crew b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crew span { font-size: 12.5px; }
+.s-on { background: #fff; color: var(--night); } .crew .s-on span { color: #47618f; }
+.s-late { background: var(--accent); color: #231001; }
+.s-out { background: #3f70c0; color: #fff; }
+.s-none { border: 1.5px dashed #7f98c9 !important; color: #dbe5f8; background: none; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.todo a, .todo > div { display: flex; align-items: center; gap: 14px; padding: 13px 18px; color: var(--ink); text-decoration: none; border-radius: 12px; }
+.todo { background: #fff; border-radius: var(--radius); padding: 6px; }
+.todo:empty { display: none; }
+.todo > a:hover { background: #f4f7fc; }
+.todo svg { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.todo a svg:last-child { margin-inline-start: auto; width: 16px; color: var(--muted); }
+.todo > div a { display: inline; padding: 0; color: var(--brand-2); }
+.callers { list-style: none; margin: 0; padding: 0; }
+.callers li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #edf0f5; }
+.callers li:last-child { border: 0; }
+.callers a { margin-inline-start: auto; }
+.tl-row { min-height: 40px; }
+.tl-track { height: 22px; border-radius: 8px; background: linear-gradient(90deg, #dfe5ef 1px, transparent 1px) 0 0 / calc(100% / var(--n, 5)) 100%, var(--bg); }
+.tl-track i { border-radius: 8px; }
+
+/* tasks */
+.task { padding: 14px 16px; transition: border-color .2s, box-shadow .2s; }
+.task:hover { border-color: #c4cee0; }
+.task.urgent { border-inline-start: 4px solid var(--bad); }
+.task-title { font-weight: 600; font-size: 15.5px; }
+.task-check { border-radius: 50%; border-width: 2px; border-color: #9fb0cf; display: grid; place-items: center; }
+.task-check svg { width: 15px; height: 15px; stroke-width: 3; }
+.task-check:hover { border-color: var(--ok); }
+.chip-s { display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 3px 10px; font-size: 12.5px; color: var(--ink-2); }
+.chip-s svg { width: 14px; height: 14px; }
+.task-form .input.big { border: 0; background: var(--bg); }
+.task-remind svg { width: 18px; height: 18px; color: var(--muted); }
+.hint { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 1000px) { .pair { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  #menu { display: inline-flex; padding: 8px; }
+  #menu svg { width: 22px; height: 22px; }
+  .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 41; width: 276px; height: auto; margin: 10px; flex-direction: column; align-items: stretch; overflow: hidden auto; padding: 18px 12px 12px; transform: translateX(115%); visibility: hidden; transition: transform .3s var(--ease), visibility .3s; }
+  .nav-open .sidebar { transform: none; visibility: visible; }
+  .nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(8, 28, 69, .5); }
+  .sidebar .brand { padding: 2px 8px 16px; }
+  .sidebar .brand > div:last-child, .sidebar .brand span, .sidebar .foot { display: block; }
+  .nav { display: block; }
+  .topbar { padding: 12px 16px; }
+  .topbar h2 { font-size: 19px; }
+  .me { padding: 0; background: none; } .me > span:last-child { display: none; }
+  .content { padding: 6px 14px 40px; gap: 16px; }
+  .kpis, .hr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis .card.kpi { padding: 14px 16px; }
+  .board { padding: 22px 18px; gap: 20px; border-radius: 20px; }
+  .board h1 { font-size: 22px; } .board h1 b { font-size: 36px; }
+  .board dl { gap: 18px; width: 100%; justify-content: space-between; } .board dt { font-size: 12.5px; } .board dd { font-size: 21px; }
+  .crew { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .crew > * { padding: 8px 10px; min-height: 54px; }
+  .card-h { padding: 16px 16px 12px; } .card-b { padding: 2px 16px 16px; }
+  .modal-h, .modal-b, .modal-f { padding-inline: 18px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+table.pay th, table.pay td, table.emp th, table.emp td { padding-inline: 8px; }
+table.pay td { font-size: 13.5px; }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -604,9 +797,9 @@ const REASON_LABELS = {
   outside_on_checkout: ['انصراف خارج النطاق', 'warn'],
   already_checked_in: ['حضور مكرر', 'info'],
   not_checked_in: ['انصراف بدون حضور', 'info'],
-  selfie_missing: ['بدون سيلفي', 'warn'],
-  selfie_invalid: ['سيلفي غير صالح', 'warn'],
-  selfie_stale: ['سيلفي قديم', 'warn'],
+  selfie_missing: ['بدون صورة شخصية', 'warn'],
+  selfie_invalid: ['صورة شخصية غير صالحة', 'warn'],
+  selfie_stale: ['صورة شخصية قديمة', 'warn'],
   missions_not_allowed: ['مأموريات غير مسموحة', 'warn'],
   mission_open: ['مأمورية مفتوحة', 'info'],
   mission_not_approved: ['مأمورية غير موافَق عليها', 'warn'],
@@ -643,8 +836,11 @@ const REQUEST_STATUS = {
 };
 const DOC_KINDS = {
   contract: 'عقد العمل', national_id: 'بطاقة الرقم القومي', insurance: 'التأمينات', military: 'موقف التجنيد',
-  certificate: 'مؤهل / شهادة', license: 'رخصة / كارنيه نقابة', other: 'مستند آخر',
+  certificate: 'مؤهل / شهادة', license: 'رخصة / بطاقة نقابة', other: 'مستند آخر',
 };
+
+/** Round initial, for rows about a person. */
+const avatar = (name) => `<span class="avatar" aria-hidden="true">${esc([...String(name || '؟').trim()][0])}</span>`;
 
 function badge(text, kind = '') {
   return `<span class="badge ${kind}">${esc(text)}</span>`;
@@ -794,6 +990,14 @@ const ICONS = {
   star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
   briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  next: '<path d="m15 6-6 6 6 6"/>',
+  print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+  forward: '<path d="m19 5-7 7 7 7M11 5l-7 7 7 7"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
   file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
 };
 
@@ -806,7 +1010,7 @@ function mapsLink(lat, lng, label = 'خريطة') {
   return `<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener">${esc(label)}</a>`;
 }
 
-return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, badge, flagBadges, muteOkToasts, toast, modal, confirmDialog, withBusy, icon, mapsLink };
+return { TZ, esc, $, $$, toDate, dateKey, todayKey, fmtTime, fmtTime24, fmtLongDate, fmtDateTime, weekdayOfKey, weekdayIndexOfKey, fmtDuration, fmtHours, minutesBetween, parseHHMM, addDaysKey, WEEKDAYS, REASON_LABELS, TYPE_LABELS, MISSION_STATUS, FLAG_LABELS, REQUEST_TYPES, LEAVE_KINDS, REQUEST_STATUS, DOC_KINDS, avatar, badge, flagBadges, muteOkToasts, toast, modal, confirmDialog, withBusy, icon, mapsLink };
 })();
 
 // ===== js/api.js =====
@@ -900,6 +1104,23 @@ function onAuth(cb) {
   const { data } = sb.auth.onAuthStateChange((event, session) => cb(session?.user ?? null, event));
   return () => data.subscription.unsubscribe();
 }
+
+/** Login code (TOTP). */
+async function needsLoginCode() {
+  const { currentLevel, nextLevel } = must(await sb.auth.mfa.getAuthenticatorAssuranceLevel());
+  return nextLevel === 'aal2' && currentLevel !== 'aal2';
+}
+const loginCodeFactor = async () => must(await sb.auth.mfa.listFactors()).totp[0] || null; // verified only
+async function startLoginCode() {
+  const { all } = must(await sb.auth.mfa.listFactors());
+  for (const f of all) if (f.status === 'unverified') must(await sb.auth.mfa.unenroll({ factorId: f.id })); // abandoned tries
+  return must(await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `MGS ${Date.now()}`, issuer: 'MGS HR System' }));
+}
+async function checkLoginCode(factorId, code) {
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+  if (error) throw new Error(error.status === 429 ? 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.' : 'الرمز غير صحيح. اكتب الرمز الظاهر الآن في التطبيق.');
+}
+const stopLoginCode = async (factorId) => must(await sb.auth.mfa.unenroll({ factorId }));
 
 /** Who is signed in to the dashboard: the owner (admin) or a staff member with limited sections. */
 const access = { uid: null, role: null, name: '', perms: {} };
@@ -1390,7 +1611,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1398,6 +1619,9 @@ const __m_js_brand = (() => {
 
 // ⚙️ اسم البرنامج واسم الشركة والألوان: المكان الوحيد اللي بيتعدّل فيه شكل النظام لأي شركة.
 // اللوجو: غيّر الملفين logo.png (مربع) و logo-full.png (عريض) بنفس الاسم.
+// Login code (authenticator app). Turn on only after the matching `api` function is deployed.
+const TWO_STEP_READY = false;
+
 const BRAND = {
   product: 'MGS HR System',
   company: 'نصار للهندسة', // يظهر لحد ما إعدادات الشركة تتحمّل، وفي شاشة الدخول
@@ -1415,7 +1639,7 @@ function applyBrand() {
   s.setProperty('--accent', BRAND.colors.accent);
 }
 
-return { BRAND, applyBrand };
+return { TWO_STEP_READY, BRAND, applyBrand };
 })();
 
 // ===== js/hr.js =====
@@ -1854,11 +2078,14 @@ const { isWorkday } = __m_js_hr;
 const { canView, attendanceOn, watch, selfieUrl, expiringDocs, pendingRequestsCount, pendingMissionsCount } = __m_js_api;
 const { getState, subscribe, hrOf } = __m_js_store;
 const { probationState } = __m_js_hr;
-const { esc, $, todayKey, fmtLongDate, fmtTime, fmtTime24, parseHHMM, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
+const { esc, $, todayKey, fmtLongDate, fmtTime, fmtTime24, parseHHMM, fmtDuration, minutesBetween, badge, flagBadges, modal, icon, avatar, mapsLink, toDate, toast, addDaysKey, DOC_KINDS, } = __m_js_ui;
 
 
 
 
+
+const ORDER = ['on', 'late', 'out', 'none']; // order of the people on the board
+const dayCount = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n <= 10 ? `${n} أيام` : `${n} يومًا`);
 
 function render(page) {
   const today = todayKey();
@@ -1866,24 +2093,25 @@ function render(page) {
   let loaded = false;
 
   page.innerHTML = `
-    <div class="row"><div><b>${esc(fmtLongDate())}</b> <span class="muted small">— تحديث مباشر</span></div></div>
-    <div id="alerts" class="stack"></div>
-    <section class="kpis" id="kpis"></section>
+    <section class="board" id="board"></section>
+    <nav id="alerts" class="todo" aria-label="بانتظار قرارك"></nav>
     <section class="card">
-      <div class="card-h"><h3>اليوم على الخط الزمني</h3><div class="legend"><span><i class="c-on"></i>في الميعاد</span><span><i class="c-late"></i>متأخر</span></div></div>
+      <div class="card-h"><h3>ساعات العمل اليوم</h3><div class="legend"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span></div></div>
       <div class="card-b" id="line"></div>
     </section>
-    <section class="card">
-      <div class="card-h"><h3>المواقع الآن</h3><span class="muted small">الموجودون في كل موقع حاليًا</span></div>
-      <div class="card-b" id="bySite"></div>
-    </section>
+    <div class="pair">
+      <section class="card">
+        <div class="card-h"><h3>المواقع الآن</h3></div>
+        <div class="card-b" id="bySite"></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h3>لم يسجّلوا الحضور اليوم</h3></div>
+        <div class="card-b" id="absent"></div>
+      </section>
+    </div>
     <section class="card">
       <div class="card-h"><h3>سجل اليوم</h3><span class="muted small" id="count"></span></div>
       <div class="card-b flush table-wrap" id="log"></div>
-    </section>
-    <section class="card">
-      <div class="card-h"><h3>لم يسجلوا حضور اليوم</h3></div>
-      <div class="card-b" id="absent"></div>
     </section>`;
 
   // Things waiting for the owner: requests, missions, documents about to expire.
@@ -1894,18 +2122,19 @@ function render(page) {
     const names = new Map(getState().engineers.filter((e) => e.active).map((e) => [e.id, e.name]));
     const live = docs.filter((d) => names.has(d.uid));
     const out = [];
-    if (nReq && canView('requests')) out.push(`<a class="notice warn" href="#/requests">📥 لديك <b>${nReq}</b> طلب (إجازة / إذن / سلفة) بانتظار ردك ←</a>`);
-    if (nMis && canView('missions')) out.push(`<a class="notice warn" href="#/missions">🚗 لديك <b>${nMis}</b> طلب مأمورية بانتظار موافقتك ←</a>`);
+    const go = (href, ic, text) => out.push(`<a href="${href}">${icon(ic)}<span>${text}</span>${icon('next')}</a>`);
+    if (nReq && canView('requests')) go('#/requests', 'inbox', `طلبات إجازة أو إذن أو سلفة بانتظار ردك: <b>${nReq}</b>`);
+    if (nMis && canView('missions')) go('#/missions', 'car', `طلبات مأمورية بانتظار موافقتك: <b>${nMis}</b>`);
     const prob = getState().engineers.filter((e) => e.active)
       .map((e) => ({ e, p: probationState(hrOf(e.id), today) }))
       .filter((x) => x.p.state === 'due' || x.p.state === 'overdue');
     if (prob.length) {
-      out.push(`<div class="notice warn">🧑‍💼 <b>فترة الاختبار — قرار التثبيت مطلوب:</b> ${prob.map(({ e, p }) =>
-        `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)} (${p.state === 'overdue' ? `انتهت منذ ${-p.daysLeft} يوم` : p.daysLeft === 0 ? 'تنتهي اليوم' : `تنتهي بعد ${p.daysLeft} يوم`})</a>`).join('، ')}</div>`);
+      out.push(`<div>${icon('user')}<span><b>فترة الاختبار، قرار التثبيت مطلوب:</b> ${prob.map(({ e, p }) =>
+        `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)}</a> (${p.state === 'overdue' ? `انتهت منذ ${dayCount(-p.daysLeft)}` : p.daysLeft === 0 ? 'تنتهي اليوم' : `تنتهي بعد ${dayCount(p.daysLeft)}`})`).join('، ')}</span></div>`);
     }
     if (live.length) {
-      out.push(`<div class="notice warn">📄 <b>مستندات وعقود تنتهي خلال 30 يومًا أو انتهت (${live.length}):</b> ${live.slice(0, 8).map((d) =>
-        `<a href="#/employee?id=${esc(d.uid)}">${esc(names.get(d.uid))} — ${esc(DOC_KINDS[d.kind] || 'مستند')} (${d.expiryDate})</a>`).join('، ')}${live.length > 8 ? '…' : ''}</div>`);
+      out.push(`<div>${icon('file')}<span><b>مستندات وعقود انتهت أو تنتهي خلال 30 يومًا (${live.length}):</b> ${live.slice(0, 8).map((d) =>
+        `<a href="#/employee?id=${esc(d.uid)}">${esc(names.get(d.uid))}، ${esc(DOC_KINDS[d.kind] || 'مستند')}</a> (${d.expiryDate})`).join('، ')}${live.length > 8 ? '…' : ''}</span></div>`);
     }
     el.innerHTML = out.join('');
   };
@@ -1921,16 +2150,26 @@ function render(page) {
     const absent = active.filter((e) => !presentUids.has(e.id));
     const workday = isWorkday(today, settings.workDays);
 
-    const kpi = (label, value, color) => `
-      <div class="card kpi"><div class="label"><span class="dot" style="background:${color}"></span>${label}</div>
-      <div class="value">${loaded ? value : '…'}</div></div>`;
-    $('#kpis', page).innerHTML = [
-      kpi('الموظفون النشطون', active.length, 'var(--brand)'),
-      kpi('في المواقع الآن', open.length, 'var(--ok)'),
-      kpi('سجّلوا الحضور اليوم', presentUids.size, 'var(--info)'),
-      kpi('المتأخرون', lateUids.size, 'var(--warn)'),
-      kpi(workday ? 'لم يسجّلوا' : 'لم يسجّلوا (إجازة)', absent.length, 'var(--bad)'),
-    ].join('');
+    const byUid = new Map();
+    for (const r of rows) byUid.set(r.uid, [...(byUid.get(r.uid) || []), r]);
+    const crew = active.map((e) => {
+      const list = (byUid.get(e.id) || []).sort((a, b) => toDate(a.checkInAt) - toDate(b.checkInAt));
+      const last = list.at(-1);
+      const s = !last ? 'none' : last.status !== 'open' ? 'out' : list.some((r) => r.late) ? 'late' : 'on';
+      return { e, last, s };
+    }).sort((a, b) => ORDER.indexOf(a.s) - ORDER.indexOf(b.s));
+    const fig = (s, label, n) => `<div><dt><i class="s-${s}"></i>${label}</dt><dd>${loaded ? n : '…'}</dd></div>`;
+    $('#board', page).innerHTML = `
+      <div class="board-top">
+        <div><div class="when">${esc(fmtLongDate())}${workday ? '' : '، يوم عطلة'}</div>
+          <h1>${loaded ? `سجّل الحضور اليوم <b>${crew.filter((x) => x.last).length}</b> من <b>${active.length}</b>` : 'جارٍ التحميل…'}</h1></div>
+        <dl>${fig('on', 'في المواقع الآن', open.length)}${fig('late', 'المتأخرون', lateUids.size)}${fig('none', 'لم يسجّلوا', absent.length)}</dl>
+      </div>
+      ${loaded ? `<div class="crew">${crew.map(({ e, last, s }) => {
+        const name = `<b>${esc(e.name)}</b>`;
+        if (!last) return `<a class="s-none" href="#/employee?id=${esc(e.id)}">${name}<span>لم يسجّل</span></a>`;
+        return `<button type="button" class="s-${s}" data-photos="${esc(last.id)}" title="${esc(last.siteName)}">${name}<span>${s === 'out' ? `انصرف ${fmtTime(last.checkOutAt)}` : `حضر ${fmtTime(last.checkInAt)}`}</span></button>`;
+      }).join('')}</div>` : ''}`;
 
     if (loaded) $('#line', page).innerHTML = timeline(rows, settings);
 
@@ -1941,15 +2180,15 @@ function render(page) {
           .map((s) => {
             const here = open.filter((r) => r.siteId === s.id);
             return `<div class="site-tile">
-              <h4><span>${esc(s.name)}</span>${here.length ? badge(`${here.length} موجود`, 'ok') : badge('لا أحد', '')}</h4>
-              <ul>${here.map((r) => `<li>• ${esc(r.name)} <span class="muted small">من ${fmtTime(r.checkInAt)}</span></li>`).join('')}</ul>
+              <h4><span>${esc(s.name)}</span>${here.length ? badge(`الموجودون: ${here.length}`, 'ok') : badge('لا أحد', '')}</h4>
+              <ul>${here.map((r) => `<li>${esc(r.name)} <span class="muted small">من ${fmtTime(r.checkInAt)}</span></li>`).join('')}</ul>
             </div>`;
           })
           .join('')}</div>`
       : `<div class="empty">لا توجد مواقع بعد. أضف أول موقع من صفحة <a href="#/sites">المواقع</a>.</div>`;
 
     // Log
-    $('#count', page).textContent = loaded ? `${rows.length} تسجيل` : '';
+    $('#count', page).textContent = loaded ? `عدد التسجيلات: ${rows.length}` : '';
     const sorted = [...rows].sort((a, b) => toDate(b.checkInAt) - toDate(a.checkInAt));
     $('#log', page).innerHTML = !loaded
       ? `<div class="empty"><span class="spinner"></span></div>`
@@ -1965,13 +2204,13 @@ function render(page) {
                 ? `<span class="badge ok"><span class="pulse"></span>في الموقع</span>`
                 : badge('انصرف', '');
             return `<tr>
-              <td class="person"><b>${esc(r.name)}</b><span class="ltr">${esc(r.code)}</span></td>
+              <td class="person"><div class="who-cell">${avatar(r.name)}<div><b>${esc(r.name)}</b><span class="ltr">${esc(r.code)}</span></div></div></td>
               <td>${esc(r.siteName)}</td>
               <td class="num">${fmtTime(r.checkInAt)} ${r.late ? badge(`متأخر ${fmtDuration(r.lateMinutes)}`, 'warn') : ''}</td>
               <td class="num">${r.checkOutAt ? fmtTime(r.checkOutAt) : '—'}</td>
               <td class="num">${fmtDuration(dur)}</td>
               <td>${status} ${flagBadges(r.flags)}</td>
-              <td class="num small">${r.checkIn?.distance ?? '—'} م ${mapsLink(r.checkIn?.lat, r.checkIn?.lng, '↗')}</td>
+              <td class="num small">${r.checkIn?.distance ?? '—'} م ${mapsLink(r.checkIn?.lat, r.checkIn?.lng, 'الخريطة')}</td>
               <td class="actions"><button class="btn sm" data-photos="${esc(r.id)}" title="الصور">${icon('camera')}</button></td>
             </tr>`;
           })
@@ -1981,10 +2220,8 @@ function render(page) {
     $('#absent', page).innerHTML = !loaded
       ? ''
       : absent.length
-      ? `<div class="chips">${absent
-          .map((e) => `<span class="badge bad">${esc(e.name)}${e.phone ? ` · <span class="ltr">${esc(e.phone)}</span>` : ''}</span>`)
-          .join('')}</div>`
-      : `<div class="muted">سجّل جميع الموظفين حضورهم 👏</div>`;
+      ? `<ul class="callers">${absent.map((e) => `<li>${avatar(e.name)}<span>${esc(e.name)}</span>${e.phone ? `<a class="btn sm ltr" href="tel:${esc(e.phone)}">${esc(e.phone)}</a>` : ''}</li>`).join('')}</ul>`
+      : `<div class="muted">سجّل جميع الموظفين حضورهم.</div>`;
   };
 
   page.addEventListener('click', async (e) => {
@@ -2029,8 +2266,8 @@ async function showPhotos(r) {
   const m = modal({
     title: `صور ${r.name} — ${r.siteName}`,
     body: `<div class="selfies">
-      <figure><img data-in alt="سيلفي الحضور" /><figcaption>الحضور ${fmtTime(r.checkInAt)}</figcaption></figure>
-      <figure><img data-out alt="سيلفي الانصراف" /><figcaption>${r.checkOutAt ? `الانصراف ${fmtTime(r.checkOutAt)}` : 'لم ينصرف بعد'}</figcaption></figure>
+      <figure><img data-in alt="صورة الحضور" /><figcaption>الحضور ${fmtTime(r.checkInAt)}</figcaption></figure>
+      <figure><img data-out alt="صورة الانصراف" /><figcaption>${r.checkOutAt ? `الانصراف ${fmtTime(r.checkOutAt)}` : 'لم ينصرف بعد'}</figcaption></figure>
     </div>`,
   });
   const [inUrl, outUrl] = await Promise.all([selfieUrl(r.checkIn?.selfiePath), selfieUrl(r.checkOut?.selfiePath)]);
@@ -2040,7 +2277,7 @@ async function showPhotos(r) {
 
 /** One bar per person: from check-in to check-out (or now). */
 function timeline(rows, settings) {
-  if (!rows.length) return `<div class="empty">أول ما حد يسجّل حضور هيظهر هنا.</div>`;
+  if (!rows.length) return `<div class="empty">يظهر هنا كل موظف فور تسجيل حضوره.</div>`;
   const mins = (ts) => parseHHMM(fmtTime24(ts)) ?? 0;
   const now = mins(new Date());
   const start = Math.floor(Math.min(parseHHMM(settings.workStart) ?? 480, ...rows.map((r) => mins(r.checkInAt))) / 60) * 60;
@@ -2050,25 +2287,300 @@ function timeline(rows, settings) {
   const people = new Map();
   for (const r of [...rows].sort((a, b) => toDate(a.checkInAt) - toDate(b.checkInAt))) people.set(r.uid, [...(people.get(r.uid) || []), r]);
   const ticks = [];
-  for (let m = start; m <= end; m += 120) ticks.push(`<span class="num" style="inset-inline-start:${pos(m)}">${String(m / 60).padStart(2, '0')}:00</span>`);
-  return `<div class="tl"><div class="tl-row tl-ax"><b></b><div>${ticks.join('')}</div></div>${[...people.values()].map((list, i) => `<div class="tl-row"><b>${esc(list[0].name)}</b><div class="tl-track">${list.map((r) =>
+  for (let m = start; m <= end; m += 120) ticks.push(`<span class="num" style="right:${pos(m)}">${String(m / 60).padStart(2, '0')}:00</span>`);
+  return `<div class="tl" style="--n:${(end - start) / 60}"><div class="tl-row tl-ax"><b></b><div>${ticks.join('')}</div></div>${[...people.values()].map((list, i) => `<div class="tl-row"><b>${esc(list[0].name)}</b><div class="tl-track">${list.map((r) =>
     `<i class="${r.late ? 'c-late' : 'c-on'}${r.status === 'open' ? ' live' : ''}" style="--k:${i};inset-inline-start:${pos(mins(r.checkInAt))};width:max(4px, calc(${pos(last(r))} - ${pos(mins(r.checkInAt))}))" title="${esc(r.siteName)}: من ${fmtTime(r.checkInAt)} ${r.checkOutAt ? `إلى ${fmtTime(r.checkOutAt)}` : 'حتى الآن'}"></i>`).join('')}</div></div>`).join('')}</div>`;
 }
 
 return { render, showPhotos };
 })();
 
+// ===== js/excel.js =====
+const __m_js_excel = (() => {
+const { BRAND } = __m_js_brand;
+const { getState } = __m_js_store;
+const { toast } = __m_js_ui;
+// Professional Excel files (real .xlsx): logo, title, figures, totals, signatures, A4 print setup.
+
+
+
+const LIB = {
+  src: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+  integrity: 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz',
+};
+let loading = null;
+function loadLib() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  loading ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    Object.assign(s, { src: LIB.src, integrity: LIB.integrity, crossOrigin: 'anonymous' });
+    s.onload = () => resolve(window.ExcelJS);
+    s.onerror = () => {
+      loading = null;
+      s.remove();
+      reject(new Error('مكتبة Excel لم تُحمّل، تأكد من الإنترنت'));
+    };
+    document.head.appendChild(s);
+  });
+  return loading;
+}
+
+const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
+const C = {
+  dark: argb(BRAND.colors.dark), accent: argb(BRAND.colors.accent),
+  soft: 'FFF2F5FA', line: 'FFCBD5E6', total: 'FFFCE3CF', muted: 'FF54607A', white: 'FFFFFFFF',
+};
+const font = (o = {}) => ({ name: 'Arial', size: 11, ...o });
+const fill = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+const side = { style: 'thin', color: { argb: C.line } };
+const border = { top: side, bottom: side, left: side, right: side };
+const mid = (h = 'center') => ({ horizontal: h, vertical: 'middle', wrapText: true });
+const TONES = {
+  ok: { fill: 'FFE7F6EC', ink: 'FF15803D' }, warn: { fill: 'FFFDEBDB', ink: 'FF9A4A00' }, bad: { fill: 'FFFDE8E8', ink: 'FFB3261E' },
+  info: { fill: 'FFE8F1FB', ink: 'FF1D5FA8' }, off: { fill: 'FFEDEFF3', ink: 'FF6B7682' },
+};
+const XF = { int: '#,##0', money: '#,##0.00', hours: '#,##0.00', pct: '0.0%', date: 'yyyy-mm-dd' };
+
+/** 'YYYY-MM-DD' → a real Excel date (or '' when empty). */
+const xDate = (key) => (key ? new Date(`${key}T00:00:00Z`) : '');
+
+async function logoBytes() {
+  try {
+    const r = await fetch(BRAND.logoFull);
+    if (!r.ok) return null;
+    const buffer = await r.arrayBuffer();
+    const bmp = await createImageBitmap(new Blob([buffer]));
+    return { buffer, ratio: bmp.width / bmp.height };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * columns: [{ h, w, align, fmt, total }]   total: true = SUM row
+ * rows:    [[value | { v, tone }]]
+ * kpis:    [[label, value, fmt]]           sign: ['إعداد', …]      notes: ['…']
+ */
+function addSheet(wb, logoId, logo, company, s) {
+  const n = s.columns.length;
+  const landscape = s.landscape ?? n > 6;
+  const w = wb.addWorksheet(s.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), {
+    views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 8, xSplit: s.freeze || 0 }],
+    properties: { tabColor: { argb: C.dark }, defaultRowHeight: 20 },
+    pageSetup: {
+      paperSize: 9, orientation: landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      horizontalCentered: true, printTitlesRow: '8:8', margins: { left: 0.35, right: 0.35, top: 0.4, bottom: 0.6, header: 0.2, footer: 0.3 },
+    },
+    headerFooter: { oddFooter: `&Rصفحة &P من &N&C${company.replace(/&/g, '&&')}&Lطُبع &D` },
+  });
+  const widths = s.columns.map((c) => c.w || 14);
+  const sum = widths.reduce((a, b) => a + b, 0);
+  if (sum < 80) widths.forEach((x, i) => { widths[i] = (x * 80) / sum; });
+  widths.forEach((x, i) => { w.getColumn(i + 1).width = x; });
+  const L = (i) => w.getColumn(i).letter;
+  const put = (r, c, value, o = {}) => Object.assign(w.getCell(r, c), { value, ...o });
+
+  // --- header: logo (right) + title ---
+  w.getRow(1).height = 8;
+  for (let r = 2; r <= 4; r++) w.getRow(r).height = 24;
+  let first = 1;
+  for (let acc = 0; first < n && acc < 30; first++) acc += widths[first - 1];
+  if (logoId != null) {
+    const h = Math.min(84, 208 / logo.ratio);
+    w.addImage(logoId, { tl: { col: 0.1, row: 1.1 }, ext: { width: h * logo.ratio, height: h } });
+  } else {
+    w.mergeCells(2, 1, 4, Math.max(1, first - 1));
+    put(2, 1, company, { font: font({ size: 15, bold: true, color: { argb: C.dark } }), alignment: mid() });
+  }
+  if (first < n) w.mergeCells(2, first, 3, n);
+  if (first < n) w.mergeCells(4, first, 4, n);
+  put(2, first, s.title, { font: font({ size: 20, bold: true, color: { argb: C.dark } }), alignment: mid() });
+  put(4, first, s.period || '', { font: font({ size: 12, color: { argb: C.muted } }), alignment: mid() });
+  w.getRow(5).height = 5;
+  for (let i = 1; i <= n; i++) w.getCell(5, i).fill = fill(C.accent);
+
+  // --- figures ---
+  const kpis = (s.kpis || []).slice(0, n);
+  w.getRow(6).height = kpis.length ? 22 : 4;
+  w.getRow(7).height = kpis.length ? 30 : 4;
+  const cum = (c) => widths.slice(0, c).reduce((x, y) => x + y, 0); // boxes of about equal width
+  let at = 1;
+  kpis.forEach(([label, value, fmt], i) => {
+    const a = at;
+    const left = kpis.length - 1 - i;
+    let b = a;
+    while (left && b < n - left && cum(b) < (cum(n) * (i + 1)) / kpis.length) b++;
+    if (!left) b = n;
+    at = b + 1;
+    if (b > a) w.mergeCells(6, a, 6, b), w.mergeCells(7, a, 7, b);
+    put(6, a, label, { font: font({ color: { argb: C.muted } }), alignment: mid() });
+    put(7, a, value, { font: font({ size: 18, bold: true, color: { argb: C.dark } }), alignment: mid() });
+    if (fmt) w.getCell(7, a).numFmt = fmt;
+  });
+
+  // --- table ---
+  const H = 8;
+  w.getRow(H).height = 38;
+  s.columns.forEach((c, i) => put(H, i + 1, c.h, { font: font({ bold: true, color: { argb: C.white } }), fill: fill(C.dark), border, alignment: mid() }));
+  s.rows.forEach((row, k) => {
+    const r = H + 1 + k;
+    w.getRow(r).height = 22;
+    s.columns.forEach((c, i) => {
+      const raw = row[i];
+      const tone = raw && typeof raw === 'object' && 'v' in raw ? TONES[raw.tone] : null;
+      const v = raw && typeof raw === 'object' && 'v' in raw ? raw.v : raw;
+      const cell = put(r, i + 1, v ?? '', { font: font(tone ? { bold: true, color: { argb: tone.ink } } : {}), border, alignment: mid(c.align || 'center') });
+      if (c.fmt && typeof v !== 'string') cell.numFmt = c.fmt;
+      if (tone) cell.fill = fill(tone.fill);
+      else if (k % 2) cell.fill = fill(C.soft);
+    });
+  });
+  const last = H + s.rows.length;
+  let end = last;
+  if (!s.rows.length) {
+    end = H + 1;
+    if (n > 1) w.mergeCells(end, 1, end, n);
+    put(end, 1, 'لا توجد بيانات', { font: font({ color: { argb: C.muted } }), alignment: mid() });
+  } else if (s.columns.some((c) => c.total)) {
+    end = last + 1;
+    w.getRow(end).height = 27;
+    s.columns.forEach((c, i) => {
+      const cell = put(end, i + 1, '', { font: font({ bold: true, color: { argb: C.dark } }), fill: fill(C.total), alignment: mid(),
+        border: { ...border, top: { style: 'medium', color: { argb: C.accent } } } });
+      if (!c.total) return;
+      const result = s.rows.reduce((a, row) => a + (Number(row[i]?.v ?? row[i]) || 0), 0);
+      cell.value = { formula: `SUM(${L(i + 1)}${H + 1}:${L(i + 1)}${last})`, result };
+      if (c.fmt) cell.numFmt = c.fmt;
+    });
+    const firstTotal = s.columns.findIndex((c) => c.total);
+    if (firstTotal > 1) w.mergeCells(end, 1, end, firstTotal);
+    if (firstTotal > 0) w.getCell(end, 1).value = 'الإجمالي';
+  }
+  if (s.rows.length && s.filter !== false) w.autoFilter = { from: { row: H, column: 1 }, to: { row: last, column: n } };
+
+  // --- notes + signatures ---
+  for (const t of s.notes || []) {
+    end += 1;
+    if (n > 1) w.mergeCells(end, 1, end, n);
+    put(end, 1, t, { font: font({ size: 10, color: { argb: C.muted } }), alignment: mid('right') });
+    w.getRow(end).height = 20;
+  }
+  const sign = (s.sign || []).slice(0, n);
+  if (sign.length) {
+    const r = end + 3;
+    const step = Math.floor(n / sign.length);
+    sign.forEach((t, i) => {
+      const a = i * step + 1;
+      const b = i === sign.length - 1 ? n : a + step - 1;
+      if (b > a) w.mergeCells(r, a, r, b), w.mergeCells(r + 2, a, r + 2, b);
+      put(r, a, t, { font: font({ bold: true }), alignment: mid() });
+      put(r + 2, a, '........................', { font: font({ color: { argb: 'FF9FADC4' } }), alignment: mid() });
+    });
+    end = r + 2;
+  }
+  w.pageSetup.printArea = 'A$1:' + L(n) + '$' + end;
+}
+
+/** Builds and downloads a workbook. `file` has no extension. */
+async function exportBook({ file, sheets }) {
+  try {
+    const ExcelJS = await loadLib();
+    const company = getState().settings.companyName || BRAND.company;
+    const wb = new ExcelJS.Workbook();
+    wb.creator = BRAND.product;
+    wb.calcProperties.fullCalcOnLoad = true;
+    const logo = await logoBytes();
+    const logoId = logo ? wb.addImage({ buffer: logo.buffer, extension: 'png' }) : null;
+    for (const s of sheets) addSheet(wb, logoId, logo, company, s);
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${file.replace(/[\\/:*?"<>|]/g, '-')}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast('تم تجهيز ملف Excel', 'ok');
+  } catch (err) {
+    console.error(err);
+    toast(err.message || 'تعذّر تجهيز ملف Excel', 'bad');
+  }
+}
+
+/** Table from plain objects (keys = headers). `hints` = { header: { w, fmt, total, align } }. */
+function fromObjects(list, hints = {}) {
+  const keys = Object.keys(list[0] || { 'البيان': '' });
+  return {
+    columns: keys.map((h) => ({ h, w: Math.min(34, Math.max(11, h.length + 3, ...list.map((o) => String(o[h] ?? '').length + 3))), ...hints[h] })),
+    rows: list.map((o) => keys.map((k) => o[k])),
+  };
+}
+
+return { TONES, XF, xDate, exportBook, fromObjects };
+})();
+
+// ===== js/print.js =====
+const __m_js_print = (() => {
+const { BRAND } = __m_js_brand;
+const { getState } = __m_js_store;
+const { esc, toast, todayKey } = __m_js_ui;
+// Professional A4 documents: opens a print window; "حفظ بصيغة PDF" in the print box makes the file.
+
+
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap';
+
+const css = (landscape) => `@page{size:A4${landscape ? ' landscape' : ''};margin:11mm 11mm 15mm;@bottom-right{content:"${BRAND.product}";font:9px Arial;color:#54607a}@bottom-left{content:counter(page) " / " counter(pages);font:9px Arial;color:#54607a}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:13px/1.55 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#101b30;margin:0}
+h1,h2,.k b{font-family:Alexandria,'IBM Plex Sans Arabic',Tahoma,sans-serif}
+header{display:flex;align-items:center;gap:20px;background:linear-gradient(250deg,${BRAND.colors.dark},#081c45);color:#fff;border-radius:14px;border-bottom:5px solid ${BRAND.colors.accent};padding:16px 20px;margin-bottom:14px}
+header .lg{background:#fff;border-radius:10px;padding:8px 12px;display:flex}header img{height:46px}h1{font-size:22px;line-height:1.4;margin:0}header div div{color:#cbd8f0}
+h2{font-size:15.5px;margin:20px 0 8px;color:${BRAND.colors.dark};break-after:avoid}.mut{color:#54607a}
+.k{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #d5dce9;border-radius:12px;margin-bottom:6px}.k div{padding:9px 14px;border-inline-start:1px solid #d5dce9;color:#54607a}.k div:first-child{border:0}.k b{display:block;font-size:20px;line-height:1.5;color:${BRAND.colors.dark}}
+table{width:100%;border-collapse:collapse;font-size:12px}thead{display:table-header-group}tr{break-inside:avoid}th{background:${BRAND.colors.dark};color:#fff;font-weight:600}
+th,td{border:1px solid #d5dce9;padding:6px 7px;text-align:center}td.r{text-align:right}td.r small{display:block;color:#54607a}tbody tr:nth-child(even) td{background:#f4f7fb}
+table.g{font-size:10px}table.g th,table.g td{padding:3px 1px}table.g td.r{padding-inline:5px;white-space:nowrap}
+td.ok{background:#e7f6ec!important;color:#15803d}td.warn{background:#fdebdb!important;color:#9a4a00;font-weight:700}td.bad{background:#fde8e8!important;color:#b3261e;font-weight:700}td.info{background:#e8f1fb!important;color:#1d5fa8}td.off{background:#edeff3!important}
+.sig{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:40px;margin-top:38px;text-align:center;break-inside:avoid}.sig div{border-top:1px dotted #54607a;padding-top:6px}
+.new{break-before:page}footer{margin-top:14px;font-size:10.5px;color:#54607a}`;
+
+/** kpis: [[label, value]]   body: ready HTML   sign: ['إعداد', …] */
+function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, sign = [] }) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
+  const company = getState().settings.companyName || BRAND.company;
+  const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(file || title)}</title><link rel="stylesheet" href="${FONTS}"><style>${css(landscape)}</style></head><body>
+    <header><span class="lg"><img src="${esc(logo)}" alt=""></span><div><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div></header>
+    ${kpis.length ? `<div class="k">${kpis.map(([l, v]) => `<div>${esc(l)}<b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${body}
+    ${sign.length ? `<div class="sig">${sign.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}<footer>تاريخ الطباعة ${todayKey()}</footer></body></html>`);
+  w.document.close();
+  // Print once the logo and the fonts are in (or after 3 seconds at most).
+  const img = w.document.querySelector('img');
+  const ready = img.complete ? Promise.resolve() : new Promise((res) => (img.onload = img.onerror = res));
+  const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+  Promise.race([pause(300).then(() => Promise.all([ready, w.document.fonts?.ready])), pause(3000)]).then(() => w.print());
+}
+
+return { printDoc };
+})();
+
 // ===== js/pages/tasks.js =====
 const __m_js_pages_tasks = (() => {
 const { listTasks, saveTask, setTaskDone, moveTask, deleteTask, watch } = __m_js_api;
-const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, addDaysKey, weekdayOfKey, fmtTime24 } = __m_js_ui;
+const { exportBook, xDate, XF } = __m_js_excel;
+const { printDoc } = __m_js_print;
+const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, fmtLongDate, todayKey, addDaysKey, weekdayOfKey, fmtTime24 } = __m_js_ui;
 // «مهامي»: the owner's personal to-do list. Unfinished tasks roll over to today automatically
 // (with how many days late); reminders arrive on Telegram from the cron and as browser notifications here.
+
+
 
 
 const PRIORITY = { high: ['عاجلة', 'bad'], normal: ['عادية', ''], low: ['غير عاجلة', 'info'] };
 const RANK = { high: 0, normal: 1, low: 2 };
 const daysBetween = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 864e5);
+const lateText = (n) => (n === 1 ? 'يومًا واحدًا' : n === 2 ? 'يومين' : n <= 10 ? `${n} أيام` : `${n} يومًا`);
 const dayLabel = (k) => {
   const t = todayKey();
   if (k === t) return 'اليوم';
@@ -2088,13 +2600,13 @@ function render(page) {
   page.innerHTML = `
     <section class="card task-add"><div class="card-b">
       <form id="add" class="task-form" autocomplete="off">
-        <input class="input big" name="title" maxlength="300" placeholder="✍️ اكتب المهمة المطلوبة منك ثم اضغط Enter…" />
+        <input class="input big" name="title" maxlength="300" placeholder="اكتب المهمة المطلوبة ثم اضغط Enter…" />
         <div class="task-form-row">
-          <input class="input" name="by" list="taskPeople" maxlength="80" placeholder="مين طلبها؟" />
+          <input class="input" name="by" list="taskPeople" maxlength="80" placeholder="من طلبها؟" />
           <datalist id="taskPeople"></datalist>
-          <select class="input" name="priority"><option value="normal">عادية</option><option value="high">🔴 عاجلة</option><option value="low">غير عاجلة</option></select>
+          <select class="input" name="priority"><option value="normal">عادية</option><option value="high">عاجلة</option><option value="low">غير عاجلة</option></select>
           <input class="input ltr" type="date" name="date" />
-          <label class="task-remind">⏰ <input class="input ltr" type="time" name="time" title="ميعاد التنبيه (اختياري)" /></label>
+          <label class="task-remind">${icon('clock')} <input class="input ltr" type="time" name="time" aria-label="موعد التنبيه (اختياري)" title="موعد التنبيه (اختياري)" /></label>
           <button class="btn primary" type="submit">${icon('plus')} إضافة</button>
         </div>
         <input class="input" name="details" maxlength="1000" placeholder="تفاصيل (اختياري)" />
@@ -2106,11 +2618,15 @@ function render(page) {
         <div class="tabs-mini" id="tabs">
           <button data-tab="today" class="on">اليوم</button><button data-tab="upcoming">القادمة</button><button data-tab="done">المنجزة</button>
         </div>
-        <button class="btn ghost sm" id="notifBtn" hidden>🔔 تفعيل تنبيهات الكمبيوتر</button>
+        <div class="row">
+          <button class="btn ghost sm" id="notifBtn" hidden>${icon('bell')} تفعيل تنبيهات الحاسوب</button>
+          <button class="btn sm" data-out="xls">${icon('download')} Excel</button>
+          <button class="btn sm" data-out="pdf">${icon('print')} طباعة / PDF</button>
+        </div>
       </div>
       <div class="card-b" id="list"><div class="empty"><span class="spinner"></span></div></div>
     </section>
-    <p class="hint">المهمة التي لم تُنجز تنتقل تلقائيًا إلى اليوم التالي ويظهر بجانبها عدد أيام الترحيل. التنبيهات تصلك على تليجرام في ميعادها، وكل صباح تصلك قائمة مهام اليوم.</p>`;
+    <p class="hint">المهمة التي لم تُنجز تنتقل تلقائيًا إلى اليوم التالي ويظهر بجانبها عدد أيام الترحيل. التنبيهات تصلك على تليجرام في موعدها، وكل صباح تصلك قائمة مهام اليوم.</p>`;
 
   const form = $('#add', page);
   form.date.value = todayKey();
@@ -2120,21 +2636,21 @@ function render(page) {
     const late = !t.done && t.dueDate < today ? daysBetween(t.dueDate, today) : 0;
     const [pl, pk] = PRIORITY[t.priority] || PRIORITY.normal;
     return `<div class="task ${t.done ? 'done' : ''} ${t.priority === 'high' && !t.done ? 'urgent' : ''}">
-      <button class="task-check" data-done="${esc(t.id)}" title="${t.done ? 'إلغاء الإنجاز' : 'تم الإنجاز'}">${t.done ? '✔' : ''}</button>
+      <button class="task-check" data-done="${esc(t.id)}" title="${t.done ? 'إلغاء الإنجاز' : 'تم الإنجاز'}">${t.done ? icon('check') : ''}</button>
       <div class="task-main">
         <div class="task-title">${esc(t.title)}</div>
         ${t.details ? `<div class="muted small">${esc(t.details)}</div>` : ''}
         <div class="task-meta">
-          ${t.requestedBy ? `<span class="chip-s">👤 ${esc(t.requestedBy)}</span>` : ''}
+          ${t.requestedBy ? `<span class="chip-s">${icon('user')}${esc(t.requestedBy)}</span>` : ''}
           ${t.priority !== 'normal' ? badge(pl, pk) : ''}
-          ${late ? badge(`مترحّلة من ${dayLabel(t.dueDate)} — ${late === 1 ? 'يوم' : late === 2 ? 'يومان' : `${late} أيام`}`, 'warn') : ''}
-          ${!t.done && t.dueDate > today ? `<span class="chip-s">📅 ${dayLabel(t.dueDate)}</span>` : ''}
-          ${t.remindAt && !t.done ? `<span class="chip-s ${t.reminded ? 'muted' : ''}">⏰ ${fmtTime24(t.remindAt)}${t.reminded ? ' (أُرسل)' : ''}</span>` : ''}
-          ${t.done && t.doneAt ? `<span class="chip-s">✔ ${dayLabel(todayKeyOf(t.doneAt))} ${fmtTime24(t.doneAt)}</span>` : ''}
+          ${late ? badge(`مُرحَّلة من ${dayLabel(t.dueDate)} (${lateText(late)})`, 'warn') : ''}
+          ${!t.done && t.dueDate > today ? `<span class="chip-s">${icon('today')}${dayLabel(t.dueDate)}</span>` : ''}
+          ${t.remindAt && !t.done ? `<span class="chip-s ${t.reminded ? 'muted' : ''}">${icon('clock')}${fmtTime24(t.remindAt)}${t.reminded ? ' (أُرسل)' : ''}</span>` : ''}
+          ${t.done && t.doneAt ? `<span class="chip-s">${icon('check')}${dayLabel(todayKeyOf(t.doneAt))} ${fmtTime24(t.doneAt)}</span>` : ''}
         </div>
       </div>
       <div class="task-actions">
-        ${!t.done ? `<button class="btn ghost sm" data-tomorrow="${esc(t.id)}" title="تأجيل للغد">⏭ غدًا</button>` : ''}
+        ${!t.done ? `<button class="btn ghost sm" data-tomorrow="${esc(t.id)}" title="تأجيل للغد">${icon('forward')} غدًا</button>` : ''}
         <button class="btn ghost sm" data-edit="${esc(t.id)}" title="تعديل">${icon('edit')}</button>
         <button class="btn ghost sm" data-del="${esc(t.id)}" title="حذف">${icon('trash')}</button>
       </div></div>`;
@@ -2152,7 +2668,7 @@ function render(page) {
     const doneToday = doneList.filter((t) => t.doneAt && todayKeyOf(t.doneAt) === today).length;
     const carried = todayList.filter((t) => t.dueDate < today).length;
     const kpi = (l, v, c) => `<div class="card kpi"><div class="label"><span class="dot" style="background:${c}"></span>${l}</div><div class="value">${v}</div></div>`;
-    $('#kpis', page).innerHTML = kpi('مهام اليوم', todayList.length, 'var(--brand)') + kpi('مترحّلة من أيام سابقة', carried, 'var(--warn)')
+    $('#kpis', page).innerHTML = kpi('مهام اليوم', todayList.length, 'var(--brand)') + kpi('مُرحَّلة من أيام سابقة', carried, 'var(--warn)')
       + kpi('عاجلة', todayList.filter((t) => t.priority === 'high').length, 'var(--bad)') + kpi('أنجزتها اليوم', doneToday, 'var(--ok)');
     const people = [...new Set(rows.map((t) => t.requestedBy).filter(Boolean))].sort();
     $('#taskPeople', page).innerHTML = people.map((p) => `<option value="${esc(p)}">`).join('');
@@ -2160,7 +2676,7 @@ function render(page) {
     let html = '';
     if (tab === 'today') {
       html = todayList.length ? `<div class="task-list">${todayList.map(item).join('')}</div>`
-        : `<div class="empty">🎉 لا توجد مهام مفتوحة لليوم.</div>`;
+        : `<div class="empty">لا توجد مهام مفتوحة لليوم.</div>`;
     } else if (tab === 'upcoming') {
       const groups = {};
       upcoming.forEach((t) => (groups[t.dueDate] ||= []).push(t));
@@ -2214,11 +2730,11 @@ function render(page) {
     body: `<div class="field"><label>المهمة *</label><input class="input" name="title" maxlength="300" value="${esc(t.title)}" /></div>
       <div class="field"><label>تفاصيل</label><textarea class="input" name="details" rows="2" maxlength="1000">${esc(t.details)}</textarea></div>
       <div class="grid-2">
-        <div class="field"><label>مين طلبها</label><input class="input" name="by" maxlength="80" value="${esc(t.requestedBy)}" /></div>
+        <div class="field"><label>من طلبها</label><input class="input" name="by" maxlength="80" value="${esc(t.requestedBy)}" /></div>
         <div class="field"><label>الأولوية</label><select class="input" name="priority">
           ${Object.entries(PRIORITY).map(([k, [l]]) => `<option value="${k}" ${t.priority === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
         <div class="field"><label>اليوم</label><input class="input ltr" type="date" name="date" value="${esc(t.dueDate)}" /></div>
-        <div class="field"><label>ميعاد التنبيه</label><input class="input ltr" type="time" name="time" value="${t.remindAt ? fmtTime24(t.remindAt) : ''}" /></div>
+        <div class="field"><label>موعد التنبيه</label><input class="input ltr" type="time" name="time" value="${t.remindAt ? fmtTime24(t.remindAt) : ''}" /></div>
       </div>`,
     onSubmit: async (f) => {
       if (!f.title.value.trim()) throw new Error('اكتب المهمة.');
@@ -2230,11 +2746,46 @@ function render(page) {
     },
   });
 
+  /** Everything on the page, as rows for the Excel and PDF files. */
+  const outData = () => {
+    const today = todayKey();
+    const open = rows.filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || RANK[a.priority] - RANK[b.priority]);
+    const done = rows.filter((t) => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+    const state = (t) => (t.dueDate < today ? [`مُرحَّلة ${lateText(daysBetween(t.dueDate, today))}`, 'warn'] : t.dueDate === today ? ['مهمة اليوم', 'ok'] : ['قادمة', 'info']);
+    const kpis = [['المهام المفتوحة', open.length], ['العاجلة', open.filter((t) => t.priority === 'high').length],
+      ['المُرحَّلة', open.filter((t) => t.dueDate < today).length], ['المنجزة خلال 30 يومًا', done.length]];
+    return { today, open, done, state, kpis };
+  };
+  const exportXls = () => {
+    const { today, open, done, state, kpis } = outData();
+    const pr = (t) => (t.priority === 'normal' ? 'عادية' : { v: PRIORITY[t.priority][0], tone: PRIORITY[t.priority][1] });
+    const xk = kpis.map(([l, v]) => [l, v, XF.int]);
+    const base = [{ h: 'م', w: 6 }, { h: 'المهمة', w: 46, align: 'right' }, { h: 'التفاصيل', w: 40, align: 'right' }, { h: 'الجهة الطالبة', w: 20 }, { h: 'الأولوية', w: 13 }];
+    return exportBook({ file: `سجل المهام ${today}`, sheets: [
+      { name: 'المهام المفتوحة', title: 'المهام المفتوحة', period: fmtLongDate(), kpis: xk, landscape: true,
+        columns: [...base, { h: 'تاريخ الاستحقاق', w: 15, fmt: XF.date }, { h: 'الحالة', w: 20 }],
+        rows: open.map((t, i) => { const [v, tone] = state(t); return [i + 1, t.title, t.details, t.requestedBy, pr(t), xDate(t.dueDate), { v, tone }]; }) },
+      { name: 'المهام المنجزة', title: 'المهام المنجزة', period: 'خلال آخر 30 يومًا', kpis: xk, landscape: true,
+        columns: [...base, { h: 'تاريخ الاستحقاق', w: 15, fmt: XF.date }, { h: 'تاريخ الإنجاز', w: 15, fmt: XF.date }],
+        rows: done.map((t, i) => [i + 1, t.title, t.details, t.requestedBy, pr(t), xDate(t.dueDate), t.doneAt ? xDate(todayKeyOf(t.doneAt)) : '']) },
+    ] });
+  };
+  const exportPdf = () => {
+    const { today, open, done, state, kpis } = outData();
+    const table = (list, last, cell) => (!list.length ? '<p class="mut">لا توجد مهام.</p>' : `<table><thead><tr><th style="width:30px">م</th><th>المهمة</th><th style="width:19%">الجهة الطالبة</th><th style="width:11%">الأولوية</th><th style="width:13%">الاستحقاق</th><th style="width:16%">${last}</th></tr></thead><tbody>${list.map((t, i) =>
+      `<tr><td>${i + 1}</td><td class="r"><b>${esc(t.title)}</b>${t.details ? `<small>${esc(t.details)}</small>` : ''}</td><td>${esc(t.requestedBy)}</td><td class="${t.priority === 'normal' ? '' : PRIORITY[t.priority][1]}">${PRIORITY[t.priority]?.[0] || ''}</td><td>${t.dueDate}</td>${cell(t)}</tr>`).join('')}</tbody></table>`);
+    printDoc({ file: `سجل المهام ${today}`, title: 'سجل المهام', sub: fmtLongDate(), kpis,
+      body: `<h2>المهام المفتوحة</h2>${table(open, 'الحالة', (t) => { const [v, tone] = state(t); return `<td class="${tone}">${v}</td>`; })}
+        <h2>المهام المنجزة خلال آخر 30 يومًا</h2>${table(done, 'تاريخ الإنجاز', (t) => `<td>${t.doneAt ? todayKeyOf(t.doneAt) : ''}</td>`)}` });
+  };
+
   page.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button');
     if (!b || !rows) return;
     const find = (id) => rows.find((x) => x.id === id);
     try {
+      if (b.dataset.out === 'xls') await withBusy(b, exportXls);
+      if (b.dataset.out === 'pdf') exportPdf();
       if (b.dataset.tab) {
         tab = b.dataset.tab;
         page.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
@@ -2246,7 +2797,7 @@ function render(page) {
         t.doneAt = t.done ? new Date().toISOString() : null;
         draw();
         await setTaskDone(t.id, t.done);
-        if (t.done) toast(`✔ تم: ${t.title}`, 'ok');
+        if (t.done) toast(`تم إنجاز: ${t.title}`, 'ok');
         load();
       }
       if (b.dataset.tomorrow) {
@@ -2271,7 +2822,7 @@ function render(page) {
   notifBtn.addEventListener('click', async () => {
     const p = await Notification.requestPermission();
     notifBtn.hidden = p !== 'default';
-    if (p === 'granted') toast('تم تفعيل التنبيهات على الكمبيوتر', 'ok');
+    if (p === 'granted') toast('تم تفعيل التنبيهات على الحاسوب', 'ok');
   });
   const tick = setInterval(() => {
     if (!rows) return;
@@ -2280,8 +2831,8 @@ function render(page) {
       const at = new Date(t.remindAt).getTime();
       if (at <= now && now - at < 10 * 60000) {
         notified.add(t.id);
-        if (canNotify && Notification.permission === 'granted') new Notification('⏰ تذكير بمهمة', { body: t.title, tag: t.id });
-        toast(`⏰ تذكير: ${t.title}`, 'warn');
+        if (canNotify && Notification.permission === 'granted') new Notification('تذكير بمهمة', { body: t.title, tag: t.id });
+        toast(`تذكير: ${t.title}`, 'warn');
       }
     });
     draw(); // day change → carried tasks update
@@ -2343,7 +2894,7 @@ function render(page) {
         return `<tr>
           <td class="person"><b>${esc(s.name)}</b><span>${esc(s.address || '')}</span></td>
           <td class="num">${esc(s.radius)} م</td>
-          <td class="num small">${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)} ${mapsLink(s.lat, s.lng, '↗')}</td>
+          <td class="num small">${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)} ${mapsLink(s.lat, s.lng, 'الخريطة')}</td>
           <td>${count}</td>
           <td>${s.active === false ? badge('متوقف', 'bad') : badge('نشط', 'ok')}</td>
           <td class="actions">
@@ -2508,223 +3059,6 @@ function openSiteModal(site) {
 }
 
 return { render, parseCoords };
-})();
-
-// ===== js/excel.js =====
-const __m_js_excel = (() => {
-const { BRAND } = __m_js_brand;
-const { getState } = __m_js_store;
-const { toast } = __m_js_ui;
-// Professional Excel files (real .xlsx): logo, title, figures, totals, signatures, A4 print setup.
-
-
-
-const LIB = {
-  src: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
-  integrity: 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz',
-};
-let loading = null;
-function loadLib() {
-  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
-  loading ||= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    Object.assign(s, { src: LIB.src, integrity: LIB.integrity, crossOrigin: 'anonymous' });
-    s.onload = () => resolve(window.ExcelJS);
-    s.onerror = () => {
-      loading = null;
-      s.remove();
-      reject(new Error('مكتبة Excel لم تُحمّل، تأكد من الإنترنت'));
-    };
-    document.head.appendChild(s);
-  });
-  return loading;
-}
-
-const argb = (hex) => `FF${hex.slice(1).toUpperCase()}`;
-const C = {
-  dark: argb(BRAND.colors.dark), accent: argb(BRAND.colors.accent),
-  soft: 'FFF2F5FA', line: 'FFCBD5E6', total: 'FFFCE3CF', muted: 'FF54607A', white: 'FFFFFFFF',
-};
-const font = (o = {}) => ({ name: 'Arial', size: 11, ...o });
-const fill = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
-const side = { style: 'thin', color: { argb: C.line } };
-const border = { top: side, bottom: side, left: side, right: side };
-const mid = (h = 'center') => ({ horizontal: h, vertical: 'middle', wrapText: true });
-const TONES = {
-  ok: { fill: 'FFE7F6EC', ink: 'FF15803D' }, warn: { fill: 'FFFDEBDB', ink: 'FF9A4A00' }, bad: { fill: 'FFFDE8E8', ink: 'FFB3261E' },
-  info: { fill: 'FFE8F1FB', ink: 'FF1D5FA8' }, off: { fill: 'FFEDEFF3', ink: 'FF6B7682' },
-};
-const XF = { int: '#,##0', money: '#,##0.00', hours: '#,##0.00', pct: '0.0%', date: 'yyyy-mm-dd' };
-
-/** 'YYYY-MM-DD' → a real Excel date (or '' when empty). */
-const xDate = (key) => (key ? new Date(`${key}T00:00:00Z`) : '');
-
-async function logoBytes() {
-  try {
-    const r = await fetch(BRAND.logoFull);
-    if (!r.ok) return null;
-    const buffer = await r.arrayBuffer();
-    const bmp = await createImageBitmap(new Blob([buffer]));
-    return { buffer, ratio: bmp.width / bmp.height };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * columns: [{ h, w, align, fmt, total }]   total: true = SUM row
- * rows:    [[value | { v, tone }]]
- * kpis:    [[label, value, fmt]]           sign: ['إعداد', …]      notes: ['…']
- */
-function addSheet(wb, logoId, logo, company, s) {
-  const n = s.columns.length;
-  const landscape = s.landscape ?? n > 6;
-  const w = wb.addWorksheet(s.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31), {
-    views: [{ rightToLeft: true, showGridLines: false, state: 'frozen', ySplit: 8, xSplit: s.freeze || 0 }],
-    properties: { tabColor: { argb: C.dark }, defaultRowHeight: 20 },
-    pageSetup: {
-      paperSize: 9, orientation: landscape ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
-      horizontalCentered: true, printTitlesRow: '8:8', margins: { left: 0.35, right: 0.35, top: 0.4, bottom: 0.6, header: 0.2, footer: 0.3 },
-    },
-    headerFooter: { oddFooter: `&Rصفحة &P من &N&C${company.replace(/&/g, '&&')}&Lطُبع &D` },
-  });
-  const widths = s.columns.map((c) => c.w || 14);
-  const sum = widths.reduce((a, b) => a + b, 0);
-  if (sum < 80) widths.forEach((x, i) => { widths[i] = (x * 80) / sum; });
-  widths.forEach((x, i) => { w.getColumn(i + 1).width = x; });
-  const L = (i) => w.getColumn(i).letter;
-  const put = (r, c, value, o = {}) => Object.assign(w.getCell(r, c), { value, ...o });
-
-  // --- header: logo (right) + title ---
-  w.getRow(1).height = 8;
-  for (let r = 2; r <= 4; r++) w.getRow(r).height = 24;
-  let first = 1;
-  for (let acc = 0; first < n && acc < 30; first++) acc += widths[first - 1];
-  if (logoId != null) {
-    const h = Math.min(84, 208 / logo.ratio);
-    w.addImage(logoId, { tl: { col: 0.1, row: 1.1 }, ext: { width: h * logo.ratio, height: h } });
-  } else {
-    w.mergeCells(2, 1, 4, Math.max(1, first - 1));
-    put(2, 1, company, { font: font({ size: 15, bold: true, color: { argb: C.dark } }), alignment: mid() });
-  }
-  if (first < n) w.mergeCells(2, first, 3, n);
-  if (first < n) w.mergeCells(4, first, 4, n);
-  put(2, first, s.title, { font: font({ size: 20, bold: true, color: { argb: C.dark } }), alignment: mid() });
-  put(4, first, s.period || '', { font: font({ size: 12, color: { argb: C.muted } }), alignment: mid() });
-  w.getRow(5).height = 5;
-  for (let i = 1; i <= n; i++) w.getCell(5, i).fill = fill(C.accent);
-
-  // --- figures ---
-  const kpis = (s.kpis || []).slice(0, n);
-  w.getRow(6).height = kpis.length ? 22 : 4;
-  w.getRow(7).height = kpis.length ? 30 : 4;
-  kpis.forEach(([label, value, fmt], i) => {
-    const step = Math.floor(n / kpis.length);
-    const a = i * step + 1;
-    const b = i === kpis.length - 1 ? n : a + step - 1;
-    if (b > a) w.mergeCells(6, a, 6, b), w.mergeCells(7, a, 7, b);
-    put(6, a, label, { font: font({ color: { argb: C.muted } }), alignment: mid() });
-    put(7, a, value, { font: font({ size: 18, bold: true, color: { argb: C.dark } }), alignment: mid() });
-    if (fmt) w.getCell(7, a).numFmt = fmt;
-  });
-
-  // --- table ---
-  const H = 8;
-  w.getRow(H).height = 38;
-  s.columns.forEach((c, i) => put(H, i + 1, c.h, { font: font({ bold: true, color: { argb: C.white } }), fill: fill(C.dark), border, alignment: mid() }));
-  s.rows.forEach((row, k) => {
-    const r = H + 1 + k;
-    w.getRow(r).height = 22;
-    s.columns.forEach((c, i) => {
-      const raw = row[i];
-      const tone = raw && typeof raw === 'object' && 'v' in raw ? TONES[raw.tone] : null;
-      const v = raw && typeof raw === 'object' && 'v' in raw ? raw.v : raw;
-      const cell = put(r, i + 1, v ?? '', { font: font(tone ? { bold: true, color: { argb: tone.ink } } : {}), border, alignment: mid(c.align || 'center') });
-      if (c.fmt && typeof v !== 'string') cell.numFmt = c.fmt;
-      if (tone) cell.fill = fill(tone.fill);
-      else if (k % 2) cell.fill = fill(C.soft);
-    });
-  });
-  const last = H + s.rows.length;
-  let end = last;
-  if (!s.rows.length) {
-    end = H + 1;
-    if (n > 1) w.mergeCells(end, 1, end, n);
-    put(end, 1, 'لا توجد بيانات', { font: font({ color: { argb: C.muted } }), alignment: mid() });
-  } else if (s.columns.some((c) => c.total)) {
-    end = last + 1;
-    w.getRow(end).height = 27;
-    s.columns.forEach((c, i) => {
-      const cell = put(end, i + 1, '', { font: font({ bold: true, color: { argb: C.dark } }), fill: fill(C.total), alignment: mid(),
-        border: { ...border, top: { style: 'medium', color: { argb: C.accent } } } });
-      if (!c.total) return;
-      const result = s.rows.reduce((a, row) => a + (Number(row[i]?.v ?? row[i]) || 0), 0);
-      cell.value = { formula: `SUM(${L(i + 1)}${H + 1}:${L(i + 1)}${last})`, result };
-      if (c.fmt) cell.numFmt = c.fmt;
-    });
-    const firstTotal = s.columns.findIndex((c) => c.total);
-    if (firstTotal > 1) w.mergeCells(end, 1, end, firstTotal);
-    if (firstTotal > 0) w.getCell(end, 1).value = 'الإجمالي';
-  }
-  if (s.rows.length && s.filter !== false) w.autoFilter = { from: { row: H, column: 1 }, to: { row: last, column: n } };
-
-  // --- notes + signatures ---
-  for (const t of s.notes || []) {
-    end += 1;
-    if (n > 1) w.mergeCells(end, 1, end, n);
-    put(end, 1, t, { font: font({ size: 10, color: { argb: C.muted } }), alignment: mid('right') });
-    w.getRow(end).height = 20;
-  }
-  const sign = (s.sign || []).slice(0, n);
-  if (sign.length) {
-    const r = end + 3;
-    const step = Math.floor(n / sign.length);
-    sign.forEach((t, i) => {
-      const a = i * step + 1;
-      const b = i === sign.length - 1 ? n : a + step - 1;
-      if (b > a) w.mergeCells(r, a, r, b), w.mergeCells(r + 2, a, r + 2, b);
-      put(r, a, t, { font: font({ bold: true }), alignment: mid() });
-      put(r + 2, a, '........................', { font: font({ color: { argb: 'FF9FADC4' } }), alignment: mid() });
-    });
-    end = r + 2;
-  }
-  w.pageSetup.printArea = 'A$1:' + L(n) + '$' + end;
-}
-
-/** Builds and downloads a workbook. `file` has no extension. */
-async function exportBook({ file, sheets }) {
-  try {
-    const ExcelJS = await loadLib();
-    const company = getState().settings.companyName || BRAND.company;
-    const wb = new ExcelJS.Workbook();
-    wb.creator = BRAND.product;
-    wb.calcProperties.fullCalcOnLoad = true;
-    const logo = await logoBytes();
-    const logoId = logo ? wb.addImage({ buffer: logo.buffer, extension: 'png' }) : null;
-    for (const s of sheets) addSheet(wb, logoId, logo, company, s);
-    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${file.replace(/[\\/:*?"<>|]/g, '-')}.xlsx`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    toast('تم تجهيز ملف Excel', 'ok');
-  } catch (err) {
-    console.error(err);
-    toast(err.message || 'تعذّر تجهيز ملف Excel', 'bad');
-  }
-}
-
-/** Table from plain objects (keys = headers). `hints` = { header: { w, fmt, total, align } }. */
-function fromObjects(list, hints = {}) {
-  const keys = Object.keys(list[0] || { 'البيان': '' });
-  return {
-    columns: keys.map((h) => ({ h, w: Math.min(34, Math.max(11, h.length + 3, ...list.map((o) => String(o[h] ?? '').length + 3))), ...hints[h] })),
-    rows: list.map((o) => keys.map((k) => o[k])),
-  };
-}
-
-return { TONES, XF, xDate, exportBook, fromObjects };
 })();
 
 // ===== js/evalform.js =====
@@ -3391,7 +3725,7 @@ function expiryBadge(date) {
   if (days < 0) return badge(`انتهى منذ ${-days} يوم`, 'bad');
   if (days === 0) return badge('ينتهي اليوم', 'bad');
   if (days <= 30) return badge(`ينتهي بعد ${days} يوم`, 'warn');
-  return badge('ساري', 'ok');
+  return badge('سارٍ', 'ok');
 }
 
 function openDocModal(e, d, done) {
@@ -3483,7 +3817,7 @@ function exportFile(e, list) {
   const bal = leaveBalance(hr, leavesOf(e.id), today);
   const cur = salaryOn(salariesOf(e.id), today);
   const info = [
-    { 'البند': 'الاسم', 'القيمة': e.name }, { 'البند': 'الكود', 'القيمة': e.code },
+    { 'البند': 'الاسم', 'القيمة': e.name }, { 'البند': 'الرمز', 'القيمة': e.code },
     { 'البند': 'الوظيفة', 'القيمة': hr.jobTitle || '' }, { 'البند': 'تاريخ التعيين', 'القيمة': hr.hireDate || '' },
     { 'البند': 'الراتب الأساسي الحالي', 'القيمة': cur?.basicSalary ?? '' }, { 'البند': 'البدلات الحالية', 'القيمة': cur?.allowances ?? '' },
     { 'البند': `رصيد الإجازات المتبقي ${bal.year}`, 'القيمة': bal.remaining }, { 'البند': 'المستحق السنوي', 'القيمة': leaveEntitlement(hr, today) },
@@ -3577,9 +3911,9 @@ function render(page) {
     </section>
     <section class="card">
       <div class="card-h">
-        <h3>الموظفين</h3>
+        <h3>الموظفون</h3>
         <div class="row">
-          <input class="input" id="q" placeholder="بحث بالاسم أو الكود أو الوظيفة…" style="width:240px" />
+          <input class="input" id="q" placeholder="بحث بالاسم أو الرمز أو الوظيفة…" style="width:240px" />
           <select class="input" id="dept" style="width:auto"></select>
           <button class="btn" id="xls">${icon('download')} Excel</button>
           <button class="btn primary" id="add">${icon('plus')} موظف جديد</button>
@@ -3587,7 +3921,7 @@ function render(page) {
       </div>
       <div class="card-b flush table-wrap" id="list"></div>
     </section>
-    <div class="notice">يدخل الموظف (مهندسًا كان أو إداريًا) إلى التطبيق باستخدام <b>الكود</b> وكلمة المرور. يرتبط الحساب تلقائيًا بأول هاتف يُسجَّل منه، وعند تغيير الهاتف اضغط "فك ربط الهاتف".</div>`;
+    <div class="notice">يدخل الموظف (مهندسًا كان أو إداريًا) إلى التطبيق باستخدام <b>الرمز</b> وكلمة المرور. يرتبط الحساب تلقائيًا بأول هاتف يُسجَّل منه، وعند تغيير الهاتف اضغط "فك ربط الهاتف".</div>`;
 
   const deptOf = (e) => (hrOf(e.id)?.department || '').trim();
   const secOf = (e) => (hrOf(e.id)?.section || '').trim();
@@ -3793,15 +4127,15 @@ function openEngineerModal(eng) {
     body: `
       <div class="field"><label>الاسم الكامل *</label><input class="input" name="fullName" value="${esc(e.name)}" required /></div>
       <div class="grid-2">
-        <div class="field"><label>الكود (للدخول) *</label>
+        <div class="field"><label>الرمز (للدخول) *</label>
           <input class="input ltr" name="code" value="${esc(e.code)}" ${isEdit ? 'disabled' : ''} placeholder="E012" />
-          ${isEdit ? '<span class="hint">الكود لا يتغير.</span>' : '<span class="hint">حروف إنجليزية وأرقام، مثل كود الموظف.</span>'}</div>
+          ${isEdit ? '<span class="hint">الرمز لا يتغير.</span>' : '<span class="hint">حروف إنجليزية وأرقام، مثل رمز الموظف.</span>'}</div>
         <div class="field"><label>الهاتف</label><input class="input ltr" name="phone" value="${esc(e.phone || '')}" placeholder="01xxxxxxxxx" /></div>
       </div>
       ${isEdit ? '' : `<div class="field"><label>كلمة المرور *</label>
         <div class="row"><input class="input ltr" name="password" style="flex:1" value="${genPassword()}" />
         <button type="button" class="btn" data-gen>توليد</button></div>
-        <span class="hint">انسخها وأرسلها إلى الموظف مع الكود.</span></div>`}
+        <span class="hint">انسخها وأرسلها إلى الموظف مع الرمز.</span></div>`}
       ${isEdit ? '' : `<div class="grid-2">
         <div class="field"><label>الوظيفة</label><input class="input" name="jobTitle" placeholder="مثال: مهندس مدني" list="jobList" /></div>
         <div></div>
@@ -3833,7 +4167,7 @@ function openEngineerModal(eng) {
       const code = form.code.value.trim().toUpperCase();
       if (!isOwner()) {
         // Staff propose the new employee; the owner approves and gets the password.
-        if (!/^[A-Z0-9_-]{2,20}$/.test(code)) throw new Error('يجب أن يتكون الكود من حروف إنجليزية أو أرقام (من 2 إلى 20 حرفًا).');
+        if (!/^[A-Z0-9_-]{2,20}$/.test(code)) throw new Error('يجب أن يتكون الرمز من حروف إنجليزية أو أرقام (من 2 إلى 20 حرفًا).');
         const hr = { job_title: form.jobTitle.value.trim(), department: form.department.value.trim(), section: form.section.value.trim(), hire_date: form.hireDate.value };
         await fn('createEngineer', { name, code, phone, siteIds, missionsAllowed, hr: Object.fromEntries(Object.entries(hr).filter(([, v]) => v)) });
         return;
@@ -3862,17 +4196,17 @@ function openEngineerModal(eng) {
       refresh('engineers');
       // Show credentials once so the admin can send them.
       modal({
-        title: 'تم إنشاء الحساب ✅',
+        title: 'تم إنشاء الحساب ',
         body: `<p>أرسل هذه البيانات إلى الموظف:</p>
           <div class="card card-b" style="background:var(--surface-2)">
             <div>الاسم: <b>${esc(name)}</b></div>
-            <div>الكود: <b class="ltr">${esc(code)}</b></div>
+            <div>الرمز: <b class="ltr">${esc(code)}</b></div>
             <div>كلمة المرور: <b class="ltr">${esc(password)}</b></div>
           </div>
           <div class="row" style="margin-top:12px"><button type="button" class="btn" data-copy>نسخ الرسالة</button></div>`,
         onOpen: (f) =>
           f.querySelector('[data-copy]').addEventListener('click', async () => {
-            const txt = `مرحبًا ${name}\nبيانات الدخول إلى تطبيق الحضور:\nالكود: ${code}\nكلمة المرور: ${password}`;
+            const txt = `مرحبًا ${name}\nبيانات الدخول إلى تطبيق الحضور:\nالرمز: ${code}\nكلمة المرور: ${password}`;
             try {
               await navigator.clipboard.writeText(txt);
               toast('تم النسخ', 'ok');
@@ -3891,7 +4225,7 @@ function exportEmployees(list, groups) {
     const hr = hrOf(e.id) || {};
     const sal = salaryOn(salariesOf(e.id), today);
     return {
-      'الكود': e.code, 'الاسم': e.name, 'الوظيفة': hr.jobTitle || '', 'الإدارة': hr.department || '', 'القسم': hr.section || '',
+      'الرمز': e.code, 'الاسم': e.name, 'الوظيفة': hr.jobTitle || '', 'الإدارة': hr.department || '', 'القسم': hr.section || '',
       'تاريخ التعيين': hr.hireDate || '', 'الراتب الأساسي': sal?.basicSalary ?? '', 'البدلات': sal?.allowances ?? '',
       'رصيد الإجازات': leaveBalance(hr, leavesOf(e.id), today).remaining, 'الحالة': e.active ? 'نشط' : 'موقوف',
     };
@@ -3956,11 +4290,11 @@ function render(page) {
       .filter(Boolean).join(' ');
   };
   const destCell = (m) => m.destLat != null
-    ? `<div class="small">${mapsLink(m.destLat, m.destLng, '📍 مكان الجهة ↗')} <span class="muted">(${m.destRadius} م)</span></div>`
-    : (m.status === 'pending' || m.status === 'rejected' || m.status === 'cancelled' ? '' : '<div class="small muted">⚠️ بدون مكان محدد</div>');
+    ? `<div class="small">${mapsLink(m.destLat, m.destLng, 'مكان الجهة على الخريطة')} <span class="muted">(${m.destRadius} م)</span></div>`
+    : (m.status === 'pending' || m.status === 'rejected' || m.status === 'cancelled' ? '' : '<div class="small muted">بدون مكان محدد</div>');
   const dist = (p) => (p && p.distance != null ? `<div class="muted small">على بعد ${p.distance} م</div>` : '');
   const person = (m) => `<td class="person"><b>${esc(m.name)}</b><span class="ltr">${esc(m.code || '')}</span></td>`;
-  const where = (p) => (p ? mapsLink(p.lat, p.lng, 'الموقع ↗') : '');
+  const where = (p) => (p ? mapsLink(p.lat, p.lng, 'الموقع') : '');
 
   const table = (list, empty) =>
     list.length
@@ -3970,7 +4304,7 @@ function render(page) {
           <td class="num">${esc(m.date)}</td>
           ${person(m)}
           <td><b>${esc(m.destination)}</b>${m.purpose ? `<div class="muted small">${esc(m.purpose)}</div>` : ''}${destCell(m)}
-            ${m.decisionNote ? `<div class="small">💬 ${esc(m.decisionNote)}</div>` : ''}</td>
+            ${m.decisionNote ? `<div class="small">الرد: ${esc(m.decisionNote)}</div>` : ''}</td>
           <td>${status(m)}</td>
           <td class="num">${m.startedAt ? `${fmtTime(m.startedAt)} ${where(m.start)}${dist(m.start)}` : '—'}</td>
           <td class="num">${m.endedAt ? `${fmtTime(m.endedAt)} ${where(m.end)}${dist(m.end)}` : '—'}</td>
@@ -3993,15 +4327,15 @@ function render(page) {
             (m) => `<div class="mission-card">
           <div class="who"><b>${esc(m.name)} <span class="ltr muted small">${esc(m.code || '')}</span></b>
             <span class="muted small">طُلبت ${fmtDateTime(m.requestedAt)}</span></div>
-          <div>📍 <b>${esc(m.destination)}</b></div>
-          ${m.purpose ? `<div class="muted">📝 ${esc(m.purpose)}</div>` : ''}
+          <div><b>${esc(m.destination)}</b></div>
+          ${m.purpose ? `<div class="muted">الغرض: ${esc(m.purpose)}</div>` : ''}
           <div class="row">
             <button class="btn primary" data-approve="${esc(m.id)}">${icon('check')} موافقة</button>
             <button class="btn danger" data-reject="${esc(m.id)}">${icon('x')} رفض</button>
           </div></div>`
           )
           .join('')}</div>`
-      : `<div class="empty">لا توجد طلبات جديدة 👍</div>`;
+      : `<div class="empty">لا توجد طلبات جديدة </div>`;
     $('#running', page).innerHTML = table(running, 'لا توجد مأموريات جارية حاليًا.');
     $('#history', page).innerHTML = table(history, 'لا توجد مأموريات خلال آخر 30 يومًا.');
     const total = history.filter((m) => m.status === 'done').reduce((s, m) => s + (m.durationMinutes || 0), 0);
@@ -4043,7 +4377,7 @@ function rejectModal(m, load) {
     title: `رفض مأمورية ${m.name}`,
     submitLabel: 'رفض',
     danger: true,
-    body: `<p style="margin-top:0">📍 <b>${esc(m.destination)}</b>${m.purpose ? `<br><span class="muted">${esc(m.purpose)}</span>` : ''}</p>
+    body: `<p style="margin-top:0"><b>${esc(m.destination)}</b>${m.purpose ? `<br><span class="muted">${esc(m.purpose)}</span>` : ''}</p>
       <div class="field"><label>سبب الرفض (اختياري)</label><input class="input" name="note" maxlength="300" /></div>`,
     onSubmit: async (form) => {
       await fn('missionDecide', { id: m.id, approve: false, note: form.note.value.trim() });
@@ -4069,8 +4403,8 @@ function approveModal(m, rows, load) {
     })
     .slice(0, 15);
   const quick = [
-    ...previous.map((x) => ({ label: `🕘 ${x.destination}`, lat: x.destLat, lng: x.destLng, r: x.destRadius })),
-    ...sites.map((x) => ({ label: `🏗️ ${x.name}`, lat: x.lat, lng: x.lng, r: Math.max(x.radius, 100) })),
+    ...previous.map((x) => ({ label: `${x.destination}`, lat: x.destLat, lng: x.destLng, r: x.destRadius })),
+    ...sites.map((x) => ({ label: `${x.name}`, lat: x.lat, lng: x.lng, r: Math.max(x.radius, 100) })),
   ];
   let map, marker, circle, point = null;
 
@@ -4078,7 +4412,7 @@ function approveModal(m, rows, load) {
     title: `موافقة على مأمورية ${m.name}`,
     submitLabel: 'موافقة',
     wide: true,
-    body: `<p style="margin-top:0">📍 <b>${esc(m.destination)}</b>${m.purpose ? `<br><span class="muted">${esc(m.purpose)}</span>` : ''}</p>
+    body: `<p style="margin-top:0"><b>${esc(m.destination)}</b>${m.purpose ? `<br><span class="muted">${esc(m.purpose)}</span>` : ''}</p>
       <div class="field"><label>مكان الجهة على الخريطة</label>
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <input class="input" name="q" style="flex:1;min-width:200px" value="${esc(m.destination)}" placeholder="ابحث باسم المكان أو الصق رابط خرائط جوجل / الإحداثيات" />
@@ -4186,8 +4520,8 @@ async function showMissionPhotos(m) {
   const box = modal({
     title: `مأمورية ${m.name} — ${m.destination}`,
     body: `<div class="selfies">
-      <figure><img data-a alt="سيلفي البداية" /><figcaption>${m.startedAt ? `البداية ${fmtTime(m.startedAt)}` : 'لم تبدأ بعد'}</figcaption></figure>
-      <figure><img data-b alt="سيلفي النهاية" /><figcaption>${m.endedAt ? `النهاية ${fmtTime(m.endedAt)}` : 'لم تنتهِ بعد'}</figcaption></figure>
+      <figure><img data-a alt="صورة البداية" /><figcaption>${m.startedAt ? `البداية ${fmtTime(m.startedAt)}` : 'لم تبدأ بعد'}</figcaption></figure>
+      <figure><img data-b alt="صورة النهاية" /><figcaption>${m.endedAt ? `النهاية ${fmtTime(m.endedAt)}` : 'لم تنتهِ بعد'}</figcaption></figure>
     </div>`,
   });
   const [a, b] = await Promise.all([selfieUrl(m.start?.selfiePath), selfieUrl(m.end?.selfiePath)]);
@@ -4218,12 +4552,12 @@ const nextMonth = () => addDaysKey(`${thisMonth()}-28`, 7).slice(0, 7);
 function describe(r) {
   if (r.type === 'leave') {
     const range = r.startDate === r.endDate ? `يوم ${r.startDate}` : `من ${r.startDate} إلى ${r.endDate}`;
-    return `🌴 إجازة ${LEAVE_KINDS[r.leaveKind] || ''} — ${range}${r.days ? ` (${r.days} يوم عمل)` : ''}`;
+    return `إجازة ${LEAVE_KINDS[r.leaveKind] || ''} — ${range}${r.days ? ` (${r.days} يوم عمل)` : ''}`;
   }
   if (r.type === 'permission') {
-    return `🕐 إذن ${r.permKind === 'late' ? 'تأخير صباحي' : 'انصراف مبكر'} — ${r.permDate} — ${r.minutes} دقيقة`;
+    return `إذن ${r.permKind === 'late' ? 'تأخر عن الحضور' : 'انصراف مبكر'} — ${r.permDate} — ${r.minutes} دقيقة`;
   }
-  return `💵 سلفة — ${money(r.amount)} جنيه`;
+  return `سلفة — ${money(r.amount)} جنيه`;
 }
 
 function render(page) {
@@ -4233,7 +4567,7 @@ function render(page) {
   const from = addDaysKey(todayKey(), -90);
 
   page.innerHTML = `
-    <div class="notice">يرسل الموظف طلب <b>إجازة</b> أو <b>إذن</b> (تأخير صباحي / انصراف مبكر) أو <b>سلفة</b> من التطبيق، ويصلك إشعار على تليجرام.
+    <div class="notice">يرسل الموظف طلب <b>إجازة</b> أو <b>إذن</b> (تأخر عن الحضور / انصراف مبكر) أو <b>سلفة</b> من التطبيق، ويصلك إشعار على تليجرام.
       عند الموافقة: الإجازة تُسجَّل في ملف الموظف وتُخصم من رصيده، والإذن يُعفيه من التأخير أو الانصراف المبكر في ذلك اليوم، والسلفة تُضاف إلى خصومات شهر الرواتب.
       الموظف يرى حالة طلبه فقط، ولا يرى أي بيانات مرتبات.</div>
     <section class="card">
@@ -4267,13 +4601,13 @@ function render(page) {
           <div class="who"><b>${esc(r.name)} <span class="ltr muted small">${esc(r.code || '')}</span></b>
             <span class="muted small">أُرسل ${fmtDateTime(r.requestedAt)}</span></div>
           <div class="what"><b>${esc(describe(r))}</b></div>
-          ${r.note ? `<div class="muted">📝 ${esc(r.note)}</div>` : ''}
+          ${r.note ? `<div class="muted">ملاحظة: ${esc(r.note)}</div>` : ''}
           ${ctx(r)}
           <div class="row">
             <button class="btn primary" data-approve="${esc(r.id)}">${icon('check')} موافقة</button>
             <button class="btn danger" data-reject="${esc(r.id)}">${icon('x')} رفض</button>
           </div></div>`).join('')}</div>`
-      : '<div class="empty">لا توجد طلبات جديدة 👍</div>';
+      : '<div class="empty">لا توجد طلبات جديدة </div>';
     $('#history', page).innerHTML = history.length
       ? `<table class="t"><thead><tr><th>التاريخ</th><th>الموظف</th><th>الطلب</th><th>الحالة</th><th>الرد</th></tr></thead><tbody>${history
           .map((r) => {
@@ -4281,9 +4615,9 @@ function render(page) {
             return `<tr>
               <td class="num">${fmtDateTime(r.requestedAt)}</td>
               <td class="person"><b>${esc(r.name)}</b><span class="ltr">${esc(r.code || '')}</span></td>
-              <td>${esc(describe(r))}${r.note ? `<div class="muted small">📝 ${esc(r.note)}</div>` : ''}</td>
+              <td>${esc(describe(r))}${r.note ? `<div class="muted small">ملاحظة: ${esc(r.note)}</div>` : ''}</td>
               <td>${badge(label, kind)}</td>
-              <td class="small">${r.decidedAt ? fmtDateTime(r.decidedAt) : '—'}${r.decisionNote ? `<div>💬 ${esc(r.decisionNote)}</div>` : ''}</td>
+              <td class="small">${r.decidedAt ? fmtDateTime(r.decidedAt) : '—'}${r.decisionNote ? `<div>الرد: ${esc(r.decisionNote)}</div>` : ''}</td>
             </tr>`;
           })
           .join('')}</tbody></table>`
@@ -4308,7 +4642,7 @@ function render(page) {
       title: approve ? `موافقة على طلب ${r.name}` : `رفض طلب ${r.name}`,
       submitLabel: approve ? 'موافقة' : 'رفض',
       danger: !approve,
-      body: `<p style="margin-top:0"><b>${esc(describe(r))}</b>${r.note ? `<br><span class="muted">📝 ${esc(r.note)}</span>` : ''}</p>
+      body: `<p style="margin-top:0"><b>${esc(describe(r))}</b>${r.note ? `<br><span class="muted">ملاحظة: ${esc(r.note)}</span>` : ''}</p>
         ${extra}
         <div class="field"><label>${approve ? 'ملاحظة للموظف (اختياري)' : 'سبب الرفض (اختياري، يراه الموظف)'}</label>
           <input class="input" name="note" maxlength="300" /></div>`,
@@ -4762,10 +5096,12 @@ const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
 const { summarize, isWorkday, isHoliday } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, xDate, XF } = __m_js_excel;
+const { printDoc } = __m_js_print;
 const { hrSettings, countFrom } = __m_js_pages_employee;
 const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
 const { showPhotos } = __m_js_pages_today;
 // تقرير الحضور والانصراف: أرقام ورسوم + ملخص + كشف أيام + سجل تفصيلي + Excel + طباعة PDF.
+
 
 
 
@@ -4800,7 +5136,7 @@ function render(page) {
         <button type="button" data-range="month">الشهر الحالي</button>
         <button type="button" data-range="prev">الشهر الماضي</button>
         <button type="button" data-range="week">آخر 7 أيام</button>
-        <button type="button" data-range="day">النهارده</button></div></div>
+        <button type="button" data-range="day">اليوم</button></div></div>
       <div class="filters">
         <div class="field"><label for="from">من</label><input class="input ltr" type="date" id="from" value="${monthStart}" max="${today}" /></div>
         <div class="field"><label for="to">إلى</label><input class="input ltr" type="date" id="to" value="${today}" max="${today}" /></div>
@@ -4851,8 +5187,8 @@ function render(page) {
         ${kpi('الوقت الإضافي', hours(t.overtimeMinutes).toLocaleString('en-US', { maximumFractionDigits: 1 }), 'ساعة')}
       </section>
       <div class="charts">
-        <section class="card"><div class="card-h"><h3>الحضور يوم بيوم</h3>
-          <div class="legend"><span><i class="c-on"></i>في الميعاد</span><span><i class="c-late"></i>متأخر</span>${data.siteId ? '' : '<span><i class="c-abs"></i>غياب</span>'}</div></div>
+        <section class="card"><div class="card-h"><h3>الحضور يومًا بيوم</h3>
+          <div class="legend"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span>${data.siteId ? '' : '<span><i class="c-abs"></i>غياب</span>'}</div></div>
           <div class="card-b">${dailyChart(data)}</div></section>
         <section class="card"><div class="card-h"><h3>الأكثر تأخيرًا</h3><span class="muted small">إجمالي المدة</span></div>
           <div class="card-b">${lateChart(data)}</div></section>
@@ -4993,13 +5329,13 @@ function dailyChart(d) {
   return `<div class="colchart" role="img" aria-label="عدد الحاضرين والمتأخرين والغائبين لكل يوم"><div class="ymax num">${max}</div>${cols.map((c, i) => `
     <div class="col" tabindex="0" style="--k:${i}"><div class="stackbar" style="height:${((c.on + c.late + c.abs) / max) * 100}%">
       ${c.abs ? `<i class="c-abs" style="flex:${c.abs}"></i>` : ''}${c.late ? `<i class="c-late" style="flex:${c.late}"></i>` : ''}${c.on ? `<i class="c-on" style="flex:${c.on}"></i>` : ''}</div>
-      <span class="tip"><b>${weekdayOfKey(c.k)} ${Number(c.k.slice(8))}/${Number(c.k.slice(5, 7))}</b>في الميعاد ${c.on}<br>متأخر ${c.late}${d.siteId ? '' : `<br>غياب ${c.abs}`}</span>
+      <span class="tip"><b>${weekdayOfKey(c.k)} ${Number(c.k.slice(8))}/${Number(c.k.slice(5, 7))}</b>في الموعد ${c.on}<br>متأخر ${c.late}${d.siteId ? '' : `<br>غياب ${c.abs}`}</span>
       <span class="x num">${i % every ? '' : `${Number(c.k.slice(8))}/${Number(c.k.slice(5, 7))}`}</span></div>`).join('')}</div>`;
 }
 
 function lateChart(d) {
   const top = d.people.filter((p) => p.sum.lateMinutes > 0).sort((a, b) => b.sum.lateMinutes - a.sum.lateMinutes).slice(0, 7);
-  if (!top.length) return `<div class="empty">مفيش تأخير في الفترة دي 👏</div>`;
+  if (!top.length) return `<div class="empty">لا يوجد تأخير في هذه الفترة.</div>`;
   const max = top[0].sum.lateMinutes;
   return top.map((p, i) => `<button type="button" class="hbar" data-person="${esc(p.id)}" style="--k:${i}" title="عرض تقرير ${esc(p.name)}">
     <span class="nm">${esc(p.name)}</span><u><i style="width:${Math.max(2, (p.sum.lateMinutes / max) * 100)}%"></i></u><b>${fmtDuration(p.sum.lateMinutes)}</b></button>`).join('');
@@ -5062,7 +5398,7 @@ function exportExcel(d) {
         name: 'ملخص الحضور', title: 'تقرير الحضور والانصراف', period, sign: SIGN, freeze: 3,
         kpis: [['عدد الموظفين', d.people.length, XF.int], ['نسبة الحضور', t.rate ?? '—', XF.pct], ['أيام الغياب', t.absent ?? '—', XF.int],
           ['دقائق التأخير', t.lateMinutes, XF.int], ['ساعات الإضافي', hours(t.overtimeMinutes), XF.hours]],
-        columns: [{ h: 'م', w: 6 }, { h: 'الكود', w: 10 }, { h: 'اسم الموظف', w: 26, align: 'right' }, { h: 'نسبة الحضور', w: 11, fmt: XF.pct },
+        columns: [{ h: 'م', w: 6 }, { h: 'الرمز', w: 10 }, { h: 'اسم الموظف', w: 26, align: 'right' }, { h: 'نسبة الحضور', w: 11, fmt: XF.pct },
           { h: 'أيام الحضور', w: 11, total: true, fmt: XF.int }, { h: 'أيام الغياب', w: 11, total: !d.siteId, fmt: XF.int }, { h: 'إجازات', w: 10, total: !d.siteId, fmt: XF.int },
           { h: 'مأموريات', w: 11, total: !d.siteId, fmt: XF.int }, { h: 'مرات التأخير', w: 11, total: true, fmt: XF.int }, { h: 'دقائق التأخير', w: 12, total: true, fmt: XF.int },
           { h: 'ساعات العمل', w: 12, total: true, fmt: XF.hours }, { h: 'ساعات الإضافي', w: 12, total: true, fmt: XF.hours }, { h: 'بدون انصراف', w: 11, total: true, fmt: XF.int }],
@@ -5080,7 +5416,7 @@ function exportExcel(d) {
       },
       {
         name: 'السجل التفصيلي', title: 'سجل الحضور والانصراف', period, freeze: 0,
-        columns: [{ h: 'التاريخ', w: 13, fmt: XF.date }, { h: 'اليوم', w: 11 }, { h: 'الكود', w: 10 }, { h: 'اسم الموظف', w: 24, align: 'right' }, { h: 'الموقع', w: 20, align: 'right' },
+        columns: [{ h: 'التاريخ', w: 13, fmt: XF.date }, { h: 'اليوم', w: 11 }, { h: 'الرمز', w: 10 }, { h: 'اسم الموظف', w: 24, align: 'right' }, { h: 'الموقع', w: 20, align: 'right' },
           { h: 'الحضور', w: 10 }, { h: 'الانصراف', w: 10 }, { h: 'المدة بالساعات', w: 12, fmt: XF.hours, total: true }, { h: 'دقائق التأخير', w: 11, fmt: XF.int, total: true },
           { h: 'المسافة من الموقع (م)', w: 13, fmt: XF.int }, { h: 'ملاحظات', w: 28, align: 'right' }],
         rows: d.rows.map((r) => [xDate(r.date), weekdayOfKey(r.date), r.code, r.name, r.siteName, fmtTime24(r.checkInAt), r.checkOutAt ? fmtTime24(r.checkOutAt) : 'لم يسجل',
@@ -5093,28 +5429,12 @@ function exportExcel(d) {
 
 /* ---------------- print / PDF ---------------- */
 
-const PRINT_CSS = `@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:13px/1.5 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#111b2c;margin:0}
-header{display:flex;align-items:center;gap:18px;border-bottom:4px solid ${BRAND.colors.accent};padding-bottom:10px;margin-bottom:12px}header img{height:58px}
-h1{font-size:22px;margin:0;color:${BRAND.colors.dark}}h2{font-size:15px;margin:16px 0 6px;color:${BRAND.colors.dark};break-after:avoid}.mut{color:#54607a}
-.k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.k div{border:1px solid #cbd5e6;border-radius:8px;padding:8px 10px}.k b{display:block;font-size:19px;color:${BRAND.colors.dark}}
-table{width:100%;border-collapse:collapse;font-size:12px}thead{display:table-header-group}tr{break-inside:avoid}th{background:${BRAND.colors.dark};color:#fff;font-weight:600}
-th,td{border:1px solid #cbd5e6;padding:5px 6px;text-align:center}td.r{text-align:right}tbody tr:nth-child(even) td{background:#f2f5fa}
-table.g{font-size:10px}table.g th,table.g td{padding:3px 1px}table.g td.r{padding-inline:5px;white-space:nowrap}
-td.ok{background:#e7f6ec!important;color:#15803d}td.warn{background:#fdebdb!important;color:#9a4a00;font-weight:700}td.bad{background:#fde8e8!important;color:#b3261e;font-weight:700}td.info{background:#e8f1fb!important;color:#1d5fa8}td.off{background:#edeff3!important}
-.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:34px;text-align:center;break-inside:avoid}.sig div{border-top:1px dotted #54607a;padding-top:6px}
-.new{break-before:page}footer{margin-top:14px;font-size:10.5px;color:#54607a}`;
-
 function printReport(d) {
-  const w = window.open('', '_blank');
-  if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
   const t = d.totals;
-  const company = getState().settings.companyName || BRAND.company;
-  const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
   const chunks = [];
   for (let i = 0; i < d.days.length; i += 31) chunks.push([i, d.days.slice(i, i + 31)]);
   const one = d.uid && d.people[0];
-  const byDay = one ? `<h2>الحضور يوم بيوم</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th><th>ساعات العمل</th><th>التأخير</th></tr></thead><tbody>${d.days.map((k, i) => {
+  const byDay = one ? `<h2>الحضور يومًا بيوم</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th><th>ساعات العمل</th><th>التأخير</th></tr></thead><tbody>${d.days.map((k, i) => {
     const c = one.cells[i];
     if (c.kind === 'none') return '';
     const out = c.att?.at(-1).checkOutAt;
@@ -5123,21 +5443,15 @@ function printReport(d) {
   }).join('')}</tbody></table>` : `<h2 class="new">كشف الأيام</h2><p class="mut">${['ontime', 'late', 'absent', 'leave', 'mission'].map((k) => `${DAY[k].c} = ${DAY[k].label}`).join('، ')}، والرمادي عطلة.</p>${chunks.map(([at, ks]) =>
     `<table class="g" style="margin-bottom:10px"><thead><tr><th>الموظف</th>${ks.map((k) => `<th>${Number(k.slice(8))}<br>${Number(k.slice(5, 7))}</th>`).join('')}</tr></thead><tbody>${d.people.map((p) =>
       `<tr><td class="r">${esc(p.name)}</td>${p.cells.slice(at, at + 31).map((c) => `<td class="${DAY[c.kind].tone}">${DAY[c.kind].c}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}`;
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الحضور والانصراف ${d.from} ${d.to}</title><style>${PRINT_CSS}</style></head><body>
-    <header><img src="${esc(logo)}" alt=""><div><h1>${one ? `تقرير حضور: ${esc(one.name)}` : 'تقرير الحضور والانصراف'}</h1><div class="mut">${esc(company)}، ${esc(periodText(d))}</div></div></header>
-    <div class="k"><div>نسبة الحضور<b>${pct(t.rate)}</b></div><div>أيام الغياب<b>${t.absent ?? '—'}</b></div><div>إجمالي التأخير<b>${fmtDuration(t.lateMinutes)}</b></div>
-      <div>ساعات العمل<b>${hours(t.totalMinutes).toFixed(1)}</b></div><div>ساعات الإضافي<b>${hours(t.overtimeMinutes).toFixed(1)}</b></div></div>
-    <h2>ملخص الموظفين</h2><table><thead><tr><th>م</th><th>الكود</th><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th><th>ساعات العمل</th><th>إضافي</th></tr></thead><tbody>
+  printDoc({
+    file: `تقرير الحضور والانصراف ${d.from} ${d.to}`, title: one ? `تقرير حضور: ${one.name}` : 'تقرير الحضور والانصراف', sub: periodText(d), landscape: true, sign: SIGN,
+    kpis: [['نسبة الحضور', pct(t.rate)], ['أيام الغياب', t.absent ?? '—'], ['إجمالي التأخير', fmtDuration(t.lateMinutes)], ['ساعات العمل', hours(t.totalMinutes).toFixed(1)], ['ساعات العمل الإضافي', hours(t.overtimeMinutes).toFixed(1)]],
+    body: `    <h2>ملخص الموظفين</h2><table><thead><tr><th>م</th><th>الرمز</th><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th><th>ساعات العمل</th><th>إضافي</th></tr></thead><tbody>
       ${d.people.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.code)}</td><td class="r">${esc(p.name)}</td><td>${pct(p.rate)}</td><td>${p.sum.presentDays}</td><td class="${p.sum.absent ? 'bad' : ''}">${p.sum.absent ?? '—'}</td>
         <td>${d.siteId ? '—' : p.sum.paidLeave + p.sum.unpaid}</td><td>${d.siteId ? '—' : p.sum.missionDays}</td><td class="${p.sum.lateDays ? 'warn' : ''}">${p.sum.lateDays}</td><td>${p.sum.lateMinutes ? fmtDuration(p.sum.lateMinutes) : '—'}</td>
         <td>${hours(p.sum.totalMinutes).toFixed(1)}</td><td>${hours(p.sum.overtimeMinutes).toFixed(1)}</td></tr>`).join('')}</tbody></table>
-    ${byDay}
-    <div class="sig">${SIGN.map((x) => `<div>${x}</div>`).join('')}</div><footer>${esc(BRAND.product)}، طُبع يوم ${todayKey()}</footer></body></html>`);
-  w.document.close();
-  const go = () => setTimeout(() => w.print(), 300);
-  const img = w.document.querySelector('img');
-  if (img.complete) go();
-  else img.onload = img.onerror = go;
+    ${byDay}`,
+  });
 }
 
 return { render, build, exportExcel, printReport };
@@ -5382,7 +5696,7 @@ function payslip(l, month) {
       <div class="slip" id="slip">
         <div class="slip-h"><img src="${BRAND.logoFull}" alt="" /><div><b>${esc(company)}</b><div class="muted small">قسيمة راتب ${monthLabel(month)}</div></div></div>
         <dl class="facts">
-          <div><dt>الاسم</dt><dd>${esc(e.name)}</dd></div><div><dt>الكود</dt><dd class="ltr">${esc(e.code)}</dd></div>
+          <div><dt>الاسم</dt><dd>${esc(e.name)}</dd></div><div><dt>الرمز</dt><dd class="ltr">${esc(e.code)}</dd></div>
           <div><dt>الوظيفة</dt><dd>${esc(hr.jobTitle || '—')}</dd></div><div><dt>تاريخ التعيين</dt><dd class="ltr">${esc(hr.hireDate || '—')}</dd></div>
           <div><dt>أيام الحضور</dt><dd>${att.presentDays} من ${att.workdays} يوم عمل</dd></div><div><dt>ساعات الإضافي</dt><dd>${fmt(p.otHours)}</dd></div>
         </dl>
@@ -5471,7 +5785,7 @@ function exportBank(lines, month) {
   if (!pay.length) return toast('لا توجد رواتب في هذا الشهر.', 'bad');
   const missing = pay.filter((l) => !l.hr.bankAccount);
   const run = () => {
-    const rows = pay.map(({ e, hr, p }) => ({ 'الكود': e.code, 'اسم الموظف': e.name, 'رقم الحساب / IBAN': hr.bankAccount || 'غير مسجل', 'صافي الراتب': p.net, 'البيان': `راتب ${monthLabel(month)}` }));
+    const rows = pay.map(({ e, hr, p }) => ({ 'الرمز': e.code, 'اسم الموظف': e.name, 'رقم الحساب / IBAN': hr.bankAccount || 'غير مسجل', 'صافي الراتب': p.net, 'البيان': `راتب ${monthLabel(month)}` }));
     return exportBook({
       file: `تحويل رواتب ${month}`,
       sheets: [{
@@ -5496,7 +5810,7 @@ function exportBank(lines, month) {
 function exportExcel(lines, month) {
   if (!lines.length) return;
   const rows = lines.map(({ e, hr, p, adj }) => ({
-    'الكود': e.code, 'الاسم': e.name, 'الوظيفة': hr.jobTitle || '', 'الإدارة': hr.department || '', 'القسم': hr.section || '', 'الأساسي': p.basic, 'البدلات': p.allowances,
+    'الرمز': e.code, 'الاسم': e.name, 'الوظيفة': hr.jobTitle || '', 'الإدارة': hr.department || '', 'القسم': hr.section || '', 'الأساسي': p.basic, 'البدلات': p.allowances,
     'أيام الاستحقاق': p.payDays, 'المستحق': p.earned, 'ساعات إضافية': p.otHours, 'قيمة الإضافي': p.otPay, 'مكافأة': p.bonus,
     'إجمالي المستحقات': p.gross, 'أيام الغياب': p.absent, 'خصم الغياب': p.absenceDed, 'أيام بدون أجر': p.unpaid,
     'خصم بدون أجر': p.unpaidDed, 'دقائق التأخير': p.lateMinutes, 'خصم التأخير': p.lateDed, 'أجر الاشتراك': p.insWage,
@@ -5515,7 +5829,7 @@ function exportExcel(lines, month) {
     file: `كشف رواتب ${month}`,
     sheets: [
       { name: 'كشف الرواتب', title: 'كشف الرواتب الشهري', period: monthLabel(month), kpis, sign, landscape: true,
-        ...pick('الكود', 'الاسم', 'الوظيفة', 'الأساسي', 'البدلات', 'قيمة الإضافي', 'مكافأة', 'إجمالي المستحقات', 'خصم الغياب', 'خصم التأخير', 'التأمينات', 'ضريبة كسب العمل', 'سلف', 'خصومات أخرى', 'إجمالي الاستقطاعات', 'الصافي') },
+        ...pick('الرمز', 'الاسم', 'الوظيفة', 'الأساسي', 'البدلات', 'قيمة الإضافي', 'مكافأة', 'إجمالي المستحقات', 'خصم الغياب', 'خصم التأخير', 'التأمينات', 'ضريبة كسب العمل', 'سلف', 'خصومات أخرى', 'إجمالي الاستقطاعات', 'الصافي') },
       { name: 'كل التفاصيل', title: 'تفاصيل حساب الرواتب', period: monthLabel(month), freeze: 2, ...fromObjects(rows, hints) },
     ],
   });
@@ -5556,10 +5870,10 @@ function render(page) {
               <td>${esc(TYPE_LABELS[r.type] || r.type || '')}</td>
               <td>${badge(label, kind)}</td>
               <td class="small">${esc(r.message || '')} ${r.accuracy != null ? `<span class="muted">· دقة ±${Math.round(r.accuracy)} م</span>` : ''}
-                ${mapsLink(r.lat, r.lng, 'الموقع ↗')}</td></tr>`;
+                ${mapsLink(r.lat, r.lng, 'الموقع')}</td></tr>`;
           })
           .join('')}</tbody></table>`
-      : `<div class="empty">لا توجد محاولات مرفوضة 👍</div>`;
+      : `<div class="empty">لا توجد محاولات مرفوضة </div>`;
   };
 
   $('#serious', page).addEventListener('change', (e) => {
@@ -5584,9 +5898,11 @@ return { render };
 
 // ===== js/pages/settings.js =====
 const __m_js_pages_settings = (() => {
-const { fn, fullBackup, isOwner, saveSettings, getChatIds, saveChatIds } = __m_js_api;
+const { TWO_STEP_READY } = __m_js_brand;
+const { fn, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, fullBackup, isOwner, saveSettings, getChatIds, saveChatIds } = __m_js_api;
 const { getState, subscribe, refresh } = __m_js_store;
-const { esc, $, WEEKDAYS, parseHHMM, toast, withBusy, icon, todayKey } = __m_js_ui;
+const { esc, $, modal, WEEKDAYS, parseHHMM, toast, withBusy, icon, todayKey } = __m_js_ui;
+
 
 
 
@@ -5600,9 +5916,13 @@ function render(page) {
       <div class="card-h"><h3>الإجازات الرسمية</h3></div>
       <div class="card-b" id="hol"></div>
     </section>
+    ${TWO_STEP_READY && isOwner() ? `<section class="card">
+      <div class="card-h"><h3>رمز الدخول لحسابك</h3></div>
+      <div class="card-b" id="twoStep"></div>
+    </section>` : ''}
     ${isOwner() ? `<section class="card">
       <div class="card-h"><h3>نسخة احتياطية</h3></div>
-      <div class="card-b"><p class="muted" style="margin-top:0">ملف واحد فيه كل بيانات الموظفين والحضور والرواتب. الصور والمستندات المرفوعة مش جزء منه. الملف سرّي، احفظه في مكان آمن.</p>
+      <div class="card-b"><p class="muted" style="margin-top:0">ملف واحد يضم جميع بيانات الموظفين والحضور والرواتب. لا يشمل الملف الصور والمستندات المرفوعة. الملف سرّي، فاحفظه في مكان آمن.</p>
         <button class="btn primary" id="backup">${icon('download')} تنزيل نسخة احتياطية</button></div>
     </section>` : ''}
     <section class="card">
@@ -5631,13 +5951,13 @@ function render(page) {
       <div class="grid-3">
         <div class="field"><label>أقصى خطأ مسموح في تحديد الموقع (متر)</label><input class="input ltr" type="number" min="10" max="200" name="maxAccuracy" value="${esc(s.maxAccuracy)}" />
           <span class="hint">القيمة المناسبة 50. إذا واجه الموظفون صعوبة في الأماكن المغلقة فزِدها إلى 75.</span></div>
-        <div class="field"><label>تنبيه "لم يسجلوا حضور" الساعة</label><input class="input ltr" type="time" name="missedAlertTime" value="${esc(s.missedAlertTime)}" /></div>
+        <div class="field"><label>تنبيه "لم يسجّلوا الحضور" الساعة</label><input class="input ltr" type="time" name="missedAlertTime" value="${esc(s.missedAlertTime)}" /></div>
         <div class="field"><label>ملخص اليوم الساعة</label><input class="input ltr" type="time" name="dailySummaryTime" value="${esc(s.dailySummaryTime)}" /></div>
       </div>
-      <div class="field"><label class="switch"><input type="checkbox" name="selfieRequired" ${s.selfieRequired ? 'checked' : ''}/> السيلفي إجباري مع كل تسجيل (موصى به)</label></div>
+      <div class="field"><label class="switch"><input type="checkbox" name="selfieRequired" ${s.selfieRequired ? 'checked' : ''}/> الصورة الشخصية إلزامية مع كل تسجيل (موصى به)</label></div>
       <div class="field"><label class="switch"><input type="checkbox" name="allowDeviceAuth" ${s.allowDeviceAuth !== false ? 'checked' : ''}/> السماح ببصمة الهاتف أو رمز قفله بديلًا إذا تعذّر التقاط الصورة</label>
         <span class="hint">يظهر للموظف زر «التسجيل ببصمة الهاتف» فقط عند فشل الكاميرا، ويصلك تنبيه على تليجرام ويُميَّز التسجيل في التقارير.</span></div>
-      <div class="field"><label>الاحتفاظ بصور السيلفي (يوم)</label><input class="input ltr" type="number" min="7" max="3650" name="selfieRetentionDays" value="${esc(s.selfieRetentionDays)}" style="max-width:200px" />
+      <div class="field"><label>مدة الاحتفاظ بالصور الشخصية (بالأيام)</label><input class="input ltr" type="number" min="7" max="3650" name="selfieRetentionDays" value="${esc(s.selfieRetentionDays)}" style="max-width:200px" />
         <span class="hint">تُحذف الصور الأقدم تلقائيًا للحفاظ على مساحة التخزين. القيمة المناسبة 90 يومًا.</span></div>
       <div class="field"><label class="switch"><input type="checkbox" name="allowCheckoutOutside" ${s.allowCheckoutOutside ? 'checked' : ''}/> السماح بالانصراف من خارج الموقع (يُميَّز في التقارير ويصلك إشعار)</label></div>
       <div class="form-error" data-error></div>
@@ -5726,6 +6046,48 @@ function render(page) {
     }).catch((err) => toast(err.message, 'bad'))
   );
 
+  // ---- Login code ----
+  const two = $('#twoStep', page);
+  const drawTwo = async () => {
+    const factor = await loginCodeFactor();
+    two.innerHTML = factor
+      ? `<p style="margin-top:0"><b>مفعّل.</b> الدخول يحتاج كلمة المرور والرمز.</p><button class="btn" id="twoOff">إيقاف الرمز</button>`
+      : `<p class="muted" style="margin-top:0">حماية إضافية: بعد كلمة المرور يُطلب رمز من هاتفك، فلا يدخل أحد حتى إن عرف كلمة المرور. تحتاج تطبيق Google Authenticator (مجاني).</p><button class="btn primary" id="twoOn">تفعيل الرمز</button>`;
+  };
+  if (two) {
+    drawTwo().catch((err) => (two.textContent = err.message));
+    two.addEventListener('click', async (e) => {
+      if (e.target.closest('#twoOn')) {
+        let f;
+        try { f = await withBusy(e.target.closest('button'), startLoginCode); } catch (err) { return toast(err.message, 'bad'); }
+        modal({
+          title: 'تفعيل رمز الدخول',
+          submitLabel: 'تفعيل',
+          body: `<ol style="line-height:2;padding-inline-start:18px;margin-top:0"><li>افتح Google Authenticator على هاتفك واضغط +.</li><li>صوّر هذا المربع.</li><li>اكتب الرمز الذي يظهر لك.</li></ol>
+            <img src="${esc(f.totp.qr_code)}" alt="مربع الرمز" width="180" height="180" style="display:block;margin:0 auto 10px;background:#fff" />
+            <div class="notice small" style="margin-bottom:12px">احتفظ بهذا المفتاح في مكان آمن لاستعماله إذا فُقد الهاتف: <code class="k ltr">${esc(f.totp.secret)}</code></div>
+            <div class="field"><label>الرمز</label><input class="input ltr" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></div>`,
+          onSubmit: async (form) => {
+            await checkLoginCode(f.id, form.elements.code.value.trim());
+            toast('تم تفعيل رمز الدخول', 'ok');
+            await drawTwo();
+          },
+        });
+      }
+      if (e.target.closest('#twoOff')) {
+        modal({
+          title: 'إيقاف رمز الدخول؟', danger: true, submitLabel: 'إيقاف', body: 'سيصبح الدخول بكلمة المرور فقط.',
+          onSubmit: async () => {
+            const factor = await loginCodeFactor();
+            if (factor) await stopLoginCode(factor.id);
+            toast('تم إيقاف رمز الدخول', 'ok');
+            await drawTwo();
+          },
+        });
+      }
+    });
+  }
+
   // ---- Telegram ----
   const tg = $('#tg', page);
   tg.innerHTML = `
@@ -5762,7 +6124,7 @@ function render(page) {
       const { results } = await fn('telegramTest');
       const failed = results.filter((r) => !r.ok);
       if (failed.length) toast(`فشل الإرسال إلى ${failed.map((f) => f.chatId).join(', ')}: ${failed[0].error}`, 'bad');
-      else toast('تم إرسال الرسالة التجريبية ✅', 'ok');
+      else toast('تم إرسال الرسالة التجريبية ', 'ok');
     }).catch((err) => toast(err.message, 'bad'))
   );
   $('#discover', page).addEventListener('click', (e) =>
@@ -5824,14 +6186,14 @@ const FIELDS = {
   improvements: 'نقاط التحسين', recommendation: 'التوصية', scope_type: 'النطاق', scope_value: 'اسم النطاق', description: 'الوصف', weight: 'الوزن', sort: 'الترتيب', active: 'نشط',
   candidate_name: 'المتقدم', interview_date: 'تاريخ المقابلة', interviewer: 'من قابله', status: 'الموقف', reject_reason: 'سبب الرفض', offered_salary: 'الراتب المعروض',
   expected_salary: 'الراتب المتوقع', contact_result: 'نتيجة التواصل', rating: 'تقييم المقابلة', address: 'العنوان', lat: 'خط العرض', lng: 'خط الطول', radius: 'نصف القطر (متر)',
-  code: 'الكود', approve: 'القرار المقترح', destLat: 'خط العرض', destLng: 'خط الطول', destRadius: 'نصف القطر (متر)', destination: 'الجهة', date: 'التاريخ',
+  code: 'الرمز', approve: 'القرار المقترح', destLat: 'خط العرض', destLng: 'خط الطول', destRadius: 'نصف القطر (متر)', destination: 'الجهة', date: 'التاريخ',
   type: 'نوع الطلب', leave_kind: 'نوع الإجازة', perm_kind: 'نوع الإذن', perm_date: 'يوم الإذن', minutes: 'الدقائق',
 };
 const SKIP = new Set(['id', 'uid', 'created_at', 'updated_at', 'requested_at', 'decided_at', 'decision_note', 'amount']);
 const STATUS = { pending: ['بانتظار المراجعة', 'warn'], approved: ['تمت الموافقة', 'ok'], rejected: ['مرفوض', 'bad'], cancelled: ['ألغاه صاحبه', ''] };
 const OPS = { insert: 'إضافة', update: 'تعديل', delete: 'حذف', fn: 'إجراء' };
 const SCOPES = { all: 'كل الموظفين', department: 'إدارة', job: 'وظيفة' };
-const REQ = { leave: 'إجازة', permission: 'إذن', late: 'تأخير صباحي', early: 'انصراف مبكر' };
+const REQ = { leave: 'إجازة', permission: 'إذن', late: 'تأخر عن الحضور', early: 'انصراف مبكر' };
 
 function show(k, v, target) {
   if (v === null || v === undefined || v === '') return '—';
@@ -5893,11 +6255,11 @@ function render(page) {
         <div class="row">${owner ? `<button class="btn primary" data-ok="${esc(c.id)}">${icon('check')} موافقة وتنفيذ</button>
           <button class="btn danger" data-no="${esc(c.id)}">${icon('x')} رفض</button>`
           : `<button class="btn" data-cancel="${esc(c.id)}">إلغاء الطلب</button>`}</div></div>`).join('')}</div>`
-      : `<div class="empty">${owner ? 'لا توجد تعديلات بانتظار موافقتك 👍' : 'لا توجد تعديلات بانتظار المراجعة.'}</div>`;
+      : `<div class="empty">${owner ? 'لا توجد تعديلات بانتظار موافقتك ' : 'لا توجد تعديلات بانتظار المراجعة.'}</div>`;
     $('#log', page).innerHTML = done.length ? `<table class="t"><thead><tr><th>التاريخ</th>${owner ? '<th>المستخدم</th>' : ''}<th>التعديل</th><th>النتيجة</th><th></th></tr></thead><tbody>
       ${done.map((c) => `<tr><td class="num">${fmtDateTime(c.decidedAt)}</td>${owner ? `<td>${esc(c.author)}</td>` : ''}
         <td>${esc(OPS[c.op])}: ${esc(c.label)}${subject(c) && !c.label.includes(subject(c)) ? ` — ${esc(subject(c))}` : ''}</td>
-        <td>${badge(...(STATUS[c.status] || [c.status, '']))}${c.decisionNote ? `<div class="muted small">💬 ${esc(c.decisionNote)}</div>` : ''}</td>
+        <td>${badge(...(STATUS[c.status] || [c.status, '']))}${c.decisionNote ? `<div class="muted small">الرد: ${esc(c.decisionNote)}</div>` : ''}</td>
         <td class="actions"><button class="btn sm" data-view="${esc(c.id)}">التفاصيل</button></td></tr>`).join('')}</tbody></table>`
       : '<div class="empty">لا يوجد سجل بعد.</div>';
   };
@@ -5927,8 +6289,8 @@ function render(page) {
       modal({
         title: `إضافة موظف — ${c.payload.name}`,
         submitLabel: 'موافقة وإنشاء الحساب',
-        body: `<p style="margin-top:0">الكود: <b class="ltr">${esc(c.payload.code)}</b></p><div class="field"><label>كلمة المرور للتطبيق</label>
-          <input class="input ltr" name="password" value="${genPassword()}" /><span class="hint">انسخها الآن وأرسلها إلى الموظف مع الكود.</span></div>`,
+        body: `<p style="margin-top:0">الرمز: <b class="ltr">${esc(c.payload.code)}</b></p><div class="field"><label>كلمة المرور للتطبيق</label>
+          <input class="input ltr" name="password" value="${genPassword()}" /><span class="hint">انسخها الآن وأرسلها إلى الموظف مع الرمز.</span></div>`,
         onSubmit: async (f) => {
           const out = await fn('decideChange', { id: c.id, approve: true, password: f.password.value });
           toast(out?.warning || 'تم إنشاء الحساب', out?.warning ? 'bad' : 'ok');
@@ -6019,7 +6381,7 @@ const permFields = (perms) => `<table class="t"><thead><tr><th>القسم</th><t
   <td>${label}</td><td><select class="input sm" name="p_${k}"><option value="">مخفي</option>
     <option value="view" ${perms[k] === 'view' ? 'selected' : ''}>مشاهدة فقط</option>
     ${edit ? `<option value="edit" ${perms[k] === 'edit' ? 'selected' : ''}>تعديل بمراجعتك</option>` : ''}</select></td></tr>`).join('')}</tbody></table>
-  <p class="muted small">مهامي والإعدادات وصور السيلفي وكلمات المرور لك وحدك دائمًا.</p>`;
+  <p class="muted small">مهامي والإعدادات والصور الشخصية وكلمات المرور لك وحدك دائمًا.</p>`;
 const readPerms = (f) => Object.fromEntries(SECTIONS.map(([k]) => [k, f[`p_${k}`].value]).filter(([, v]) => v));
 
 function render(page) {
@@ -6099,8 +6461,8 @@ return { render };
 
 // ===== js/app.js =====
 {
-const { configured, fn, access, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
-const { esc, icon, toast, modal, $ } = __m_js_ui;
+const { configured, fn, access, needsLoginCode, loginCodeFactor, checkLoginCode, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
+const { esc, icon, avatar, toast, modal, $ } = __m_js_ui;
 const { BRAND, applyBrand } = __m_js_brand;
 const { startStore, stopStore, getState, subscribe } = __m_js_store;
 const today = __m_js_pages_today;
@@ -6138,10 +6500,10 @@ const team = __m_js_pages_team;
 
 
 const ROUTES = {
-  tasks: { title: 'مهامي', icon: 'check', page: tasks },
+  tasks: { title: 'مهامي', icon: 'list', page: tasks },
   today: { title: 'لوحة اليوم', icon: 'today', page: today, section: 'attendance' },
   sites: { title: 'المواقع', icon: 'site', page: sites, section: 'sites' },
-  engineers: { title: 'الموظفين', icon: 'users', page: engineers, section: 'employees' },
+  engineers: { title: 'الموظفون', icon: 'users', page: engineers, section: 'employees' },
   missions: { title: 'المأموريات', icon: 'car', page: missions, section: 'missions' },
   requests: { title: 'الطلبات', icon: 'inbox', page: requests, section: 'requests' },
   reports: { title: 'التقارير', icon: 'report', page: reports, section: 'attendance' },
@@ -6154,6 +6516,13 @@ const ROUTES = {
   team: { title: 'المستخدمون والصلاحيات', icon: 'key', page: team },
   settings: { title: 'الإعدادات', icon: 'settings', page: settings },
 };
+// The side menu, in groups.
+const NAV = [
+  ['', ['today', 'tasks', 'approvals']],
+  ['الحضور والعمل', ['reports', 'missions', 'requests', 'sites']],
+  ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment']],
+  ['النظام', ['security', 'team', 'settings']],
+];
 // Sections without `section` belong to the owner only. (The database enforces this too.)
 const allowed = (r) => isOwner() || r.everyone === true || (!!r.section && canView(r.section));
 const titleOf = (r) => (isOwner() ? r.title : r.staffTitle || r.title);
@@ -6236,6 +6605,39 @@ function renderLogin() {
   });
 }
 
+function renderLoginCode(user) {
+  root.className = '';
+  root.innerHTML = `
+    <div class="auth-wrap"><form class="auth-card" id="codeForm" novalidate>
+      <img class="auth-logo" src="${BRAND.logoFull}" alt="${esc(BRAND.company)}" />
+      <h1>رمز الدخول</h1>
+      <p>اكتب الرمز المكوّن من 6 أرقام من تطبيق الرموز على هاتفك.</p>
+      <div class="field"><label for="code">الرمز</label>
+        <input class="input ltr" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required /></div>
+      <div class="form-error" id="err"></div>
+      <button class="btn primary block" type="submit">دخول</button>
+      <button class="btn block" type="button" id="out" style="margin-top:10px">تسجيل خروج</button>
+    </form></div>`;
+  $('#code').focus();
+  $('#out').addEventListener('click', () => signOut());
+  $('#codeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.currentTarget.querySelector('[type=submit]');
+    $('#err').textContent = '';
+    btn.disabled = true;
+    try {
+      const factor = await loginCodeFactor();
+      if (!factor) throw new Error('تعذّر التحقق. سجّل الخروج وادخل مرة أخرى.');
+      await checkLoginCode(factor.id, $('#code').value.trim());
+      bootedFor = null;
+      await boot(user);
+    } catch (err) {
+      if ($('#err')) $('#err').textContent = err.message;
+      btn.disabled = false;
+    }
+  });
+}
+
 function renderNotAdmin(user) {
   root.className = '';
   root.innerHTML = `
@@ -6270,23 +6672,26 @@ function renderShell(user) {
       <aside class="sidebar">
         <div class="brand">${brandMark}<div><b class="ltr">${esc(BRAND.product)}</b><span id="companyName"></span></div></div>
         <nav class="nav">
-          ${Object.entries(ROUTES)
-            .filter(([, r]) => !r.hidden && allowed(r))
-            .map(([k, r]) => `<a href="#/${k}" data-route="${k}">${icon(r.icon)}<span>${titleOf(r)}</span>${k === 'missions' || k === 'requests' || k === 'approvals' ? `<b class="count" id="${k}Count"></b>` : ''}</a>`)
-            .join('')}
+          ${NAV.map(([label, keys]) => {
+            const items = keys.map((k) => [k, ROUTES[k]]).filter(([, r]) => allowed(r));
+            return !items.length ? '' : (label ? `<div class="nav-group">${label}</div>` : '') + items.map(([k, r]) => `<a href="#/${k}" data-route="${k}">${icon(r.icon)}<span>${titleOf(r)}</span>${k === 'missions' || k === 'requests' || k === 'approvals' ? `<b class="count" id="${k}Count"></b>` : ''}</a>`).join('');
+          }).join('')}
         </nav>
         <div class="foot">جميع الأوقات بتوقيت القاهرة</div>
       </aside>
       <div class="main">
         <header class="topbar">
-          <h2 id="pageTitle"></h2>
-          <div class="who"><span class="ltr">${esc(isOwner() ? user.email || '' : access.name)}</span>
+          <div class="titles"><button class="btn ghost" id="menu" aria-label="القائمة">${icon('menu')}</button><h2 id="pageTitle"></h2></div>
+          <div class="who"><div class="me">${avatar(isOwner() ? (user.email || '').toUpperCase() : access.name)}<span class="ltr">${esc(isOwner() ? user.email || '' : access.name)}</span></div>
             <button class="btn sm" id="logout">${icon('logout')} خروج</button></div>
         </header>
         <main class="content" id="page"></main>
       </div>
+      <div class="scrim" id="scrim"></div>
     </div>`;
   $('#logout').addEventListener('click', () => signOut());
+  $('#menu').addEventListener('click', () => document.body.classList.add('nav-open'));
+  $('#scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
   const setCompany = () => {
     const el = $('#companyName');
     if (el) el.textContent = getState().settings.companyName || '';
@@ -6307,6 +6712,7 @@ function route() {
     location.replace(`#/${first[0]}`);
     return;
   }
+  document.body.classList.remove('nav-open');
   document.body.dataset.page = key;
   document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.route === (r.parent || key)));
   $('#pageTitle').textContent = titleOf(r);
@@ -6340,6 +6746,7 @@ function authError(err) {
 async function boot(user) {
   if (bootedFor === user.id) return; // token refreshes fire auth events too
   bootedFor = user.id;
+  if (await needsLoginCode()) return renderLoginCode(user);
   if (!(await loadAccess(user.id))) {
     currentUser = null;
     return renderNotAdmin(user);
