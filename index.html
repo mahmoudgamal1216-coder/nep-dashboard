@@ -2,12 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7HEMvrLLJndxHTv8vUrrICiKr+oJODnMAsyaxoyooFs=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ajj78kFkdZ6GOJD1p2IwCidfmPXqyCnVzRE8CbaIqvo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#0a2553" />
+  <meta name="apple-mobile-web-app-title" content="MGS HR" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1976,8 +1980,8 @@ const LEAVE_KINDS = {
 };
 
 /**
- * Yearly annual-leave entitlement (Egyptian labour law): nothing before 6 months of service,
- * 15 days in the first year, 21 days after, 30 days after 10 years of service or from age 50.
+ * Yearly annual-leave entitlement. Company rules (section 5): nothing before 6 full months of service, then 21 days
+ * (6 of them casual). The labour law's 30 days after 10 years of service or from age 50 still apply.
  */
 function leaveEntitlement(hr, today) {
   if (hr?.leaveDaysOverride != null && hr.leaveDaysOverride !== '') return Number(hr.leaveDaysOverride);
@@ -1986,9 +1990,16 @@ function leaveEntitlement(hr, today) {
   if (s.totalMonths < 6) return 0;
   const age = hr.birthDate ? serviceLength(hr.birthDate, today).years : 0;
   if (s.years >= 10 || age >= 50) return 30;
-  if (s.years < 1) return 15;
   return 21;
 }
+
+/** Company rules: 6 casual days a year (inside the 21), and at most one leave day (casual or annual) a month. */
+const CASUAL_MAX = 6;
+const LEAVE_DAYS_PER_MONTH = 1;
+/** Leave days of an employee in the month of `key` (approved leaves already in the list). */
+const leaveDaysInMonth = (leaves, key, kinds = ['annual', 'casual']) =>
+  leaves.filter((l) => kinds.includes(l.kind) && l.startDate.slice(0, 7) <= key.slice(0, 7) && l.endDate.slice(0, 7) >= key.slice(0, 7))
+    .reduce((a, l) => a + Number(l.days || 0), 0);
 
 /** Leave balance for the calendar year of `today`. */
 function leaveBalance(hr, leaves, today) {
@@ -1998,7 +2009,7 @@ function leaveBalance(hr, leaves, today) {
   const inYear = leaves.filter((l) => l.startDate.slice(0, 4) === year);
   const used = inYear.filter((l) => LEAVE_KINDS[l.kind]?.fromBalance).reduce((a, l) => a + Number(l.days || 0), 0);
   const casual = inYear.filter((l) => l.kind === 'casual').reduce((a, l) => a + Number(l.days || 0), 0);
-  return { year, entitlement, opening, used, casual, remaining: round2(entitlement + opening - used) };
+  return { year, entitlement, opening, used, casual, casualLeft: Math.max(0, CASUAL_MAX - casual), remaining: round2(entitlement + opening - used) };
 }
 
 // Official holidays (settings.holidays), kept current by store.js.
@@ -2365,7 +2376,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, CASUAL_MAX, LEAVE_DAYS_PER_MONTH, leaveDaysInMonth, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -3263,7 +3274,7 @@ function render(page) {
             ${bx('المستخدَم (اعتيادية + عارضة)', bal.used)}
             ${bx('المتبقي', bal.remaining, bal.remaining < 0 ? 'bad' : 'ok')}
           </div>
-          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب قانون العمل: لا رصيد قبل 6 أشهر، و15 يومًا في السنة الأولى، و21 يومًا بعدها، و30 يومًا بعد 10 سنوات خدمة أو بلوغ 50 عامًا.'} العارضة تُخصم من الرصيد السنوي (المستخدَم منها هذا العام: ${fmtNum(bal.casual)} يوم).</p>
+          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب لائحة الشركة: لا رصيد قبل 6 أشهر كاملة، وبعدها 21 يومًا في السنة (و30 يومًا بعد 10 سنوات خدمة أو بلوغ 50 عامًا بالقانون)، ولا تُرحَّل للسنة الجاية.'} منها 6 أيام عارضة بحد أقصى، ويوم إجازة واحد في الشهر. العارضة المستخدمة هذا العام: ${fmtNum(bal.casual)} من 6 يوم.</p>
         </div>
         <div class="card-b flush table-wrap">${leaveTable(lv)}</div></section>
 
@@ -6205,7 +6216,7 @@ const __m_js_pages_requests = (() => {
 const { fn, listRequests, watch } = __m_js_api;
 const { esc, $, badge, fmtDateTime, icon, modal, toast, todayKey, addDaysKey, REQUEST_STATUS, LEAVE_KINDS } = __m_js_ui;
 const { getState, hrOf, refresh } = __m_js_store;
-const { leaveBalance, workdaysBetween } = __m_js_hr;
+const { leaveBalance, workdaysBetween, leaveDaysInMonth, LEAVE_DAYS_PER_MONTH } = __m_js_hr;
 // الطلبات: leave / permission / advance requests sent by employees from the app.
 // The admin approves or rejects here; approved leaves go to the employee file, advances to the month's payroll.
 
@@ -6255,7 +6266,13 @@ function render(page) {
     if (r.type !== 'leave') return '';
     const st = getState();
     const b = leaveBalance(hrOf(r.uid), st.leaves.filter((l) => l.uid === r.uid), todayKey());
-    return `<div class="ctx">رصيد الإجازات الحالي: <b>${b.remaining}</b> يوم (المستحق ${b.entitlement}، المستخدم ${b.used}، منها عارضة ${b.casual})</div>`;
+    const mine = st.leaves.filter((l) => l.uid === r.uid);
+    const days = Number(r.days || 0) || 1;
+    const warn = [];
+    if (['annual', 'casual'].includes(r.leaveKind) && days > b.remaining) warn.push(`الرصيد مش مكفّي (المتبقي ${b.remaining} يوم)، واللائحة بتخصم اليوم بيوم ونص`);
+    if (r.leaveKind === 'casual' && days > b.casualLeft) warn.push(`العارضة هتعدّي الحد (6 أيام في السنة، فاضل ${b.casualLeft})`);
+    if (['annual', 'casual'].includes(r.leaveKind) && leaveDaysInMonth(mine, r.startDate || todayKey()) + days > LEAVE_DAYS_PER_MONTH) warn.push('اللائحة بتسمح بيوم إجازة واحد بس في الشهر');
+    return `<div class="ctx">رصيد الإجازات الحالي: <b>${b.remaining}</b> يوم (المستحق ${b.entitlement}، المستخدم ${b.used}، منها عارضة ${b.casual} من 6)</div>${warn.map((w) => `<div class="ctx warn-t">⚠ ${w}</div>`).join('')}`;
   };
 
   const draw = () => {
