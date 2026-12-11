@@ -35,6 +35,7 @@ async function start() {
   }
   title.textContent = d.title;
   document.title = `التقديم على وظيفة ${d.title}`;
+  d.company = d.company.replace(/^NEAP\s*—\s*/, '');
   document.getElementById('company').textContent = d.company;
 
   const name = el('input', { required: true, maxLength: 120, autocomplete: 'name' });

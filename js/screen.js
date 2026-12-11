@@ -67,6 +67,8 @@ function measure(c, a, text, cv) {
     const found = !!text && mentions(text, it);
     return { name: it.split('/')[0].trim(), s: found ? 1 : said ? (text ? 0.8 : 0.9) : 0, onlySaid: said && !found && !!text };
   });
+  // some PDFs store Arabic letters without their dots: not finding a word there means nothing
+  if (!Array.isArray(asked) && /[\u066e\u066f\u06a1]/.test(text) && got.some((g) => !g.s)) return { s: null, why: 'لم تُقرأ السيرة بوضوح، راجعها بنفسك' };
   const has = got.filter((g) => g.s);
   const no = got.filter((g) => !g.s);
   const said = got.filter((g) => g.onlySaid);

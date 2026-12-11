@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X9ZyJ9HctjhFSr8psqhjBVFt7C9yz7zPRYEkZhUr9ss=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cs/x+aIRG61h3Mpm56eKWqMiGTPuzSNEGk1Ie6MQsT4=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -6342,6 +6342,8 @@ function measure(c, a, text, cv) {
     const found = !!text && mentions(text, it);
     return { name: it.split('/')[0].trim(), s: found ? 1 : said ? (text ? 0.8 : 0.9) : 0, onlySaid: said && !found && !!text };
   });
+  // some PDFs store Arabic letters without their dots: not finding a word there means nothing
+  if (!Array.isArray(asked) && /[\u066e\u066f\u06a1]/.test(text) && got.some((g) => !g.s)) return { s: null, why: 'لم تُقرأ السيرة بوضوح، راجعها بنفسك' };
   const has = got.filter((g) => g.s);
   const no = got.filter((g) => !g.s);
   const said = got.filter((g) => g.onlySaid);
@@ -6616,7 +6618,7 @@ function mountScreening(page) {
       f.querySelector('[data-copy]').addEventListener('click', () => copy(t.value, 'تم نسخ الرسالة'));
     },
   });
-  const company = () => getState().settings.companyName || 'الشركة';
+  const company = () => (getState().settings.companyName || 'الشركة').replace(/^NEAP\s*—\s*/, '');
   const book = (a) => {
     const job = jobOf(a);
     const saved = JSON.parse(localStorage.getItem('interviewDefaults') || '{}');
