@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-s7yLoGuerybgFEIsn9khpGv79gnjTm+1MuzegJ2NCTk=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cl1ZXvnfV8WZ7rzQaAVB+5PlmkO/7SA4knd5BeOv/gQ=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -2692,42 +2692,36 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&
 const NAVY = BRAND.colors.dark;
 const ORANGE = BRAND.colors.accent;
 
-const css = (landscape, company) => `@page{size:A4${landscape ? ' landscape' : ''};margin:10mm 10mm 14mm;
-  @bottom-right{content:"${company.replace(/["\\]/g, '')}  |  سري، للاستخدام الداخلي";font:8.5px 'IBM Plex Sans Arabic',Arial;color:#6a7591}
-  @bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:8.5px 'IBM Plex Sans Arabic',Arial;color:#6a7591}
-  @bottom-center{content:"${BRAND.product}";font:8px Arial;color:#a3adc2}}
+const css = (landscape, company) => `@page{size:A4${landscape ? ' landscape' : ''};margin:12mm 12mm 14mm;
+  @bottom-right{content:"${company.replace(/["\\]/g, '')}، سري للاستخدام الداخلي";font:8px 'IBM Plex Sans Arabic',Arial;color:#7a849a}
+  @bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:8px 'IBM Plex Sans Arabic',Arial;color:#7a849a}}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:12.5px/1.6 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#141d33;margin:0;font-variant-numeric:tabular-nums}
-h1,h2,.k b{font-family:Alexandria,'IBM Plex Sans Arabic',Tahoma,sans-serif}
-.tb{display:grid;grid-template-columns:auto 1fr auto;border:1.5px solid ${NAVY};border-radius:4px;margin-bottom:14px;overflow:hidden}
-.tb .lg{display:grid;place-items:center;padding:10px 16px;border-inline-end:1.5px solid ${NAVY}}.tb img{height:52px}
-.tb .tt{padding:10px 18px;display:flex;flex-direction:column;justify-content:center}
-.tb .tt small{color:${ORANGE};font-weight:700;font-size:11px}
-h1{font-size:21px;line-height:1.35;margin:1px 0 2px;color:${NAVY}}.tb .tt div{color:#4a5670}
-.tb dl{display:grid;grid-template-columns:auto auto;margin:0;border-inline-start:1.5px solid ${NAVY};font-size:11px;min-width:230px;align-content:stretch}
-.tb dt,.tb dd{margin:0;padding:5px 10px;border-bottom:1px solid #c9d2e3;display:flex;align-items:center}.tb dt{background:#eef2f9;color:#4a5670}.tb dd{font-weight:600;direction:ltr;justify-content:flex-end}
-.tb dt:last-of-type,.tb dd:last-of-type{border-bottom:0}
-.tb .bar{grid-column:1/-1;height:4px;background:linear-gradient(270deg,${ORANGE} 0 22%,${NAVY} 22%)}
-h2{font-size:14.5px;margin:18px 0 8px;color:${NAVY};break-after:avoid;display:flex;align-items:center;gap:8px}
-h2::before{content:"";width:4px;height:15px;background:${ORANGE};border-radius:2px}
+body{font:10.5px/1.55 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#1b2436;margin:0;font-variant-numeric:tabular-nums}
+.tb{display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:1.5px solid ${NAVY};margin-bottom:10px}
+.tb img{height:30px;width:auto}
+.tb .tt{flex:1;min-width:0}
+.tb h1{font:700 14.5px/1.3 'IBM Plex Sans Arabic',Tahoma,sans-serif;margin:0;color:${NAVY}}
+.tb .tt div{color:#5a6580;font-size:9.5px;margin-top:1px}
+.tb dl{display:grid;grid-template-columns:auto auto;gap:0 8px;margin:0;font-size:8.5px;color:#5a6580;text-align:left}
+.tb dt{text-align:right}.tb dd{margin:0;color:#1b2436;direction:ltr;text-align:left}
+h2{font-size:11.5px;margin:12px 0 5px;color:${NAVY};break-after:avoid;font-weight:700}
 .mut{color:#5a6580}
-.k{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #cdd5e4;border-radius:4px;margin-bottom:6px;overflow:hidden}
-.k div{padding:8px 12px;border-inline-start:1px solid #cdd5e4;color:#5a6580;font-size:11px}.k div:first-child{border:0;background:${NAVY};color:#c9d6ef}
-.k b{display:block;font-size:19px;line-height:1.45;color:${NAVY};font-weight:700}.k div:first-child b{color:#fff}
-.chart{display:grid;gap:5px;margin:2px 0 4px}.chart div{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:11.5px}
-.chart u{display:block;height:9px;background:#edf1f7;border-radius:2px;overflow:hidden}.chart i{display:block;height:100%;background:${NAVY};border-radius:2px}
-.chart div:first-child i{background:${ORANGE}}.chart b{font-weight:600}
-table{width:100%;border-collapse:collapse;font-size:11.5px}thead{display:table-header-group}tr{break-inside:avoid}
-th{background:${NAVY};color:#fff;font-weight:600;font-size:11px;line-height:1.35}
-th,td{border:1px solid #d3dae7;padding:5px 7px;text-align:center}td.r{text-align:right}td.r small{display:block;color:#5a6580}
-tbody tr:nth-child(even) td{background:#f5f7fb}td.z{color:#b3bccd}
-tr.tot td{background:#fff4ea!important;font-weight:700;color:${NAVY};border-top:2px solid ${ORANGE}}
-table.g{font-size:10px}table.g th,table.g td{padding:3px 1px}table.g td.r{padding-inline:5px;white-space:nowrap}
-td.ok{background:#e7f6ec!important;color:#15803d}td.warn{background:#fdebdb!important;color:#9a4a00;font-weight:700}td.bad{background:#fde8e8!important;color:#b3261e;font-weight:700}td.info{background:#e8f1fb!important;color:#1d5fa8}td.off{background:#edeff3!important}
-.sig{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:18px;margin-top:30px;break-inside:avoid}
-.sig div{border:1px solid #cdd5e4;border-top:3px solid ${NAVY};border-radius:4px;padding:8px 12px 10px;font-size:11px;color:#5a6580}
-.sig b{display:block;color:${NAVY};font-size:12.5px;margin-bottom:6px}.sig p{margin:9px 0 0;border-bottom:1px dotted #9aa6bd;padding-bottom:2px}
-.new{break-before:page}footer{margin-top:12px;font-size:10px;color:#6a7591}`;
+.k{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #d6dce8;border-radius:3px;margin-bottom:4px}
+.k div{padding:5px 9px;border-inline-start:1px solid #d6dce8;color:#5a6580;font-size:9px}.k div:first-child{border:0}
+.k b{display:block;font-size:13px;line-height:1.4;color:${NAVY};font-weight:700}
+.chart{display:grid;gap:3px;margin:0 0 2px;max-width:560px}.chart div{display:grid;grid-template-columns:120px 1fr 60px;gap:8px;align-items:center;font-size:9.5px}
+.chart u{display:block;height:6px;background:#eef1f6;overflow:hidden}.chart i{display:block;height:100%;background:${NAVY}}
+.chart b{font-weight:600;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:9.5px}thead{display:table-header-group}tr{break-inside:avoid}
+th{background:#e9eef6;color:${NAVY};font-weight:700;border-bottom:1.5px solid ${NAVY}}
+th,td{border:1px solid #dde2ec;padding:3.5px 5px;text-align:center}td.r{text-align:right}td.r small{display:block;color:#5a6580}
+tbody tr:nth-child(even) td{background:#f7f9fc}td.z{color:#b3bccd}
+tr.tot td{background:#eef2f9!important;font-weight:700;color:${NAVY};border-top:1.5px solid ${NAVY}}
+table.g{font-size:8.5px}table.g th,table.g td{padding:2px 1px}table.g td.r{padding-inline:4px;white-space:nowrap}
+td.ok{color:#15803d}td.warn{color:#a24b00;font-weight:700}td.bad{color:#b3261e;font-weight:700}td.info{color:#1d5fa8}td.off{background:#f0f2f5!important;color:#7a849a}
+.sig{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px;margin-top:26px;break-inside:avoid;font-size:9.5px}
+.sig div{text-align:center;color:#5a6580}.sig b{display:block;color:#1b2436;margin-bottom:22px}.sig p{margin:0;border-top:1px solid #9aa6bd;padding-top:3px}
+.new{break-before:page}footer{margin-top:10px;font-size:8px;color:#8a93a8}`;
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -2741,12 +2735,12 @@ function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, s
   const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const meta = [['المرجع', `HR-${todayKey().replace(/-/g, '')}-${hm.replace(':', '')}`], ['تاريخ الإصدار', `${todayKey()}  ${hm}`], ['أعدّه', access.name || '—']];
   w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(String(file || title).replace(/[\u2066-\u2069]/g, ''))}</title><link rel="stylesheet" href="${FONTS}"><style>${css(landscape, company)}</style></head><body>
-    <header class="tb"><div class="lg"><img src="${esc(logo)}" alt=""></div>
-      <div class="tt"><small>${esc(kind)}</small><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div>
-      <dl>${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="bar"></div></header>
+    <header class="tb"><img src="${esc(logo)}" alt="">
+      <div class="tt"><h1>${esc(title)}</h1><div>${esc([company, sub].filter(Boolean).join('، '))}</div></div>
+      <dl>${meta.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></header>
     ${kpis.length ? `<div class="k">${kpis.map(([l, v]) => `<div>${esc(l)}<b>${esc(v)}</b></div>`).join('')}</div>` : ''}
     ${body}
-    ${sign.length ? `<div class="sig">${sign.map((x) => `<div><b>${esc(x)}</b><p>الاسم:</p><p>التوقيع:</p><p>التاريخ:</p></div>`).join('')}</div>` : ''}
+    ${sign.length ? `<div class="sig">${sign.map((x) => `<div><b>${esc(x)}</b><p>الاسم والتوقيع</p></div>`).join('')}</div>` : ''}
     <footer>صادر من ${esc(BRAND.product)}، والأرقام فيه كما كانت وقت إصداره.</footer></body></html>`);
   w.document.close();
   // Print once the logo and the fonts are in (or after 3 seconds at most).
@@ -8197,7 +8191,7 @@ const tableHtml = (d, print) => {
     const tone = v && typeof v === 'object' && !zero ? v.tone : '';
     return print ? `<td class="${tone || (zero ? 'z' : d.columns[i].align === 'right' ? 'r' : '')}">${s}</td>`
       : `<td class="${[num(i) || d.columns[i].fmt === XF.date ? 'num' : '', zero ? 'z' : ''].join(' ').trim()}">${tone && s ? badge(show(raw(v), d.columns[i].fmt), tone === 'off' ? '' : tone) : s}</td>`;
-  }).join('')}</tr>`).join('')}${t ? `<tr class="tot">${t.map((v, i) => `<td class="${i ? 'num' : ''}"><b>${esc(v)}</b></td>`).join('')}</tr>` : ''}</tbody></table>`;
+  }).join('')}</tr>`).join('')}${t ? `<tr class="tot">${t.map((v, i) => `<td class="${i ? 'num' : ''}"><b>${esc(v === '0' ? '—' : v)}</b></td>`).join('')}</tr>` : ''}</tbody></table>`;
 };
 const notesHtml = (d) => (d.notes || []).map((n) => `<p class="mut muted small">${esc(n)}</p>`).join('');
 const sheet = (d) => ({ name: d.name, title: d.title, period: d.period, kpis: d.kpis.map(([l, v, f]) => [l, v ?? '—', f]), notes: d.notes, landscape: d.columns.length > 6, freeze: 1, sign: ['إعداد', 'مراجعة', 'اعتماد'], columns: d.columns,
