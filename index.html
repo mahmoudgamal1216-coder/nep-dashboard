@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dkw85lMtX+Ohwv/Fw/f6GUywNQ4+LUc/qu+mGGBuyN8=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-T7p819wQIzaaLuuqJqDqfVLQPEIvYCklePo0hpK81xo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -783,6 +783,15 @@ table.pay td { font-size: 13.5px; }
 .ag-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 4px; }
 .ag-main .row { margin-top: 10px; } .ag-note { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 13.5px; }
 @media (max-width: 640px) { .ag-item { grid-template-columns: 1fr; } }
+
+/* payroll sign-off */
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.stamp { border: 1px dashed var(--line, #d5dbe6); border-radius: 12px; padding: 12px 14px; display: grid; gap: 2px; color: var(--muted, #5b6780); }
+.stamp b { color: inherit; font-size: 15px; } .stamp small { font-size: 12px; }
+.stamp.done { border-style: solid; border-color: color-mix(in srgb, #14683c 35%, #fff); background: color-mix(in srgb, #14683c 6%, #fff); color: #14532f; }
+.signoff .notice { margin-bottom: 12px; } .ok-note { background: color-mix(in srgb, #14683c 8%, #fff); color: #14532f; }
+.signoff-actions { gap: 10px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 700px) { .stamps { grid-template-columns: 1fr; } }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -1095,6 +1104,8 @@ const ICONS = {
   briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/>',
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6L20 9"/><path d="M20 4v5h-5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
@@ -1605,6 +1616,16 @@ const savePayrollSettings = async (o) =>
   ).eq('id', 1));
 
 /** Adjustments of `month`, or of every month up to `to`. */
+/** The month's sign-off (prepared → reviewed → approved), or null. */
+async function getPayrollRun(month) {
+  const r = must(await sb.from('payroll_runs').select('*').eq('month', month).maybeSingle());
+  return r && { month: r.month, status: r.status, lines: r.lines || [], totals: r.totals || {}, note: r.note || '', history: r.history || [],
+    preparedBy: r.prepared_by, preparedAt: r.prepared_at, reviewedBy: r.reviewed_by, reviewedAt: r.reviewed_at, approvedBy: r.approved_by, approvedAt: r.approved_at };
+}
+async function payrollStep(month, step, lines = null, totals = null, note = '') {
+  const r = must(await sb.rpc('payroll_step', { p_month: month, p_step: step, p_lines: lines, p_totals: totals, p_note: note }));
+  if (r?.error) throw new Error(r.error);
+}
 const listAdjustments = async (month, to = month) =>
   must(await sb.from('payroll_adjustments').select('*').gte('month', month).lte('month', to)).map((r) => ({
     uid: r.uid, month: r.month, bonus: Number(r.bonus || 0), deduction: Number(r.deduction || 0),
@@ -1809,7 +1830,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -7200,9 +7221,9 @@ return { INTERVIEW_STATUS, render };
 
 // ===== js/pages/payroll.js =====
 const __m_js_pages_payroll = (() => {
-const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveTaxSettlement, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
+const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, getPayrollRun, payrollStep, saveTaxSettlement, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
-const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
+const { esc, $, badge, icon, modal, toast, todayKey, withBusy, confirmDialog, fmtDateTime } = __m_js_ui;
 const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms, taxBands, taxExemption, yearSettlement } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, fromObjects, XF } = __m_js_excel;
@@ -7247,6 +7268,7 @@ function render(page) {
       </div>
       <div id="warn"></div>
     </div></section>
+    <section class="card signoff" id="signoff"></section>
     <section class="kpis pay-kpis" id="kpis"></section>
     <section class="card"><div class="card-h"><h3 id="title">كشف الرواتب</h3><span class="muted small">اضغط اسم الموظف لعرض القسيمة</span></div>
       <div class="card-b flush table-wrap" id="table"><div class="empty"><span class="spinner"></span></div></div></section>
@@ -7257,8 +7279,8 @@ function render(page) {
     const to = monthEnd(month);
     $('#table', page).innerHTML = `<div class="empty"><span class="spinner"></span></div>`;
     try {
-      const [rows, missions, adj, perms] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), listAdjustments(month), approvedPermissions(from, to)]);
-      data = { rows, missions, adj, month, perms };
+      const [rows, missions, adj, perms, run] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), listAdjustments(month), approvedPermissions(from, to), getPayrollRun(month).catch(() => null)]);
+      data = { rows, missions, adj, month, perms, run };
       draw();
     } catch (err) {
       $('#table', page).innerHTML = `<div class="empty">${esc(err.message)}</div>`;
@@ -7269,7 +7291,9 @@ function render(page) {
     return getState().engineers
       .filter((e) => e.active || data.rows.some((r) => r.uid === e.id))
       .map((e) => {
-        return lineOf(e, month, data);
+        const l = lineOf(e, month, data);
+        const frozen = data.run?.status === 'approved' && data.run.lines.find((x) => x.uid === e.id);
+        return frozen ? { ...l, p: frozen.p, adj: frozen.adj || l.adj, frozen: true } : l;
       })
       .sort((a, b) => String(a.e.code).localeCompare(String(b.e.code)));
   };
@@ -7282,6 +7306,7 @@ function render(page) {
       return;
     }
     lines = compute();
+    drawSignoff();
     const ps = st.payrollSettings;
     const ins = insuranceTerms(month, ps);
     const partial = month === today.slice(0, 7);
@@ -7331,7 +7356,77 @@ function render(page) {
     <td class="num">${p.tax + p.martyrs + p.taxAdjust ? money(p.tax + p.martyrs + p.taxAdjust) : '—'}${p.taxAdjust ? `<div class="muted small" dir="rtl">منها تسوية ${money(p.taxAdjust)}</div>` : ''}</td>
     <td class="num">${p.otherDed + p.advance ? money(p.otherDed + p.advance) : '—'}</td>
     <td class="num"><b>${money(p.net)}</b></td>
-    <td class="actions"><button class="btn sm" data-adj="${esc(e.id)}" title="مكافأة / خصم / سلفة">${icon('edit')}${adj.note ? ' •' : ''}</button></td></tr>`;
+    <td class="actions"><button class="btn sm" data-adj="${esc(e.id)}"${locked() ? ' disabled title="الشهر معتمد ومقفل"' : ''} title="مكافأة / خصم / سلفة">${icon('edit')}${adj.note ? ' •' : ''}</button></td></tr>`;
+
+  const locked = () => data?.run?.status === 'approved';
+  const snapshot = () => lines.filter((l) => l.p.hasSalary || l.p.net).map((l) => ({ uid: l.e.id, name: l.e.name, code: l.e.code, jobTitle: l.hr.jobTitle || '', p: l.p, adj: l.adj }));
+  const totalsOf = () => Object.fromEntries(['full', 'gross', 'otPay', 'bonus', 'attendanceDed', 'insurance', 'tax', 'martyrs', 'taxAdjust', 'otherDed', 'advance', 'net']
+    .map((k) => [k, Math.round(lines.reduce((a, l) => a + (l.p[k] || 0), 0) * 100) / 100]).concat([['count', lines.length]]));
+  const STATUS = { prepared: ['جاهز للمراجعة', 'info'], reviewed: ['تمت المراجعة، بانتظار الاعتماد', 'warn'], approved: ['معتمد ومقفل', 'ok'], reopened: ['أُعيد فتحه', 'warn'] };
+
+  const drawSignoff = () => {
+    const box = $('#signoff', page);
+    const r = data.run;
+    const past = month < today.slice(0, 7);
+    const changed = r && r.status !== 'approved' && Math.abs((r.totals.net || 0) - totalsOf().net) > 0.5;
+    const stamp = (label, by, at) => `<div class="stamp${by ? ' done' : ''}"><span>${label}</span><b>${by ? esc(by) : '—'}</b><small>${at ? esc(fmtDateTime(at)) : 'لم يتم بعد'}</small></div>`;
+    const btn = (id, text, cls = '') => `<button class="btn ${cls}" data-step="${id}">${text}</button>`;
+    const actions = [];
+    if (!locked()) actions.push(btn('prepare', r && r.status !== 'reopened' ? `${icon('refresh')} تحديث الكشف المُجهَّز` : `${icon('check')} تجهيز الكشف للمراجعة`));
+    if (r?.status === 'prepared') actions.push(btn('review', `${icon('check')} تمت المراجعة`));
+    if (isOwner() && r && !locked()) actions.push(past ? btn('approve', `${icon('lock')} اعتماد وقفل الشهر`, 'primary') : `<span class="muted small">يُعتمد الشهر بعد انتهائه.</span>`);
+    if (isOwner() && locked()) actions.push(btn('reopen', `${icon('edit')} إعادة فتح الشهر`, 'danger'));
+    const last = r?.history?.length ? r.history[r.history.length - 1] : null;
+    box.innerHTML = `<div class="card-h"><h3>اعتماد رواتب ${esc(monthLabel(month))}</h3>${r ? badge(...STATUS[r.status]) : badge('لم يُجهَّز بعد')}</div>
+      <div class="card-b">
+        <div class="stamps">${stamp('أعدّه', r?.preparedBy, r?.preparedAt)}${stamp('راجعه', r?.reviewedBy, r?.reviewedAt)}${stamp('اعتمده', r?.approvedBy, r?.approvedAt)}</div>
+        ${locked() ? `<div class="notice ok-note">الأرقام المعروضة هي النسخة المعتمدة، ولا يمكن تعديل الحضور أو المكافآت والخصومات لهذا الشهر حتى يُعاد فتحه.</div>` : ''}
+        ${changed ? `<div class="notice warn">تغيّرت الأرقام بعد التجهيز (الصافي الآن ${money(totalsOf().net)} بدل ${money(r.totals.net)}). اضغط «تحديث الكشف المُجهَّز» قبل المراجعة.</div>` : ''}
+        ${r?.status === 'reopened' && last?.note ? `<div class="notice warn">أُعيد فتحه بواسطة ${esc(last.by || '')}: ${esc(last.note)}</div>` : ''}
+        <div class="row signoff-actions">${actions.join('')}</div>
+      </div>`;
+  };
+
+  const step = async (b) => {
+    const s = b.dataset.step;
+    const r = data.run;
+    if (s === 'reopen') {
+      return modal({
+        title: `إعادة فتح رواتب ${monthLabel(month)}`,
+        body: `<div class="notice warn">بعد إعادة الفتح يمكن تعديل الحضور والمكافآت والخصومات، ويحتاج الشهر إلى اعتماد جديد.</div>
+          <div class="field"><label>سبب إعادة الفتح</label><input class="input" name="note" maxlength="300" required /></div>`,
+        submitLabel: 'إعادة الفتح',
+        onSubmit: async (f) => {
+          await payrollStep(month, 'reopen', null, null, f.note.value.trim());
+          toast('أُعيد فتح الشهر', 'ok');
+          load();
+        },
+      });
+    }
+    if ((s === 'review' || s === 'approve') && changed()) return toast('تغيّرت الأرقام بعد التجهيز. حدّث الكشف أولًا.', 'err');
+    if (s === 'approve') {
+      const t = totalsOf();
+      const ok = await confirmDialog(`اعتماد رواتب ${monthLabel(month)}`,
+        `سيُحفظ الكشف كما هو الآن: عدد الموظفين ${t.count}، وصافي الرواتب ${money(t.net)}. بعد الاعتماد يُقفل الشهر ولا يمكن تعديل حضوره أو مكافآته وخصوماته إلا بإعادة فتحه.${r.status !== 'reviewed' ? '\n\nتنبيه: الكشف لم يُراجَع بعد.' : ''}`,
+        { confirmLabel: 'اعتماد وقفل' });
+      if (!ok) return;
+    }
+    await withBusy(b, async () => {
+      try {
+        if (s === 'prepare' || s === 'approve') await payrollStep(month, s, snapshot(), totalsOf());
+        else await payrollStep(month, s);
+        toast({ prepare: 'تم تجهيز الكشف للمراجعة', review: 'تم تسجيل المراجعة', approve: 'تم اعتماد الشهر وقفله' }[s], 'ok');
+        load();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+  };
+  const changed = () => data.run && data.run.status !== 'approved' && Math.abs((data.run.totals.net || 0) - totalsOf().net) > 0.5;
+  page.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-step]');
+    if (b) step(b);
+  });
 
   page.addEventListener('click', (ev) => {
     const a = ev.target.closest('[data-slip],[data-adj],[data-salary]');
