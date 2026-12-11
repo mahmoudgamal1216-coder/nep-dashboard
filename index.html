@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6A9yTl3UbNPJqqJdL4cVphIJUMOs3/flOcDUAsalMt0=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7HEMvrLLJndxHTv8vUrrICiKr+oJODnMAsyaxoyooFs=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1779,10 +1779,17 @@ async function pendingRequestsCount() {
 /** Approved permissions between two dates (used to excuse late minutes / early leave). */
 async function approvedPermissions(from, to, uid) {
   let q = sb.from('requests').select('*').eq('type', 'permission').eq('status', 'approved').gte('perm_date', from).lte('perm_date', to);
-  if (uid) q = q.eq('uid', uid);
-  const { data, error } = await q.limit(5000);
-  return error ? [] : data.map(mapRequest);
+  let w = sb.from('late_waivers').select('*').gte('date', from).lte('date', to);
+  if (uid) { q = q.eq('uid', uid); w = w.eq('uid', uid); }
+  const [a, b] = await Promise.all([q.limit(5000), w.limit(5000)]);
+  // A late waiver from the owner counts like an approved "late arrival" permission (no minutes = the whole lateness).
+  const waivers = b.error ? [] : b.data.map((r) => ({ id: r.id, uid: r.uid, type: 'permission', permKind: 'late', permDate: r.date, minutes: r.minutes ?? 100000, waiver: true, waiverMinutes: r.minutes, reason: r.reason }));
+  return [...(a.error ? [] : a.data.map(mapRequest)), ...waivers];
 }
+/** Excuse an employee's lateness on one day (minutes empty = all of it). */
+const saveLateWaiver = async (uid, date, minutes, reason) =>
+  must(await sb.from('late_waivers').upsert({ uid, date, minutes: minutes || null, reason }, { onConflict: 'uid,date' }));
+const deleteLateWaiver = async (id) => must(await sb.from('late_waivers').delete().eq('id', id));
 
 /* ---------------- employee documents & contracts ---------------- */
 
@@ -1895,7 +1902,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -3845,14 +3852,14 @@ return { showPhotos };
 
 // ===== js/pages/reports.js =====
 const __m_js_pages_reports = (() => {
-const { attendanceRange, missionsBetween, approvedPermissions, attendanceEdits, isOwner } = __m_js_api;
+const { attendanceRange, missionsBetween, approvedPermissions, attendanceEdits, isOwner, saveLateWaiver, deleteLateWaiver } = __m_js_api;
 const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
 const { summarize, isWorkday, isHoliday, leaveBalance, monthEnd } = __m_js_hr;
 const { openPunchFix } = __m_js_punchfix;
 const { exportBook, xDate, XF } = __m_js_excel;
 const { printDoc } = __m_js_print;
 const { hrSettings, countFrom, monthLabel } = __m_js_pages_employee;
-const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, fmtDateTime, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
+const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, fmtDateTime, LEAVE_KINDS, FLAG_LABELS, modal, } = __m_js_ui;
 const { showPhotos } = __m_js_photos;
 // تقرير الحضور والانصراف: أرقام ورسوم + ملخص + كشف أيام + سجل تفصيلي + Excel + طباعة PDF.
 
@@ -3992,6 +3999,16 @@ function render(page) {
       $('#eng', page).value = p.dataset.person;
       return run();
     }
+    const wv = e.target.closest('[data-waive]');
+    if (wv) return openWaiver(data.uid, data.people[0]?.name, wv.dataset.waive, Number(wv.dataset.late), run);
+    const uw = e.target.closest('[data-unwaive]');
+    if (uw) {
+      return withBusy(uw, async () => {
+        await deleteLateWaiver(uw.dataset.unwaive);
+        toast('اتلغى الإعفاء، والتأخير رجع يتحسب.');
+        run();
+      }).catch((err) => toast(err.message, 'bad'));
+    }
     const add = e.target.closest('[data-add]');
     const fix = e.target.closest('[data-fix]');
     if (add || fix) {
@@ -4075,7 +4092,9 @@ function build({ from, to, uid, siteId, rows, missions, perms }) {
       const att = mine.filter((r) => r.date === k).sort((a, b) => String(a.checkInAt).localeCompare(String(b.checkInAt)));
       if (att.length) {
         const one = summarize({ from: k, to: k, today: k, startKey: k, rows: att, missions: mis, leaves: [], settings: s, permissions });
-        return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, minutes: one.totalMinutes, ot: one.overtimeMinutes };
+        const waiver = permissions.find((p) => p.waiver && p.permDate === k);
+        const raw = waiver ? summarize({ from: k, to: k, today: k, startKey: k, rows: att, missions: mis, leaves: [], settings: s, permissions: permissions.filter((p) => !p.waiver) }).lateMinutes : one.lateMinutes;
+        return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, rawLate: raw, waiver, minutes: one.totalMinutes, ot: one.overtimeMinutes };
       }
       const trip = mis.filter((m) => m.date === k);
       if (trip.length) return { kind: 'mission', place: trip.map((m) => m.destination).filter(Boolean).join('، '), ot: summarize({ from: k, to: k, today: k, startKey: k, rows: [], missions: trip, leaves: [], settings: s, permissions }).overtimeMinutes, minutes: trip.reduce((a, m) => a + (m.durationMinutes || 0), 0) };
@@ -4173,9 +4192,9 @@ function personDays(d) {
     const out = lastOut(c);
     const one = c.att?.length === 1 ? c.att[0] : null;
     return `<tr><td style="white-space:nowrap"><span class="num">${k}</span><div class="muted small">${weekdayOfKey(k)}</div></td><td>${badge(dayState(c), DAY[c.kind].tone === 'off' ? '' : DAY[c.kind].tone)} ${c.att ? flagBadges([...new Set(c.att.flatMap((r) => r.flags || []))]) : ''}</td>
-      <td style="white-space:nowrap">${c.att ? fmtTime(c.att[0].checkInAt) : '—'}</td><td style="white-space:nowrap">${out ? fmtTime(out) : '—'}</td><td class="num">${c.minutes ? hours(c.minutes).toFixed(2) : '—'}</td><td>${c.late ? fmtDuration(c.late) : '—'}</td><td>${c.ot ? fmtDuration(c.ot) : '—'}</td>
+      <td style="white-space:nowrap">${c.att ? fmtTime(c.att[0].checkInAt) : '—'}</td><td style="white-space:nowrap">${out ? fmtTime(out) : '—'}</td><td class="num">${c.minutes ? hours(c.minutes).toFixed(2) : '—'}</td><td>${c.waiver ? `${c.late ? fmtDuration(c.late) : '—'}<div>${badge(`معفى ${c.waiver.waiverMinutes ? `${c.waiver.waiverMinutes} د` : 'بالكامل'}`, 'info')}</div><div class="muted small">${esc(c.waiver.reason)}</div>` : c.late ? fmtDuration(c.late) : '—'}</td><td>${c.ot ? fmtDuration(c.ot) : '—'}</td>
       <td>${esc(c.att ? [...new Set(c.att.map((r) => r.siteName))].join('، ') : c.place || '')}</td>
-      <td class="actions">${!own ? '' : one ? `<button class="btn sm" data-fix="${esc(one.id)}" title="تعديل البصمة" aria-label="تعديل بصمة ${k}">${icon('edit')}</button>` : c.att ? '<span class="muted small">عدّل من السجل التفصيلي</span>' : `<button class="btn sm" data-add="${k}">${icon('plus')} بصمة</button>`}</td></tr>`;
+      <td class="actions">${own && c.waiver ? `<button class="btn sm" data-unwaive="${esc(c.waiver.id)}">إلغاء الإعفاء</button>` : own && c.rawLate ? `<button class="btn sm" data-waive="${k}" data-late="${c.rawLate}">إعفاء من التأخير</button>` : ''}${!own ? '' : one ? `<button class="btn sm" data-fix="${esc(one.id)}" title="تعديل البصمة" aria-label="تعديل بصمة ${k}">${icon('edit')}</button>` : c.att ? '<span class="muted small">عدّل من السجل التفصيلي</span>' : `<button class="btn sm" data-add="${k}">${icon('plus')} بصمة</button>`}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 
@@ -4297,6 +4316,29 @@ function printReport(d) {
         <td>${d.siteId ? '—' : p.sum.paidLeave + p.sum.unpaid}</td><td>${d.siteId ? '—' : p.sum.missionDays}</td><td class="${p.sum.lateDays ? 'warn' : ''}">${p.sum.lateDays}</td><td>${p.sum.lateMinutes ? fmtDuration(p.sum.lateMinutes) : '—'}</td>
         <td>${hours(p.sum.totalMinutes).toFixed(1)}</td><td>${hours(p.sum.overtimeMinutes).toFixed(1)}</td></tr>`).join('')}</tbody></table>
     ${byDay}`,
+  });
+}
+
+/** The owner excuses one day's lateness, fully or by some minutes, with a reason. */
+function openWaiver(uid, name, date, late, done) {
+  modal({
+    title: `إعفاء من التأخير: ${name || ''}`,
+    submitLabel: 'حفظ الإعفاء',
+    body: `<div class="stack">
+      <div class="notice small">يوم ${esc(date)}، التأخير ${esc(fmtDuration(late))}. الإعفاء بيشيل خصم التأخير من المرتب والتقارير لليوم ده.</div>
+      <div class="field"><label>الإعفاء</label><select class="input" name="all"><option value="1">من كل التأخير</option><option value="0">من عدد دقايق</option></select></div>
+      <div class="field" data-wmin hidden><label>عدد الدقايق المعفاة</label><input class="input ltr" type="number" name="minutes" min="1" max="${late}" value="${late}" /></div>
+      <div class="field"><label>السبب</label><input class="input" name="reason" maxlength="300" placeholder="مثلًا: زحمة طريق بسبب حادثة" /></div></div>`,
+    onOpen: (f) => f.all.addEventListener('change', () => (f.querySelector('[data-wmin]').hidden = f.all.value === '1')),
+    onSubmit: async (f) => {
+      const reason = f.reason.value.trim();
+      if (reason.length < 3) throw new Error('اكتب سبب الإعفاء.');
+      const minutes = f.all.value === '1' ? null : Math.round(Number(f.minutes.value));
+      if (minutes !== null && !(minutes >= 1 && minutes <= late)) throw new Error(`عدد الدقايق لازم يكون من 1 لـ ${late}.`);
+      await saveLateWaiver(uid, date, minutes, reason);
+      toast('اتسجل الإعفاء.');
+      done();
+    },
   });
 }
 
