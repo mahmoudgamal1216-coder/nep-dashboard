@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NhTUZryFej/DveeTh/CTKvYDOlTEAtwaOQSBpAFVTlM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mwW7jHbUxiJvRLmk5hjI4lP/wrjIM8GptnndDi0ecFw=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1894,11 +1894,11 @@ function annualTax(taxable) {
   return tax;
 }
 
-// NOSI contribution terms by year (Law 148/2019): the wage limits rise every January, and the 2027
-// rise of 1% of the wage is split between the employee and the company.
+// NOSI contribution terms by year (Law 148/2019): the wage limits rise every January.
+// Rates confirmed by the owner (2026-12-11): 11% employee, 18.75% company, in 2027 too.
 const INSURANCE_YEARS = {
   2026: { min: 2700, max: 16700, rate: 11, employer: 18.75 },
-  2027: { min: 3200, max: 19300, rate: 11.5, employer: 19.25 },
+  2027: { min: 3200, max: 19300, rate: 11, employer: 18.75 },
 };
 /** Terms for month `m`. While the saved settings hold a year's official numbers, each month gets its own year's; numbers typed by the owner win. */
 function insuranceTerms(m, ps) {
@@ -6371,7 +6371,7 @@ function settingsModal() {
         <label class="check"><input type="checkbox" name="insuranceEnabled" ${ps.insuranceEnabled ? 'checked' : ''} /> احتساب التأمينات</label>
         <label class="check"><input type="checkbox" name="taxEnabled" ${ps.taxEnabled ? 'checked' : ''} /> احتساب ضريبة كسب العمل</label>
       </div>
-      <p class="muted small">التأمينات: ما دامت الأرقام الرسمية لم تُعدَّل، يطبّق النظام حدود ونسب كل سنة تلقائيًا (2026: من 2,700 إلى 16,700 بنسبة 11% و18.75%، و2027: من 3,200 إلى 19,300 بنسبة 11.5% و19.25%). وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
+      <p class="muted small">التأمينات: ما دامت الأرقام الرسمية لم تُعدَّل، يطبّق النظام حدود كل سنة تلقائيًا (2026: من 2,700 إلى 16,700، و2027: من 3,200 إلى 19,300)، بنسبة 11% على الموظف و18.75% على الشركة. وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
     onSubmit: async (f) => {
       const n = (k) => Number(f[k].value);
       await savePayrollSettings({
