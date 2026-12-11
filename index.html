@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-q1qyqPa1iet7qUznUWg5gqPr1vaZXqGs9TpP0Ja1TcQ=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-m+t55imc2bTkEMo3/Zv0gwURo9yl7rD8J1A/q6yYtaE=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -680,6 +680,43 @@ table.t tr.total td { background: var(--surface-2); border-top: 0; }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 table.pay th, table.pay td, table.emp th, table.emp td { padding-inline: 8px; }
 table.pay td { font-size: 13.5px; }
+
+/* tasks: quick line, views */
+.tasks-hero { gap: 22px; }
+.quick { display: flex; gap: 6px; background: #fff; border-radius: 16px; padding: 7px; }
+.quick input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 8px 14px; font-size: 17px; color: var(--ink); }
+.quick:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent); }
+.quick button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border: 0; border-radius: 11px; background: none; color: var(--muted); cursor: pointer; }
+.quick button:hover { background: var(--bg); } .quick svg { width: 20px; height: 20px; }
+.quick .go { background: var(--accent); color: #231001; font-weight: 600; padding: 0 18px; } .quick .go:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+#mic.on { background: var(--bad); color: #fff; animation: pulse 1.4s ease-in-out infinite; }
+.heard { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 34px; padding: 8px 8px 0; color: #dbe5f8; font-size: 13.5px; }
+.heard span { display: inline-flex; gap: 5px; align-items: center; padding: 2px 10px; border-radius: 8px; background: rgba(255, 255, 255, .14); } .heard svg { width: 14px; height: 14px; }
+.quick-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; padding-top: 12px; }
+.quick-more[hidden] { display: none; } .quick-more label { display: grid; gap: 4px; font-size: 13px; color: #cfdbf3; } .quick-more .wide { grid-column: 1 / -1; } .quick-more .input { color: var(--ink); }
+.pulse-t { font-size: 13px; color: #cfdbf3; } .pulse-b { display: flex; gap: 5px; height: 48px; margin-top: 8px; }
+.pulse-b span { display: flex; align-items: flex-end; width: 13px; } .pulse-b i { width: 100%; border-radius: 4px 4px 0 0; background: #fff; } .pulse-b i.zero { background: rgba(255, 255, 255, .3); } .pulse-b span:last-child i:not(.zero) { background: var(--accent); }
+.tasks-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .tasks-bar .seg { background: #dfe5ef; } .tasks-bar .seg button { display: inline-flex; gap: 7px; align-items: center; } .tasks-bar .seg svg { width: 17px; height: 17px; }
+.tasks-bar > .input { width: 190px; } .tasks-bar [hidden] { display: none; }
+#list { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); } .task-title.linkish { font-weight: 600; }
+.task-actions { align-items: center; }
+.chip-s.steps { border: 0; cursor: pointer; font: inherit; font-size: 12.5px; } .chip-s.steps u { width: 44px; height: 5px; border-radius: 3px; background: #cdd6e6; overflow: hidden; } .chip-s.steps i { display: block; height: 100%; background: var(--ok); }
+.step-list { display: grid; gap: 4px; padding: 8px 2px 2px; } .step-list label { display: flex; gap: 8px; align-items: center; cursor: pointer; } .step-list input, .step-row [type=checkbox] { width: 17px; height: 17px; accent-color: var(--brand); flex: none; } .step-list input:checked + span { color: var(--muted); text-decoration: line-through; }
+.step-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(230px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; padding-bottom: 6px; }
+.lane { background: #e3e8f1; border-radius: 18px; padding: 12px; display: grid; gap: 10px; align-content: start; min-height: 260px; transition: background .2s, box-shadow .2s; }
+.lane h3 { display: flex; justify-content: space-between; margin: 2px 6px 4px; font-size: 15px; font-weight: 600; } .lane h3 span { color: var(--muted); font-weight: 500; }
+.lane.over, .cal-day.over { background: #d3e0f5; box-shadow: inset 0 0 0 2px var(--brand-2); }
+.mini { display: grid; gap: 8px; background: #fff; border-radius: 13px; padding: 12px 14px; cursor: grab; border-inline-start: 4px solid transparent; } .mini.urgent { border-color: var(--bad); } .mini:active { cursor: grabbing; } .mini .linkish { font-weight: 600; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(104px, 1fr)); gap: 6px; overflow-x: auto; } .cal-h { text-align: center; color: var(--muted); font-size: 13px; padding-bottom: 4px; }
+.cal-day { min-height: 104px; padding: 6px; border-radius: 12px; background: var(--surface-2); display: grid; gap: 4px; align-content: start; } .cal-day.out { opacity: .5; }
+.cal-n { justify-self: start; min-width: 28px; height: 28px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-variant-numeric: tabular-nums; } .cal-n:hover { background: #dbe3f0; } .cal-day.now .cal-n { background: var(--accent); color: #231001; font-weight: 700; }
+.cal-t { border: 0; border-radius: 7px; padding: 3px 8px; background: color-mix(in srgb, var(--brand-2) 14%, #fff); color: var(--brand); font: inherit; font-size: 12.5px; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab; } .cal-t.urgent { background: var(--bad-bg); color: #b3261e; }
+@media (max-width: 860px) {
+  .kanban { grid-template-columns: repeat(4, 76vw); scroll-snap-type: x proximity; } .lane { scroll-snap-align: start; }
+  .tasks-bar .seg { width: 100%; justify-content: space-between; } .tasks-bar .seg svg { display: none; } .tasks-bar .seg button { padding: 7px 11px; } .tasks-bar > .input { flex: 1; width: auto; } .tasks-bar .spacer { display: none; }
+  .quick { flex-wrap: wrap; } .quick input { flex-basis: 100%; } .quick .go { flex: 1; } #pulse { display: none; }
+}
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -994,6 +1031,10 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  board: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="15" rx="1.5"/>',
+  ticket: '<path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z"/><path d="M14 4v3M14 11v2M14 17v3"/>',
   next: '<path d="m15 6-6 6 6 6"/>',
   print: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
   forward: '<path d="m19 5-7 7 7 7M11 5l-7 7 7 7"/>',
@@ -1543,7 +1584,7 @@ async function docUrl(path) {
 const mapTask = (r) => ({
   id: r.id, title: r.title, details: r.details || '', requestedBy: r.requested_by || '', priority: r.priority || 'normal',
   dueDate: r.due_date, remindAt: r.remind_at, reminded: r.reminded === true, done: r.done === true, doneAt: r.done_at,
-  createdAt: r.created_at,
+  createdAt: r.created_at, status: r.status || 'todo', category: r.category || '', steps: Array.isArray(r.steps) ? r.steps : [], repeat: r.repeat || '',
 });
 /** Every open task + tasks finished since `doneSince` (ISO). */
 async function listTasks(doneSince) {
@@ -1553,17 +1594,17 @@ async function listTasks(doneSince) {
   ]);
   return [...must(open), ...must(done)].map(mapTask);
 }
+const TASK_COLS = { title: 'title', details: 'details', requestedBy: 'requested_by', priority: 'priority', dueDate: 'due_date',
+  remindAt: 'remind_at', status: 'status', category: 'category', steps: 'steps', repeat: 'repeat' };
+/** Adds (id = null) or changes a task. Only the given fields are written; a new reminder time fires again. */
 async function saveTask(id, t) {
-  const row = {
-    title: t.title, details: t.details || '', requested_by: t.requestedBy || '', priority: t.priority || 'normal',
-    due_date: t.dueDate, remind_at: t.remindAt || null,
-  };
-  if ('remindAt' in t) row.reminded = false; // a new / changed reminder fires again
+  const row = {};
+  for (const [k, col] of Object.entries(TASK_COLS)) if (k in t) row[col] = t[k];
+  if ('remindAt' in t) row.reminded = false;
   return id ? must(await sb.from('owner_tasks').update(row).eq('id', id)) : must(await sb.from('owner_tasks').insert(row));
 }
 const setTaskDone = async (id, done) =>
   must(await sb.from('owner_tasks').update({ done, done_at: done ? new Date().toISOString() : null }).eq('id', id));
-const moveTask = async (id, dueDate) => must(await sb.from('owner_tasks').update({ due_date: dueDate }).eq('id', id));
 const deleteTask = async (id) => must(await sb.from('owner_tasks').delete().eq('id', id));
 
 const urlCache = new Map();
@@ -1611,7 +1652,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, moveTask, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -2565,158 +2606,409 @@ function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, s
 return { printDoc };
 })();
 
+// ===== js/taskparse.js =====
+const __m_js_taskparse = (() => {
+
+// Reads a task written in one line: «مراجعة المستخلص غدًا الساعة 10 عاجل @المدير #مالية».
+// Date, time, urgency and repeat words count only at the END of the line; @ and # count anywhere.
+const pad = (n) => String(n).padStart(2, '0');
+const addDays = (key, n) => {
+  const d = new Date(`${key}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const DAYS = [['أحد', 'احد'], ['اثنين', 'إثنين', 'اتنين'], ['ثلاثاء', 'ثلاثا', 'تلات'], ['أربعاء', 'اربعاء', 'اربع', 'أربع'], ['خميس'], ['جمعة', 'جمعه'], ['سبت']];
+const dayIndex = (w) => DAYS.findIndex((l) => l.includes(w));
+const latin = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const fix24 = (h, half) => {
+  if (/^(م|مساء|مساءً|عصرا|عصرًا|ظهرا|ظهرًا|ليلا|ليلًا)$/.test(half || '')) return h < 12 ? h + 12 : h;
+  if (half) return h === 12 ? 0 : h;
+  return h >= 1 && h <= 6 ? h + 12 : h; // "الساعة 3" during the working day = 15:00
+};
+const HALF = '(ص|م|صباحا|صباحًا|مساء|مساءً|عصرا|عصرًا|ظهرا|ظهرًا|ليلا|ليلًا)';
+
+/** today = 'YYYY-MM-DD' → { title, date, time, priority, repeat, category, by } (only what was found). */
+function parseTask(text, today) {
+  const out = {};
+  let s = latin(String(text)).replace(/\s+/g, ' ').trim();
+  const keep = (next) => (next.trim() ? ((s = next.trim()), true) : false);
+  s = s.replace(/(^|\s)#([^\s#@]+)/g, (_, a, w) => ((out.category = w.replace(/_/g, ' ')), a)).replace(/\s+/g, ' ').trim();
+  s = s.replace(/(^|\s)@([^\s#@]+)/g, (_, a, w) => ((out.by = w.replace(/_/g, ' ')), a)).replace(/\s+/g, ' ').trim();
+  const end = (re, fn) => {
+    const m = new RegExp(`^(.*?\\S)\\s+(?:${re})$`).exec(s);
+    if (!m) return false;
+    const r = fn(m.slice(2));
+    return r !== false && keep(m[1]);
+  };
+  const setDate = (d) => (out.date ? false : ((out.date = d), true));
+  for (let i = 0, more = true; more && i < 8; i++) {
+    more =
+      end('غير عاجل|غير عاجلة', () => (out.priority ? false : (out.priority = 'low'))) ||
+      end('(?:عاجل|عاجلة|عاجلًا|عاجلا|مهم جدا|مهم جدًا)', () => (out.priority ? false : (out.priority = 'high'))) ||
+      end('كل يوم عمل', () => (out.repeat = 'workdays')) ||
+      end('كل يوم|يوميا|يوميًا', () => (out.repeat = 'daily')) ||
+      end('كل أسبوع|كل اسبوع|أسبوعيا|أسبوعيًا|اسبوعيا', () => (out.repeat = 'weekly')) ||
+      end('كل شهر|شهريا|شهريًا', () => (out.repeat = 'monthly')) ||
+      end(`(?:في )?(?:الساعة|الساعه) (\\d{1,2})(?::(\\d{2}))? ?${HALF}?`, ([h, m, half]) => setTime(out, h, m, half)) ||
+      end(`(\\d{1,2}):(\\d{2}) ?${HALF}?`, ([h, m, half]) => setTime(out, h, m, half)) ||
+      end('(?:في )?(?:بعد غد|بعد غدًا|بعد بكرة|بعد بكره)', () => setDate(addDays(today, 2))) ||
+      end('(?:في )?(?:غدا|غدًا|الغد|بكرة|بكره)', () => setDate(addDays(today, 1))) ||
+      end('اليوم|النهارده|النهاردة', () => setDate(today)) ||
+      end('بعد (\\d{1,3}) (?:يوم|يومًا|يوما|أيام|ايام)', ([n]) => setDate(addDays(today, Number(n)))) ||
+      end('(?:بعد أسبوع|بعد اسبوع|الأسبوع القادم|الاسبوع القادم)', () => setDate(addDays(today, 7))) ||
+      end('(?:في |يوم )?(\\d{1,2})/(\\d{1,2})', ([d, m]) => {
+        const y = Number(today.slice(0, 4));
+        const key = (yy) => `${yy}-${pad(m)}-${pad(d)}`;
+        if (!realDate(key(y)) && !realDate(key(y + 1))) return false;
+        return setDate(key(y) < today || !realDate(key(y)) ? key(y + 1) : key(y));
+      }) ||
+      end(`(?:في |يوم )?ال(أحد|احد|اثنين|إثنين|اتنين|ثلاثاء|ثلاثا|تلات|أربعاء|اربعاء|أربع|اربع|خميس|جمعة|جمعه|سبت)(?: القادم| القادمة)?`, ([w]) => {
+        const n = (dayIndex(w) - new Date(`${today}T12:00:00Z`).getUTCDay() + 7) % 7 || 7;
+        return setDate(addDays(today, n));
+      });
+  }
+  return { title: s, ...out };
+}
+function setTime(out, h, m, half) {
+  if (out.time || Number(h) > 23 || Number(m || 0) > 59) return false;
+  out.time = `${pad(fix24(Number(h), half))}:${pad(m || 0)}`;
+  return true;
+}
+const realDate = (key) => {
+  const d = new Date(`${key}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === key;
+};
+
+return { parseTask };
+})();
+
 // ===== js/pages/tasks.js =====
 const __m_js_pages_tasks = (() => {
-const { listTasks, saveTask, setTaskDone, moveTask, deleteTask, watch } = __m_js_api;
+const { listTasks, saveTask, setTaskDone, deleteTask, watch } = __m_js_api;
+const { getState } = __m_js_store;
 const { exportBook, xDate, XF } = __m_js_excel;
 const { printDoc } = __m_js_print;
-const { esc, $, badge, icon, modal, toast, confirmDialog, withBusy, fmtLongDate, todayKey, addDaysKey, weekdayOfKey, fmtTime24 } = __m_js_ui;
-// «مهامي»: the owner's personal to-do list. Unfinished tasks roll over to today automatically
-// (with how many days late); reminders arrive on Telegram from the cron and as browser notifications here.
+const { parseTask } = __m_js_taskparse;
+const { esc, $, $$, badge, icon, modal, toast, confirmDialog, withBusy, todayKey, dateKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime24, fmtLongDate } = __m_js_ui;
+// «مهامي»: the owner's to-do list. Views: list, drag-and-drop board, calendar, finished.
+// Unfinished tasks roll over to today automatically; reminders arrive on Telegram (cron) and here.
+
+
 
 
 
 
 const PRIORITY = { high: ['عاجلة', 'bad'], normal: ['عادية', ''], low: ['غير عاجلة', 'info'] };
 const RANK = { high: 0, normal: 1, low: 2 };
+const STATUS = { todo: 'للتنفيذ', doing: 'قيد التنفيذ', waiting: 'بانتظار الغير', done: 'منجزة' };
+const REPEAT = { '': 'لا تتكرر', daily: 'كل يوم', workdays: 'كل يوم عمل', weekly: 'كل أسبوع', monthly: 'كل شهر' };
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const VIEWS = { list: ['قائمة', 'list'], board: ['لوحة', 'board'], calendar: ['تقويم', 'today'], done: ['المنجزة', 'check'] };
+
 const daysBetween = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 864e5);
 const lateText = (n) => (n === 1 ? 'يومًا واحدًا' : n === 2 ? 'يومين' : n <= 10 ? `${n} أيام` : `${n} يومًا`);
 const dayLabel = (k) => {
-  const t = todayKey();
-  if (k === t) return 'اليوم';
-  if (k === addDaysKey(t, 1)) return 'غدًا';
-  if (k === addDaysKey(t, -1)) return 'أمس';
-  return `${weekdayOfKey(k)} ${k.slice(8, 10)}/${k.slice(5, 7)}`;
+  const n = daysBetween(todayKey(), k);
+  return n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : n === -1 ? 'أمس' : `${weekdayOfKey(k)} ${k.slice(8, 10)}/${k.slice(5, 7)}`;
 };
-/** Local (Cairo) date + "HH:MM" → ISO timestamp. */
-const toIso = (date, hhmm) => (hhmm ? new Date(`${date}T${hhmm}:00`).toISOString() : null);
+const iso = (date, hhmm) => (hhmm ? new Date(`${date}T${hhmm}:00`).toISOString() : null);
+const ticketNo = (t) => `T-${t.id.slice(0, 6).toUpperCase()}`;
+const byUrgency = (a, b) => RANK[a.priority] - RANK[b.priority] || a.dueDate.localeCompare(b.dueDate) || (a.createdAt || '').localeCompare(b.createdAt || '');
+const options = (map, v) => Object.entries(map).map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${Array.isArray(l) ? l[0] : l}</option>`).join('');
+/** New due date; the reminder moves with it by the same number of days. */
+const movePatch = (t, date) => {
+  const patch = { dueDate: date };
+  if (t.remindAt) patch.remindAt = iso(addDaysKey(dateKey(new Date(t.remindAt)), daysBetween(t.dueDate, date)), fmtTime24(t.remindAt));
+  return patch;
+};
+const stateOf = (t) => {
+  if (t.done) return ['منجزة', 'ok'];
+  const today = todayKey();
+  if (t.dueDate < today) return [`مُرحَّلة ${lateText(daysBetween(t.dueDate, today))}`, 'warn'];
+  return t.status !== 'todo' ? [STATUS[t.status], 'info'] : t.dueDate === today ? ['مهمة اليوم', 'ok'] : ['قادمة', 'info'];
+};
 
 function render(page) {
   let rows = null;
   let error = '';
-  let tab = 'today';
+  let view = VIEWS[localStorage.getItem('tasksView')] ? localStorage.getItem('tasksView') : 'list';
+  let q = '';
+  let cat = '';
+  let month = todayKey().slice(0, 7);
+  const openSteps = new Set();
   const notified = new Set();
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   page.innerHTML = `
-    <section class="card task-add"><div class="card-b">
-      <form id="add" class="task-form" autocomplete="off">
-        <input class="input big" name="title" maxlength="300" placeholder="اكتب المهمة المطلوبة ثم اضغط Enter…" />
-        <div class="task-form-row">
-          <input class="input" name="by" list="taskPeople" maxlength="80" placeholder="من طلبها؟" />
-          <datalist id="taskPeople"></datalist>
-          <select class="input" name="priority"><option value="normal">عادية</option><option value="high">عاجلة</option><option value="low">غير عاجلة</option></select>
-          <input class="input ltr" type="date" name="date" />
-          <label class="task-remind">${icon('clock')} <input class="input ltr" type="time" name="time" aria-label="موعد التنبيه (اختياري)" title="موعد التنبيه (اختياري)" /></label>
-          <button class="btn primary" type="submit">${icon('plus')} إضافة</button>
+    <section class="board tasks-hero">
+      <div class="board-top"><div><div class="when">${esc(fmtLongDate())}</div><h1 id="headline">جارٍ التحميل…</h1></div><div id="pulse"></div></div>
+      <form id="add" autocomplete="off">
+        <div class="quick">
+          <input name="title" maxlength="300" aria-label="مهمة جديدة" placeholder="مثال: مراجعة المستخلص غدًا الساعة 10 عاجل" />
+          ${Speech ? `<button type="button" id="mic" title="أملِ المهمة بصوتك" aria-label="أملِ المهمة بصوتك">${icon('mic')}</button>` : ''}
+          <button type="button" id="more" title="خيارات أكثر" aria-label="خيارات أكثر" aria-expanded="false">${icon('settings')}</button>
+          <button class="go" type="submit">${icon('plus')} إضافة</button>
         </div>
-        <input class="input" name="details" maxlength="1000" placeholder="تفاصيل (اختياري)" />
+        <div class="heard" id="heard" aria-live="polite"></div>
+        <div class="quick-more" id="moreBox" hidden>
+          <label>اليوم<input class="input ltr" type="date" name="date" /></label>
+          <label>موعد التنبيه<input class="input ltr" type="time" name="time" /></label>
+          <label>الأولوية<select class="input" name="priority">${options(PRIORITY, 'normal')}</select></label>
+          <label>التكرار<select class="input" name="repeat">${options(REPEAT, '')}</select></label>
+          <label>التصنيف<input class="input" name="category" list="taskCats" maxlength="60" /></label>
+          <label>من طلبها؟<input class="input" name="by" list="taskPeople" maxlength="80" /></label>
+          <label class="wide">التفاصيل<input class="input" name="details" maxlength="1000" /></label>
+        </div>
+        <datalist id="taskPeople"></datalist><datalist id="taskCats"></datalist>
       </form>
-    </div></section>
-    <section class="kpis" id="kpis"></section>
-    <section class="card">
-      <div class="card-h">
-        <div class="tabs-mini" id="tabs">
-          <button data-tab="today" class="on">اليوم</button><button data-tab="upcoming">القادمة</button><button data-tab="done">المنجزة</button>
-        </div>
-        <div class="row">
-          <button class="btn ghost sm" id="notifBtn" hidden>${icon('bell')} تفعيل تنبيهات الحاسوب</button>
-          <button class="btn sm" data-out="xls">${icon('download')} Excel</button>
-          <button class="btn sm" data-out="pdf">${icon('print')} طباعة / PDF</button>
-        </div>
-      </div>
-      <div class="card-b" id="list"><div class="empty"><span class="spinner"></span></div></div>
     </section>
-    <p class="hint">المهمة التي لم تُنجز تنتقل تلقائيًا إلى اليوم التالي ويظهر بجانبها عدد أيام الترحيل. التنبيهات تصلك على تليجرام في موعدها، وكل صباح تصلك قائمة مهام اليوم.</p>`;
+    <div class="tasks-bar">
+      <div class="seg" id="views">${Object.entries(VIEWS).map(([k, [l, i]]) => `<button type="button" data-view="${k}">${icon(i)}<span>${l}</span></button>`).join('')}</div>
+      <input class="input" id="q" placeholder="بحث في المهام…" aria-label="بحث في المهام" />
+      <select class="input" id="cat" aria-label="التصنيف"></select>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="notifBtn" hidden>${icon('bell')} تفعيل التنبيهات</button>
+      <button class="btn" data-out="xls">${icon('download')} Excel</button>
+      <button class="btn" data-out="pdf">${icon('print')} PDF</button>
+    </div>
+    <div id="list"><div class="empty"><span class="spinner"></span></div></div>`;
 
   const form = $('#add', page);
   form.date.value = todayKey();
+  const typed = new Set(); // boxes the user filled by hand win over the sentence
 
-  const item = (t) => {
+  /* ---------- reading the quick line ---------- */
+  const draft = () => {
+    const p = parseTask(form.title.value, todayKey());
+    const pick = (name, found, fallback) => (typed.has(name) ? form[name].value.trim() : found ?? fallback);
+    const dueDate = pick('date', p.date, '') || todayKey();
+    return { title: p.title, dueDate, time: pick('time', p.time, ''), priority: pick('priority', p.priority, 'normal'), repeat: pick('repeat', p.repeat, ''),
+      category: pick('category', p.category, ''), requestedBy: pick('by', p.by, ''), details: form.details.value.trim() };
+  };
+  const showHeard = () => {
+    const d = draft();
+    $('#heard', page).innerHTML = !form.title.value.trim() ? '' : [`<b>${esc(d.title)}</b>`, `<span>${icon('today')}${dayLabel(d.dueDate)}</span>`,
+      d.time && `<span>${icon('bell')}${d.time}</span>`, d.priority !== 'normal' && `<span>${PRIORITY[d.priority][0]}</span>`, d.repeat && `<span>${icon('repeat')}${REPEAT[d.repeat]}</span>`,
+      d.category && `<span>${esc(d.category)}</span>`, d.requestedBy && `<span>${icon('user')}${esc(d.requestedBy)}</span>`].filter(Boolean).join('');
+  };
+
+  /* ---------- drawing ---------- */
+  const metaOf = (t) => {
     const today = todayKey();
     const late = !t.done && t.dueDate < today ? daysBetween(t.dueDate, today) : 0;
-    const [pl, pk] = PRIORITY[t.priority] || PRIORITY.normal;
-    return `<div class="task ${t.done ? 'done' : ''} ${t.priority === 'high' && !t.done ? 'urgent' : ''}">
-      <button class="task-check" data-done="${esc(t.id)}" title="${t.done ? 'إلغاء الإنجاز' : 'تم الإنجاز'}">${t.done ? icon('check') : ''}</button>
+    const stepsDone = t.steps.filter((s) => s.d).length;
+    return `<div class="task-meta">
+      ${t.priority !== 'normal' ? badge(...PRIORITY[t.priority]) : ''}
+      ${late ? badge(`مُرحَّلة ${lateText(late)}`, 'warn') : ''}
+      ${!t.done && t.dueDate > today ? `<span class="chip-s">${icon('today')}${dayLabel(t.dueDate)}</span>` : ''}
+      ${t.remindAt && !t.done ? `<span class="chip-s ${t.reminded ? 'muted' : ''}">${icon('bell')}${dateKey(new Date(t.remindAt)) === today ? '' : `${dayLabel(dateKey(new Date(t.remindAt)))} `}${fmtTime24(t.remindAt)}${t.reminded ? ' (أُرسل)' : ''}</span>` : ''}
+      ${t.repeat ? `<span class="chip-s">${icon('repeat')}${REPEAT[t.repeat]}</span>` : ''}
+      ${t.category ? `<span class="chip-s">${esc(t.category)}</span>` : ''}
+      ${t.requestedBy ? `<span class="chip-s">${icon('user')}${esc(t.requestedBy)}</span>` : ''}
+      ${t.steps.length ? `<button type="button" class="chip-s steps" data-steps="${esc(t.id)}">${icon('list')}${stepsDone} من ${t.steps.length}<u><i style="width:${(stepsDone / t.steps.length) * 100}%"></i></u></button>` : ''}
+      ${t.done && t.doneAt ? `<span class="chip-s">${icon('check')}${dayLabel(dateKey(new Date(t.doneAt)))} ${fmtTime24(t.doneAt)}</span>` : ''}
+    </div>`;
+  };
+  const stepsOf = (t) => (openSteps.has(t.id) ? `<div class="step-list">${t.steps.map((s, i) =>
+    `<label><input type="checkbox" data-step="${esc(t.id)}" data-i="${i}" ${s.d ? 'checked' : ''} /> <span>${esc(s.t)}</span></label>`).join('')}</div>` : '');
+  const item = (t) => `<div class="task ${t.done ? 'done' : ''} ${t.priority === 'high' && !t.done ? 'urgent' : ''}">
+      <button class="task-check" data-done="${esc(t.id)}" title="${t.done ? 'إلغاء الإنجاز' : 'تم الإنجاز'}" aria-label="${t.done ? 'إلغاء الإنجاز' : 'تم الإنجاز'}">${t.done ? icon('check') : ''}</button>
       <div class="task-main">
-        <div class="task-title">${esc(t.title)}</div>
-        ${t.details ? `<div class="muted small">${esc(t.details)}</div>` : ''}
-        <div class="task-meta">
-          ${t.requestedBy ? `<span class="chip-s">${icon('user')}${esc(t.requestedBy)}</span>` : ''}
-          ${t.priority !== 'normal' ? badge(pl, pk) : ''}
-          ${late ? badge(`مُرحَّلة من ${dayLabel(t.dueDate)} (${lateText(late)})`, 'warn') : ''}
-          ${!t.done && t.dueDate > today ? `<span class="chip-s">${icon('today')}${dayLabel(t.dueDate)}</span>` : ''}
-          ${t.remindAt && !t.done ? `<span class="chip-s ${t.reminded ? 'muted' : ''}">${icon('clock')}${fmtTime24(t.remindAt)}${t.reminded ? ' (أُرسل)' : ''}</span>` : ''}
-          ${t.done && t.doneAt ? `<span class="chip-s">${icon('check')}${dayLabel(todayKeyOf(t.doneAt))} ${fmtTime24(t.doneAt)}</span>` : ''}
-        </div>
+        <button type="button" class="task-title linkish" data-edit="${esc(t.id)}">${esc(t.title)}</button>
+        ${t.details ? `<div class="muted small">${esc(t.details)}</div>` : ''}${metaOf(t)}${stepsOf(t)}
       </div>
       <div class="task-actions">
-        ${!t.done ? `<button class="btn ghost sm" data-tomorrow="${esc(t.id)}" title="تأجيل للغد">${icon('forward')} غدًا</button>` : ''}
-        <button class="btn ghost sm" data-edit="${esc(t.id)}" title="تعديل">${icon('edit')}</button>
-        <button class="btn ghost sm" data-del="${esc(t.id)}" title="حذف">${icon('trash')}</button>
+        ${!t.done && t.status !== 'todo' ? badge(STATUS[t.status], 'info') : ''}
+        ${!t.done ? `<button class="btn ghost sm" data-tomorrow="${esc(t.id)}" title="تأجيل إلى الغد">${icon('forward')} غدًا</button>` : ''}
+        <button class="btn ghost sm" data-ticket="${esc(t.id)}" title="تذكرة المهمة" aria-label="تذكرة المهمة">${icon('ticket')}</button>
+        <button class="btn ghost sm" data-edit="${esc(t.id)}" title="تعديل" aria-label="تعديل">${icon('edit')}</button>
+        <button class="btn ghost sm" data-del="${esc(t.id)}" title="حذف" aria-label="حذف">${icon('trash')}</button>
       </div></div>`;
+  const group = (title, list) => (list.length ? `<section class="card"><div class="card-h"><h3>${title}</h3><span class="muted small">${list.length}</span></div><div class="card-b"><div class="task-list">${list.map(item).join('')}</div></div></section>` : '');
+  const mini = (t) => `<div class="mini ${t.priority === 'high' ? 'urgent' : ''}" draggable="true" data-drag="${esc(t.id)}">
+      <button type="button" class="linkish" data-edit="${esc(t.id)}">${esc(t.title)}</button>${metaOf(t)}
+      ${t.done ? '' : `<select class="input sm" data-status="${esc(t.id)}" aria-label="المرحلة">${options(STATUS, t.status)}</select>`}</div>`;
+
+  const drawCalendar = (list) => {
+    const [y, m] = month.split('-').map(Number);
+    const first = `${month}-01`;
+    const start = addDaysKey(first, -((weekdayIndexOfKey(first) + 1) % 7)); // weeks start on Saturday
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const cells = Math.ceil((daysBetween(start, first) + days) / 7) * 7;
+    const today = todayKey();
+    const cell = (k) => {
+      const own = list.filter((t) => t.dueDate === k).sort(byUrgency);
+      return `<div class="cal-day ${k.startsWith(month) ? '' : 'out'} ${k === today ? 'now' : ''}" data-day="${k}">
+        <button type="button" class="cal-n" data-newon="${k}" aria-label="مهمة جديدة يوم ${k}">${Number(k.slice(8))}</button>
+        ${own.slice(0, 4).map((t) => `<button type="button" class="cal-t ${t.priority === 'high' ? 'urgent' : ''}" draggable="true" data-drag="${esc(t.id)}" data-edit="${esc(t.id)}" title="${esc(t.title)}">${esc(t.title)}</button>`).join('')}
+        ${own.length > 4 ? `<span class="muted small">و${own.length - 4} أخرى</span>` : ''}</div>`;
+    };
+    return `<section class="card"><div class="card-h"><h3>${MONTHS[m - 1]} ${y}</h3><div class="row">
+        <button class="btn sm" data-month="-1">الشهر السابق</button><button class="btn sm" data-month="0">هذا الشهر</button><button class="btn sm" data-month="1">الشهر القادم</button></div></div>
+      <div class="card-b"><div class="cal">${['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map((d) => `<div class="cal-h">${d}</div>`).join('')}
+        ${Array.from({ length: cells }, (_, i) => cell(addDaysKey(start, i))).join('')}</div>
+        <p class="hint">اسحب المهمة إلى يوم آخر لتغيير موعدها، واضغط رقم اليوم لإضافة مهمة فيه.</p></div></section>`;
   };
 
+  const shown = () => rows.filter((t) => (!cat || t.category === cat) && (!q || `${t.title} ${t.details} ${t.requestedBy} ${t.category}`.toLowerCase().includes(q)));
   const draw = () => {
-    if (error) return ($('#list', page).innerHTML = `<div class="empty">${esc(error)}</div>`);
+    if (error) return ($('#list', page).innerHTML = `<div class="card empty">${esc(error)}</div>`);
     if (!rows) return;
     const today = todayKey();
-    const open = rows.filter((t) => !t.done);
-    const todayList = open.filter((t) => t.dueDate <= today)
-      .sort((a, b) => RANK[a.priority] - RANK[b.priority] || a.dueDate.localeCompare(b.dueDate) || (a.createdAt || '').localeCompare(b.createdAt || ''));
-    const upcoming = open.filter((t) => t.dueDate > today).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || RANK[a.priority] - RANK[b.priority]);
-    const doneList = rows.filter((t) => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
-    const doneToday = doneList.filter((t) => t.doneAt && todayKeyOf(t.doneAt) === today).length;
-    const carried = todayList.filter((t) => t.dueDate < today).length;
-    const kpi = (l, v, c) => `<div class="card kpi"><div class="label"><span class="dot" style="background:${c}"></span>${l}</div><div class="value">${v}</div></div>`;
-    $('#kpis', page).innerHTML = kpi('مهام اليوم', todayList.length, 'var(--brand)') + kpi('مُرحَّلة من أيام سابقة', carried, 'var(--warn)')
-      + kpi('عاجلة', todayList.filter((t) => t.priority === 'high').length, 'var(--bad)') + kpi('أنجزتها اليوم', doneToday, 'var(--ok)');
-    const people = [...new Set(rows.map((t) => t.requestedBy).filter(Boolean))].sort();
-    $('#taskPeople', page).innerHTML = people.map((p) => `<option value="${esc(p)}">`).join('');
+    const now = rows.filter((t) => !t.done && t.dueDate <= today).length;
+    const doneOn = (k) => rows.filter((t) => t.done && t.doneAt && dateKey(new Date(t.doneAt)) === k).length;
+    const doneToday = doneOn(today);
+    const total = now + doneToday;
+    $('#headline', page).innerHTML = total ? `أُنجز اليوم <b>${doneToday}</b> من <b>${total}</b>` : 'لا توجد مهام اليوم';
+    const week = Array.from({ length: 14 }, (_, i) => addDaysKey(today, i - 13)).map((k) => [k, doneOn(k)]);
+    const max = Math.max(1, ...week.map(([, n]) => n));
+    $('#pulse', page).innerHTML = `<div class="pulse-t">المنجز خلال أسبوعين: <b>${week.reduce((a, [, n]) => a + n, 0)}</b></div><div class="pulse-b">${week.map(([k, n]) =>
+      `<span title="${dayLabel(k)}: ${n}"><i style="height:${n ? Math.max(12, (n / max) * 100) : 4}%" class="${n ? '' : 'zero'}"></i></span>`).join('')}</div>`;
+    const set = (id, values) => ($(id, page).innerHTML = [...new Set(values.filter(Boolean))].sort().map((p) => `<option value="${esc(p)}">`).join(''));
+    set('#taskPeople', [...rows.map((t) => t.requestedBy), ...getState().engineers.map((e) => e.name)]);
+    const cats = [...new Set(rows.map((t) => t.category).filter(Boolean))].sort();
+    set('#taskCats', cats);
+    if (cat && !cats.includes(cat)) cat = '';
+    const sel = $('#cat', page);
+    sel.hidden = !cats.length;
+    sel.innerHTML = `<option value="">كل التصنيفات</option>${cats.map((c) => `<option value="${esc(c)}" ${c === cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}`;
+    $$('#views button', page).forEach((b) => b.classList.toggle('on', b.dataset.view === view));
 
+    const list = shown();
+    const open = list.filter((t) => !t.done).sort(byUrgency);
+    const done = list.filter((t) => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+    const none = (msg) => `<div class="card empty">${q || cat ? 'لا توجد مهام مطابقة للبحث.' : msg}</div>`;
     let html = '';
-    if (tab === 'today') {
-      html = todayList.length ? `<div class="task-list">${todayList.map(item).join('')}</div>`
-        : `<div class="empty">لا توجد مهام مفتوحة لليوم.</div>`;
-    } else if (tab === 'upcoming') {
-      const groups = {};
-      upcoming.forEach((t) => (groups[t.dueDate] ||= []).push(t));
-      html = upcoming.length ? Object.entries(groups).map(([d, list]) =>
-        `<h4 class="task-day">${dayLabel(d)} <span class="muted small">${d}</span></h4><div class="task-list">${list.map(item).join('')}</div>`).join('')
-        : '<div class="empty">لا توجد مهام مجدولة لأيام قادمة.</div>';
-    } else {
-      html = doneList.length ? `<div class="task-list">${doneList.map(item).join('')}</div>` : '<div class="empty">لم تُنجز مهام خلال آخر 30 يومًا.</div>';
-    }
+    if (view === 'list') {
+      html = group('مُرحَّلة من أيام سابقة', open.filter((t) => t.dueDate < today)) + group('اليوم', open.filter((t) => t.dueDate === today))
+        + group('القادمة', open.filter((t) => t.dueDate > today).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || byUrgency(a, b))) || none('لا توجد مهام مفتوحة. اكتب أول مهمة في الأعلى.');
+    } else if (view === 'board') {
+      const recent = done.filter((t) => t.doneAt && daysBetween(dateKey(new Date(t.doneAt)), today) <= 7);
+      html = `<div class="kanban">${Object.entries(STATUS).map(([k, l]) => {
+        const own = k === 'done' ? recent : open.filter((t) => t.status === k);
+        return `<section class="lane" data-lane="${k}"><h3>${l}<span>${own.length}</span></h3>${own.map(mini).join('')}</section>`;
+      }).join('')}</div><p class="hint">اسحب المهمة من مرحلة إلى أخرى. تعرض خانة «منجزة» آخر 7 أيام.</p>`;
+    } else if (view === 'calendar') html = drawCalendar(open);
+    else html = done.length ? `<section class="card"><div class="card-b"><div class="task-list">${done.map(item).join('')}</div></div></section>` : none('لم تُنجز مهام خلال آخر 30 يومًا.');
     $('#list', page).innerHTML = html;
-    page.querySelectorAll('#tabs button').forEach((b) => {
-      const n = b.dataset.tab === 'today' ? todayList.length : b.dataset.tab === 'upcoming' ? upcoming.length : doneList.length;
-      b.textContent = `${{ today: 'اليوم', upcoming: 'القادمة', done: 'المنجزة' }[b.dataset.tab]} (${n})`;
-    });
   };
 
+  /* ---------- data ---------- */
   const load = async () => {
     try {
       rows = await listTasks(new Date(Date.now() - 30 * 864e5).toISOString());
       error = '';
     } catch (err) {
-      error = /owner_tasks/.test(err.message) ? 'جدول المهام غير مفعّل في قاعدة البيانات بعد.' : err.message;
+      error = err.message;
     }
     draw();
   };
+  const find = (id) => rows.find((x) => x.id === id);
+  /** Shows the change at once, then saves it. */
+  const change = async (t, patch) => {
+    Object.assign(t, patch, 'remindAt' in patch ? { reminded: false } : {});
+    draw();
+    try {
+      await saveTask(t.id, patch);
+    } finally {
+      load();
+    }
+  };
+  const setDone = async (t, done) => {
+    t.done = done;
+    t.doneAt = done ? new Date().toISOString() : null;
+    draw();
+    try {
+      await setTaskDone(t.id, done);
+      if (done) toast(t.repeat ? `تم إنجاز: ${t.title}، وأُضيفت المهمة التالية` : `تم إنجاز: ${t.title}`, 'ok');
+    } finally {
+      load();
+    }
+  };
+  const setStatus = async (t, status) => {
+    if (status === 'done') return t.done || setDone(t, true);
+    if (t.done) await setDone(t, false);
+    if (t.status !== status) await change(t, { status });
+  };
 
+  /* ---------- add / edit ---------- */
+  const editor = (t) => {
+    const isNew = !t.id;
+    const stepRow = (s = { t: '', d: false }) => `<div class="step-row"><input type="checkbox" ${s.d ? 'checked' : ''} aria-label="تمت" /><input class="input sm" maxlength="200" value="${esc(s.t)}" placeholder="خطوة" aria-label="خطوة" /><button type="button" class="btn ghost sm" data-drop aria-label="حذف الخطوة">${icon('x')}</button></div>`;
+    modal({
+      title: isNew ? 'مهمة جديدة' : `مهمة ${ticketNo(t)}`,
+      wide: true,
+      body: `<div class="field"><label>المهمة *</label><input class="input" name="title" maxlength="300" value="${esc(t.title)}" /></div>
+        <div class="field"><label>التفاصيل</label><textarea class="input" name="details" rows="2" maxlength="1000">${esc(t.details)}</textarea></div>
+        <div class="grid-3">
+          <div class="field"><label>اليوم</label><input class="input ltr" type="date" name="date" value="${esc(t.dueDate)}" /></div>
+          <div class="field"><label>يوم التنبيه</label><input class="input ltr" type="date" name="rdate" value="${t.remindAt ? dateKey(new Date(t.remindAt)) : esc(t.dueDate)}" /></div>
+          <div class="field"><label>ساعة التنبيه</label><input class="input ltr" type="time" name="rtime" value="${t.remindAt ? fmtTime24(t.remindAt) : ''}" /></div>
+          <div class="field"><label>الأولوية</label><select class="input" name="priority">${options(PRIORITY, t.priority)}</select></div>
+          <div class="field"><label>المرحلة</label><select class="input" name="status">${options({ todo: STATUS.todo, doing: STATUS.doing, waiting: STATUS.waiting }, t.status)}</select></div>
+          <div class="field"><label>التكرار</label><select class="input" name="repeat">${options(REPEAT, t.repeat)}</select></div>
+          <div class="field"><label>التصنيف</label><input class="input" name="category" list="taskCats" maxlength="60" value="${esc(t.category)}" /></div>
+          <div class="field"><label>من طلبها؟</label><input class="input" name="by" list="taskPeople" maxlength="80" value="${esc(t.requestedBy)}" /></div>
+        </div>
+        <div class="field"><label>خطوات التنفيذ</label><div data-steps-box>${t.steps.map(stepRow).join('')}</div><div><button type="button" class="btn sm" data-add-step>${icon('plus')} خطوة</button></div></div>
+        ${isNew ? '' : `<div class="row share"><button type="button" class="btn sm" data-x="ticket">${icon('ticket')} تذكرة المهمة</button><button type="button" class="btn sm" data-x="ics">${icon('bell')} منبّه على تقويم الهاتف</button><button type="button" class="btn sm" data-x="wa">${icon('send')} إرسال عبر واتساب</button></div>`}`,
+      onOpen: (f) => {
+        const box = f.querySelector('[data-steps-box]');
+        let follow = f.rdate.value === f.date.value; // the reminder day follows the due day until it is changed by hand
+        f.date.addEventListener('change', () => follow && (f.rdate.value = f.date.value));
+        f.rdate.addEventListener('change', () => (follow = false));
+        const add = () => {
+          box.insertAdjacentHTML('beforeend', stepRow());
+          box.lastElementChild.querySelector('.input').focus();
+        };
+        f.addEventListener('click', (e) => {
+          if (e.target.closest('[data-add-step]')) add();
+          e.target.closest('[data-drop]')?.parentElement.remove();
+          const x = e.target.closest('[data-x]')?.dataset.x;
+          if (x === 'ticket') ticket(t);
+          if (x === 'ics') calendarFile(t);
+          if (x === 'wa') window.open(`https://wa.me/?text=${encodeURIComponent(shareText(t))}`, '_blank', 'noopener');
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          add();
+        });
+      },
+      onSubmit: async (f) => {
+        const title = f.title.value.trim();
+        if (!title) throw new Error('اكتب المهمة.');
+        const dueDate = f.date.value || t.dueDate;
+        const remindAt = iso(f.rdate.value || dueDate, f.rtime.value);
+        const row = { title, details: f.details.value.trim(), dueDate, priority: f.priority.value, status: f.status.value, repeat: f.repeat.value,
+          category: f.category.value.trim(), requestedBy: f.by.value.trim(),
+          steps: $$('.step-row', f).map((r) => ({ t: r.querySelector('.input').value.trim(), d: r.querySelector('[type=checkbox]').checked })).filter((s) => s.t) };
+        // An unchanged reminder is left alone, so it is not sent twice.
+        const minute = (v) => (v ? Math.floor(new Date(v) / 60000) : 0);
+        if (minute(remindAt) !== minute(t.remindAt)) row.remindAt = remindAt;
+        await saveTask(t.id || null, row);
+        toast(isNew ? 'تمت إضافة المهمة' : 'تم حفظ المهمة', 'ok');
+        load();
+      },
+    });
+  };
+  const blank = (dueDate) => ({ title: '', details: '', dueDate, priority: 'normal', status: 'todo', repeat: '', category: '', requestedBy: '', steps: [], remindAt: null });
+
+  form.addEventListener('input', (e) => {
+    if (e.target.name !== 'title' && e.target.name !== 'details') typed.add(e.target.name);
+    showHeard();
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const title = form.title.value.trim();
-    if (!title) return form.title.focus();
-    const date = form.date.value || todayKey();
+    const d = draft();
+    if (!d.title) return form.title.focus();
     try {
-      await saveTask(null, {
-        title, requestedBy: form.by.value.trim(), priority: form.priority.value, dueDate: date,
-        remindAt: toIso(date, form.time.value), details: form.details.value.trim(),
-      });
-      form.title.value = '';
-      form.details.value = '';
-      form.time.value = '';
-      form.priority.value = 'normal';
+      await withBusy(form.querySelector('.go'), () => saveTask(null, { title: d.title, details: d.details, dueDate: d.dueDate, priority: d.priority, repeat: d.repeat,
+        category: d.category.slice(0, 60), requestedBy: d.requestedBy.slice(0, 80), remindAt: iso(d.dueDate, d.time) }));
+      form.reset();
+      form.date.value = todayKey();
+      typed.clear();
+      showHeard();
       form.title.focus();
       toast('تمت إضافة المهمة', 'ok');
       load();
@@ -2724,131 +3016,258 @@ function render(page) {
       toast(err.message, 'bad');
     }
   });
-
-  const edit = (t) => modal({
-    title: 'تعديل المهمة',
-    body: `<div class="field"><label>المهمة *</label><input class="input" name="title" maxlength="300" value="${esc(t.title)}" /></div>
-      <div class="field"><label>تفاصيل</label><textarea class="input" name="details" rows="2" maxlength="1000">${esc(t.details)}</textarea></div>
-      <div class="grid-2">
-        <div class="field"><label>من طلبها</label><input class="input" name="by" maxlength="80" value="${esc(t.requestedBy)}" /></div>
-        <div class="field"><label>الأولوية</label><select class="input" name="priority">
-          ${Object.entries(PRIORITY).map(([k, [l]]) => `<option value="${k}" ${t.priority === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-        <div class="field"><label>اليوم</label><input class="input ltr" type="date" name="date" value="${esc(t.dueDate)}" /></div>
-        <div class="field"><label>موعد التنبيه</label><input class="input ltr" type="time" name="time" value="${t.remindAt ? fmtTime24(t.remindAt) : ''}" /></div>
-      </div>`,
-    onSubmit: async (f) => {
-      if (!f.title.value.trim()) throw new Error('اكتب المهمة.');
-      const date = f.date.value || t.dueDate;
-      await saveTask(t.id, { title: f.title.value.trim(), details: f.details.value.trim(), requestedBy: f.by.value.trim(),
-        priority: f.priority.value, dueDate: date, remindAt: toIso(date, f.time.value) });
-      toast('تم الحفظ', 'ok');
-      load();
-    },
+  $('#more', page).addEventListener('click', (e) => {
+    const box = $('#moreBox', page);
+    box.hidden = !box.hidden;
+    e.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
+  });
+  let mic = null;
+  $('#mic', page)?.addEventListener('click', (e) => {
+    if (mic) return mic.stop();
+    const btn = e.currentTarget;
+    mic = new Speech();
+    mic.lang = 'ar-EG';
+    mic.interimResults = true;
+    mic.onresult = (ev) => {
+      form.title.value = [...ev.results].map((r) => r[0].transcript).join(' ').slice(0, 300);
+      showHeard();
+    };
+    mic.onerror = (ev) => {
+      if (ev.error === 'not-allowed') toast('اسمح للمتصفح باستخدام الميكروفون.', 'bad');
+      else if (ev.error !== 'aborted') toast('لم يُسمع الصوت بوضوح. حاول مرة أخرى.', 'bad');
+    };
+    mic.onend = () => {
+      mic = null;
+      btn.classList.remove('on');
+      form.title.focus();
+    };
+    btn.classList.add('on');
+    mic.start();
+  });
+  $('#q', page).addEventListener('input', (e) => {
+    q = e.target.value.trim().toLowerCase();
+    draw();
   });
 
-  /** Everything on the page, as rows for the Excel and PDF files. */
+  /* ---------- files ---------- */
   const outData = () => {
     const today = todayKey();
-    const open = rows.filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || RANK[a.priority] - RANK[b.priority]);
-    const done = rows.filter((t) => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
-    const state = (t) => (t.dueDate < today ? [`مُرحَّلة ${lateText(daysBetween(t.dueDate, today))}`, 'warn'] : t.dueDate === today ? ['مهمة اليوم', 'ok'] : ['قادمة', 'info']);
+    const list = shown();
+    const open = list.filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || byUrgency(a, b));
+    const done = list.filter((t) => t.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
     const kpis = [['المهام المفتوحة', open.length], ['العاجلة', open.filter((t) => t.priority === 'high').length],
       ['المُرحَّلة', open.filter((t) => t.dueDate < today).length], ['المنجزة خلال 30 يومًا', done.length]];
-    return { today, open, done, state, kpis };
+    return { today, open, done, kpis };
   };
   const exportXls = () => {
-    const { today, open, done, state, kpis } = outData();
+    const { today, open, done, kpis } = outData();
     const pr = (t) => (t.priority === 'normal' ? 'عادية' : { v: PRIORITY[t.priority][0], tone: PRIORITY[t.priority][1] });
+    const st = (t) => { const [v, tone] = stateOf(t); return { v, tone }; };
+    const steps = (t) => (t.steps.length ? `${t.steps.filter((s) => s.d).length} من ${t.steps.length}` : '');
     const xk = kpis.map(([l, v]) => [l, v, XF.int]);
-    const base = [{ h: 'م', w: 6 }, { h: 'المهمة', w: 46, align: 'right' }, { h: 'التفاصيل', w: 40, align: 'right' }, { h: 'الجهة الطالبة', w: 20 }, { h: 'الأولوية', w: 13 }];
+    const cols = (last) => [{ h: 'م', w: 6 }, { h: 'المهمة', w: 44, align: 'right' }, { h: 'التفاصيل', w: 34, align: 'right' }, { h: 'التصنيف', w: 16 }, { h: 'الجهة الطالبة', w: 18 },
+      { h: 'الأولوية', w: 12 }, { h: 'الاستحقاق', w: 14, fmt: XF.date }, { h: 'الخطوات', w: 11 }, last];
+    const row = (t, i, last) => [i + 1, t.title, t.details, t.category, t.requestedBy, pr(t), xDate(t.dueDate), steps(t), last];
     return exportBook({ file: `سجل المهام ${today}`, sheets: [
-      { name: 'المهام المفتوحة', title: 'المهام المفتوحة', period: fmtLongDate(), kpis: xk, landscape: true,
-        columns: [...base, { h: 'تاريخ الاستحقاق', w: 15, fmt: XF.date }, { h: 'الحالة', w: 20 }],
-        rows: open.map((t, i) => { const [v, tone] = state(t); return [i + 1, t.title, t.details, t.requestedBy, pr(t), xDate(t.dueDate), { v, tone }]; }) },
-      { name: 'المهام المنجزة', title: 'المهام المنجزة', period: 'خلال آخر 30 يومًا', kpis: xk, landscape: true,
-        columns: [...base, { h: 'تاريخ الاستحقاق', w: 15, fmt: XF.date }, { h: 'تاريخ الإنجاز', w: 15, fmt: XF.date }],
-        rows: done.map((t, i) => [i + 1, t.title, t.details, t.requestedBy, pr(t), xDate(t.dueDate), t.doneAt ? xDate(todayKeyOf(t.doneAt)) : '']) },
+      { name: 'المهام المفتوحة', title: 'المهام المفتوحة', period: fmtLongDate(), kpis: xk, columns: cols({ h: 'الحالة', w: 20 }), rows: open.map((t, i) => row(t, i, st(t))) },
+      { name: 'المهام المنجزة', title: 'المهام المنجزة', period: 'خلال آخر 30 يومًا', kpis: xk, columns: cols({ h: 'تاريخ الإنجاز', w: 15, fmt: XF.date }),
+        rows: done.map((t, i) => row(t, i, t.doneAt ? xDate(dateKey(new Date(t.doneAt))) : '')) },
     ] });
   };
   const exportPdf = () => {
-    const { today, open, done, state, kpis } = outData();
+    const { today, open, done, kpis } = outData();
     const table = (list, last, cell) => (!list.length ? '<p class="mut">لا توجد مهام.</p>' : `<table><thead><tr><th style="width:30px">م</th><th>المهمة</th><th style="width:19%">الجهة الطالبة</th><th style="width:11%">الأولوية</th><th style="width:13%">الاستحقاق</th><th style="width:16%">${last}</th></tr></thead><tbody>${list.map((t, i) =>
-      `<tr><td>${i + 1}</td><td class="r"><b>${esc(t.title)}</b>${t.details ? `<small>${esc(t.details)}</small>` : ''}</td><td>${esc(t.requestedBy)}</td><td class="${t.priority === 'normal' ? '' : PRIORITY[t.priority][1]}">${PRIORITY[t.priority]?.[0] || ''}</td><td>${t.dueDate}</td>${cell(t)}</tr>`).join('')}</tbody></table>`);
+      `<tr><td>${i + 1}</td><td class="r"><b>${esc(t.title)}</b>${t.details ? `<small>${esc(t.details)}</small>` : ''}</td><td>${esc(t.requestedBy)}</td><td class="${PRIORITY[t.priority][1]}">${PRIORITY[t.priority][0]}</td><td>${t.dueDate}</td>${cell(t)}</tr>`).join('')}</tbody></table>`);
     printDoc({ file: `سجل المهام ${today}`, title: 'سجل المهام', sub: fmtLongDate(), kpis,
-      body: `<h2>المهام المفتوحة</h2>${table(open, 'الحالة', (t) => { const [v, tone] = state(t); return `<td class="${tone}">${v}</td>`; })}
-        <h2>المهام المنجزة خلال آخر 30 يومًا</h2>${table(done, 'تاريخ الإنجاز', (t) => `<td>${t.doneAt ? todayKeyOf(t.doneAt) : ''}</td>`)}` });
+      body: `<h2>المهام المفتوحة</h2>${table(open, 'الحالة', (t) => { const [v, tone] = stateOf(t); return `<td class="${tone}">${v}</td>`; })}
+        <h2>المهام المنجزة خلال آخر 30 يومًا</h2>${table(done, 'تاريخ الإنجاز', (t) => `<td>${t.doneAt ? dateKey(new Date(t.doneAt)) : ''}</td>`)}` });
   };
 
+  /* ---------- clicks, drag and drop ---------- */
   page.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button');
     if (!b || !rows) return;
-    const find = (id) => rows.find((x) => x.id === id);
+    const d = b.dataset;
     try {
-      if (b.dataset.out === 'xls') await withBusy(b, exportXls);
-      if (b.dataset.out === 'pdf') exportPdf();
-      if (b.dataset.tab) {
-        tab = b.dataset.tab;
-        page.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+      if (d.view) {
+        view = d.view;
+        localStorage.setItem('tasksView', view);
         draw();
-      }
-      if (b.dataset.done) {
-        const t = find(b.dataset.done);
-        t.done = !t.done; // instant feedback
-        t.doneAt = t.done ? new Date().toISOString() : null;
+      } else if (d.out === 'xls') await withBusy(b, exportXls);
+      else if (d.out === 'pdf') exportPdf();
+      else if (d.month) {
+        month = d.month === '0' ? todayKey().slice(0, 7) : addDaysKey(`${month}-15`, Number(d.month) * 30).slice(0, 7);
         draw();
-        await setTaskDone(t.id, t.done);
-        if (t.done) toast(`تم إنجاز: ${t.title}`, 'ok');
-        load();
-      }
-      if (b.dataset.tomorrow) {
-        await moveTask(b.dataset.tomorrow, addDaysKey(todayKey(), 1));
+      } else if (d.newon) editor(blank(d.newon));
+      else if (d.done) await setDone(find(d.done), !find(d.done).done);
+      else if (d.steps) {
+        openSteps[openSteps.has(d.steps) ? 'delete' : 'add'](d.steps);
+        if (view === 'board') editor(find(d.steps));
+        else draw();
+      } else if (d.tomorrow) {
+        const t = find(d.tomorrow);
+        await change(t, movePatch(t, addDaysKey(todayKey(), 1)));
         toast('تم التأجيل إلى الغد', 'ok');
-        load();
-      }
-      if (b.dataset.edit) edit(find(b.dataset.edit));
-      if (b.dataset.del && await confirmDialog('حذف المهمة', `حذف «${find(b.dataset.del).title}»؟`, { confirmLabel: 'حذف', danger: true })) {
-        await deleteTask(b.dataset.del);
+      } else if (d.ticket) ticket(find(d.ticket));
+      else if (d.edit) editor(find(d.edit));
+      else if (d.del && (await confirmDialog('حذف المهمة', `هل تريد حذف «${find(d.del).title}»؟`, { confirmLabel: 'حذف', danger: true }))) {
+        await deleteTask(d.del);
         load();
       }
     } catch (err) {
       toast(err.message || 'حدث خطأ', 'bad');
     }
   });
+  page.addEventListener('change', async (ev) => {
+    const d = ev.target.dataset;
+    try {
+      if (ev.target.id === 'cat') {
+        cat = ev.target.value;
+        draw();
+      } else if (d.status) await setStatus(find(d.status), ev.target.value);
+      else if (d.step) {
+        const t = find(d.step);
+        await change(t, { steps: t.steps.map((s, i) => (i === Number(d.i) ? { ...s, d: ev.target.checked } : s)) });
+      }
+    } catch (err) {
+      toast(err.message || 'حدث خطأ', 'bad');
+    }
+  });
+  const zone = (ev) => ev.target.closest('[data-lane], [data-day]');
+  let dragged = '';
+  page.addEventListener('dragstart', (ev) => {
+    dragged = ev.target.dataset?.drag || '';
+    if (dragged) ev.dataTransfer.setData('text/plain', dragged);
+  });
+  page.addEventListener('dragover', (ev) => {
+    const z = dragged && zone(ev);
+    $$('.over', page).forEach((x) => x !== z && x.classList.remove('over'));
+    if (!z) return;
+    ev.preventDefault();
+    z.classList.add('over');
+  });
+  page.addEventListener('dragend', () => {
+    dragged = '';
+    $$('.over', page).forEach((x) => x.classList.remove('over'));
+  });
+  page.addEventListener('drop', async (ev) => {
+    const z = zone(ev);
+    const t = dragged && find(dragged);
+    dragged = '';
+    if (!z || !t) return;
+    ev.preventDefault();
+    z.classList.remove('over');
+    try {
+      if (z.dataset.lane) await setStatus(t, z.dataset.lane);
+      else if (z.dataset.day !== t.dueDate) await change(t, movePatch(t, z.dataset.day));
+    } catch (err) {
+      toast(err.message || 'حدث خطأ', 'bad');
+    }
+  });
 
-  // Desktop notifications while this page is open (Telegram covers the rest).
+  /* ---------- reminders while the page is open (Telegram covers the rest) ---------- */
   const notifBtn = $('#notifBtn', page);
   const canNotify = 'Notification' in window;
   if (canNotify && Notification.permission === 'default') notifBtn.hidden = false;
   notifBtn.addEventListener('click', async () => {
     const p = await Notification.requestPermission();
     notifBtn.hidden = p !== 'default';
-    if (p === 'granted') toast('تم تفعيل التنبيهات على الحاسوب', 'ok');
+    if (p === 'granted') toast('تم تفعيل التنبيهات على هذا الجهاز', 'ok');
   });
-  const tick = setInterval(() => {
-    if (!rows) return;
+  const remind = (t) => modal({
+    title: 'حان موعد المهمة',
+    body: `<p style="margin:0 0 4px;font-size:17px;font-weight:600">${esc(t.title)}</p>${t.details ? `<p class="muted" style="margin:0">${esc(t.details)}</p>` : ''}
+      <div class="row" style="margin-top:16px"><button type="button" class="btn" data-snooze="15">بعد ربع ساعة</button><button type="button" class="btn" data-snooze="60">بعد ساعة</button><button type="button" class="btn" data-snooze="day">غدًا</button></div>`,
+    submitLabel: 'تم الإنجاز',
+    onOpen: (f, close) => f.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-snooze]')?.dataset.snooze;
+      if (!s) return;
+      const live = find(t.id);
+      close();
+      if (!live) return;
+      notified.delete(live.id);
+      const patch = s === 'day' ? movePatch(live, addDaysKey(todayKey(), 1)) : { remindAt: new Date(Date.now() + Number(s) * 60000).toISOString() };
+      change(live, patch).then(() => toast('تم تأجيل التنبيه', 'ok'), (err) => toast(err.message, 'bad'));
+    }),
+    onSubmit: async () => {
+      const live = find(t.id);
+      if (live) await setDone(live, true);
+    },
+  });
+  const check = () => {
+    if (!rows || document.querySelector('.modal-backdrop')) return;
     const now = Date.now();
-    rows.filter((t) => !t.done && t.remindAt && !notified.has(t.id)).forEach((t) => {
-      const at = new Date(t.remindAt).getTime();
-      if (at <= now && now - at < 10 * 60000) {
-        notified.add(t.id);
-        if (canNotify && Notification.permission === 'granted') new Notification('تذكير بمهمة', { body: t.title, tag: t.id });
-        toast(`تذكير: ${t.title}`, 'warn');
-      }
-    });
-    draw(); // day change → carried tasks update
-  }, 30000);
+    const t = rows.find((x) => !x.done && x.remindAt && !notified.has(x.id) && now - new Date(x.remindAt) >= 0 && now - new Date(x.remindAt) < 10 * 60000);
+    if (!t) return;
+    notified.add(t.id);
+    if (canNotify && Notification.permission === 'granted') new Notification('حان موعد المهمة', { body: t.title, tag: t.id });
+    remind(t);
+  };
+  let day = todayKey();
+  const tick = setInterval(() => {
+    check();
+    if (day !== todayKey()) {
+      day = todayKey();
+      draw(); // a new day: unfinished tasks roll over
+    }
+  }, 15000);
 
   load();
-  form.title.focus();
-  const unsub = watch('owner_tasks', load);
+  if (matchMedia('(hover: hover)').matches) form.title.focus(); // no keyboard popping up on phones
+  const unsub = watch('owner_tasks', () => !dragged && load());
   return () => {
     unsub();
     clearInterval(tick);
+    if (mic) mic.abort();
   };
 }
 
-const keyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
-const todayKeyOf = (iso) => keyFmt.format(new Date(iso));
+/* ---------------- one task: ticket, phone calendar, WhatsApp ---------------- */
+
+function ticket(t) {
+  const [state] = stateOf(t);
+  const line = (l, v) => (v ? `<tr><th style="width:24%">${l}</th><td class="r">${esc(v)}</td></tr>` : '');
+  printDoc({
+    file: `تذكرة مهمة ${ticketNo(t)}`, title: 'تذكرة مهمة', sub: ticketNo(t), sign: ['المُكلِّف', 'المُنفِّذ'],
+    kpis: [['الأولوية', PRIORITY[t.priority][0]], ['تاريخ الاستحقاق', t.dueDate], ['الحالة', state]],
+    body: `<h2 style="font-size:21px;margin:22px 0 10px">${esc(t.title)}</h2>${t.details ? `<p style="white-space:pre-line">${esc(t.details)}</p>` : ''}
+      <table><tbody>${line('الجهة الطالبة', t.requestedBy)}${line('التصنيف', t.category)}${line('التكرار', t.repeat && REPEAT[t.repeat])}${line('موعد التنبيه', t.remindAt && `${dateKey(new Date(t.remindAt))} ${fmtTime24(t.remindAt)}`)}</tbody></table>
+      ${t.steps.length ? `<h2>خطوات التنفيذ</h2>${t.steps.map((s) => `<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #d5dce9"><span style="width:17px;height:17px;border:1.5px solid #54607a;border-radius:4px;text-align:center;line-height:14px">${s.d ? '✓' : ''}</span>${esc(s.t)}</div>`).join('')}` : ''}
+      <h2>ملاحظات التنفيذ</h2>${'<div style="border-bottom:1px dotted #8896b3;height:32px"></div>'.repeat(4)}`,
+  });
+}
+
+const shareText = (t) => [`مهمة: ${t.title}`, t.details, `الموعد: ${dayLabel(t.dueDate)} (${t.dueDate})${t.remindAt ? ` الساعة ${fmtTime24(t.remindAt)}` : ''}`,
+  t.priority === 'high' ? 'الأولوية: عاجلة' : '', ...t.steps.map((s) => `- ${s.t}`)].filter(Boolean).join('\n');
+
+/** A calendar file: opening it on the phone adds the task with an alarm, even without internet. */
+function calendarFile(t) {
+  const start = t.remindAt || iso(t.dueDate, '09:00');
+  const stamp = (d) => new Date(d).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const text = (s) => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  const fold = (l) => {
+    const out = [];
+    let cur = '';
+    for (const ch of l) {
+      if (new TextEncoder().encode(cur + ch).length > 73) {
+        out.push(cur);
+        cur = ' ';
+      }
+      cur += ch;
+    }
+    return [...out, cur].join('\r\n');
+  };
+  const rule = { daily: 'FREQ=DAILY', weekly: 'FREQ=WEEKLY', monthly: 'FREQ=MONTHLY' }[t.repeat];
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MGS HR System//AR', 'BEGIN:VEVENT', `UID:${t.id}@mgs-hr`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(new Date(new Date(start).getTime() + 30 * 60000))}`, `SUMMARY:${text(t.title)}`, t.details && `DESCRIPTION:${text(t.details)}`, rule && `RRULE:${rule}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text(t.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).map(fold).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = `${t.title.slice(0, 40).replace(/[\\/:*?"<>|]/g, '-')}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('افتح الملف ليُضاف المنبّه إلى تقويمك', 'ok');
+}
 
 return { render };
 })();
