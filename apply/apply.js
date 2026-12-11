@@ -95,4 +95,5 @@ async function start() {
     }
   });
 }
-start();
+if (new URLSearchParams(location.search).has("i")) import("./invite.js");
+else start();
