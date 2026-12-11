@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eZPeHBT1Ie+rF/ULTkzEG/+K21I/aHxh8LoHCVYNTWA=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sDDVX7dxBPeJ2BW01We0dROEFrMKz+uhKlor0P8raZE=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -860,6 +860,7 @@ const MISSION_STATUS = {
 const FLAG_LABELS = {
   checkout_outside_site: ['انصراف من خارج الموقع', 'warn'],
   non_workday: ['يوم إجازة', 'info'],
+  manual: ['تسجيل يدوي', 'warn'],
   no_checkout: ['بدون انصراف', 'bad'],
   device_auth: ['ببصمة الهاتف بدون صورة', 'warn'],
   end_outside_destination: ['أنهاها بعيدًا عن الجهة', 'warn'],
@@ -1078,7 +1079,7 @@ const must = ({ data, error }) => {
 /* ---------------- mappers ---------------- */
 
 const point = (p) =>
-  p ? { lat: p.lat, lng: p.lng, accuracy: p.accuracy, distance: p.distance, selfiePath: p.selfie_path } : null;
+  p ? { lat: p.lat, lng: p.lng, accuracy: p.accuracy, distance: p.distance, selfiePath: p.selfie_path, manual: p.manual === true } : null;
 
 const mapSite = (r) => ({
   id: r.id, name: r.name, address: r.address, lat: r.lat, lng: r.lng, radius: r.radius, active: r.active,
@@ -1224,7 +1225,7 @@ async function callAdmin(action, params) {
 
 const BACKUP_TABLES = ['settings', 'sites', 'profiles', 'attendance', 'attempts', 'missions', 'requests', 'hr_employees', 'salary_changes',
   'leaves', 'payroll_adjustments', 'payroll_settings', 'employee_documents', 'eval_criteria', 'evaluations', 'interviews',
-  'owner_tasks', 'staff_permissions', 'change_requests'];
+  'owner_tasks', 'staff_permissions', 'change_requests', 'attendance_edits'];
 
 /** Owner only: every row of every table. Throws rather than return an incomplete backup. */
 async function fullBackup() {
@@ -1324,7 +1325,7 @@ const num = (v) => (v == null || v === '' ? null : Number(v));
 
 const mapHr = (r) => ({
   uid: r.uid, jobTitle: r.job_title || '', department: r.department || '', section: r.section || '', hireDate: r.hire_date, birthDate: r.birth_date, insured: r.insured !== false,
-  insuranceWage: num(r.insurance_wage), bankAccount: r.bank_account || '', taxExempt: r.tax_exempt === true, leaveOpening: Number(r.leave_opening || 0),
+  insuranceWage: num(r.insurance_wage), bankAccount: r.bank_account || '', taxExempt: r.tax_exempt === true, disability: r.disability === true, leaveOpening: Number(r.leave_opening || 0),
   leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
   probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
   probationNote: r.probation_note || '', probationDecided: r.probation_decided || null,
@@ -1372,6 +1373,7 @@ async function saveHr(uid, o) {
     updated_at: new Date().toISOString(),
   };
   if (o.bankAccount != null && access.role !== 'staff') row.bank_account = o.bankAccount;
+  if (o.disability != null && access.role !== 'staff') row.disability = o.disability;
   if (o.probationMonths != null) row.probation_months = Number(o.probationMonths);
   if (access.role === 'staff') {
     const { uid: _id, insurance_wage: _w, updated_at: _u, ...proposal } = row; // the insurance wage is the owner's
@@ -1472,11 +1474,17 @@ const savePayrollSettings = async (o) =>
     Object.fromEntries(Object.entries(o).filter(([k]) => PS_MAP[k]).map(([k, v]) => [PS_MAP[k], v]))
   ).eq('id', 1));
 
-const listAdjustments = async (month) =>
-  must(await sb.from('payroll_adjustments').select('*').eq('month', month)).map((r) => ({
+/** Adjustments of `month`, or of every month up to `to`. */
+const listAdjustments = async (month, to = month) =>
+  must(await sb.from('payroll_adjustments').select('*').gte('month', month).lte('month', to)).map((r) => ({
     uid: r.uid, month: r.month, bonus: Number(r.bonus || 0), deduction: Number(r.deduction || 0),
-    advance: Number(r.advance || 0), note: r.note || '',
+    advance: Number(r.advance || 0), taxAdjust: Number(r.tax_adjust || 0), note: r.note || '',
   }));
+/** The yearly tax settlement lands in one payroll month; the other month it could be in is cleared. amounts = [{ uid, diff }]. */
+const saveTaxSettlement = async (month, other, amounts) =>
+  must(await sb.from('payroll_adjustments').upsert(amounts.flatMap(({ uid, diff }) => [
+    { uid, month, tax_adjust: diff }, { uid, month: other, tax_adjust: 0 },
+  ]).map((r) => ({ ...r, updated_at: new Date().toISOString() }))));
 /** Advance instalments still to be taken from the months after `month`. */
 const advancesAfter = async (uid, month) =>
   must(await sb.from('payroll_adjustments').select('advance').eq('uid', uid).gt('month', month)).reduce((a, r) => a + Number(r.advance || 0), 0);
@@ -1501,6 +1509,21 @@ async function addInstalments(uid, parts, note) {
   });
   return must(await sb.from('payroll_adjustments').upsert(rows));
 }
+
+/** A punch added or corrected by the owner. o = { id, uid, siteId, date, in, out, reason }. */
+async function fixAttendance(o) {
+  const r = must(await sb.rpc('attendance_fix', { p_id: o.id || null, p_uid: o.uid, p_site: o.siteId || null, p_date: o.date, p_in: o.in, p_out: o.out || '', p_reason: o.reason }));
+  if (r?.error) throw new Error(r.error);
+}
+async function removeFixedAttendance(id, reason) {
+  const r = must(await sb.rpc('attendance_fix_remove', { p_id: id, p_reason: reason }));
+  if (r?.error) throw new Error(r.error);
+}
+const attendanceEdits = async (uid, from, to) =>
+  must(await sb.from('attendance_edits').select('*').eq('uid', uid).gte('date', from).lte('date', to).order('created_at', { ascending: false }).limit(200)).map((r) => ({
+    id: r.id, attendanceId: r.attendance_id, date: r.date, action: r.action, reason: r.reason, by: r.by_name, at: r.created_at,
+    before: r.before && { in: r.before.check_in_at, out: r.before.check_out_at }, after: r.after && { in: r.after.check_in_at, out: r.after.check_out_at },
+  }));
 
 async function attendanceForUser(uid, from, to) {
   const out = [];
@@ -1656,7 +1679,7 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, advancesAfter, saveAdjustment, addInstalments, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, mapInterview, listInterviews, saveInterview, deleteInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
 })();
 
 // ===== js/brand.js =====
@@ -1966,19 +1989,40 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null })
   let tax = 0, taxBase = 0, taxYearly = 0;
   if (ps.taxEnabled && !hr?.taxExempt) {
     const part = payDays > 0 && payDays < dim ? Math.min(payDays, 30) / 30 : 1; // the Tax Authority counts months of 30 days
-    ({ tax, base: taxBase, yearly: taxYearly } = monthTax(taxableMonthly, ps.taxPersonalExemption, part));
+    ({ tax, base: taxBase, yearly: taxYearly } = monthTax(taxableMonthly, taxExemption(hr, ps), part));
   }
   const martyrs = round2(((gross - attendanceDed) * Number(ps.martyrsRate || 0)) / 100);
   const otherDed = Number(adj?.deduction || 0);
   const advance = Number(adj?.advance || 0);
-  const totalDed = round2(attendanceDed + insurance + tax + martyrs + otherDed + advance);
+  const taxAdjust = Number(adj?.taxAdjust || 0); // yearly settlement: + to collect, − to refund
+  const totalDed = round2(attendanceDed + insurance + tax + taxAdjust + martyrs + otherDed + advance);
   const net = round2(gross - totalDed);
   return {
     hasSalary: !!sal, basic, allowances, full, payDays, dim, earned, dayRate: round2(dayRate), hourRate: round2(hourRate),
     otHours, otPay, absent: att?.absent || 0, absenceDed, unpaid: att?.unpaid || 0, unpaidDed,
-    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, tax, taxBase, taxYearly, martyrs, otherDed, advance,
+    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, taxable: round2(taxableMonthly), tax, taxAdjust, taxBase, taxYearly, martyrs, otherDed, advance,
     attendanceDed, totalDed, net,
   };
+}
+
+/** Yearly personal exemption; +50% for a disabled employee or one who cares for a disabled person (Law 10/2018). */
+const taxExemption = (hr, ps) => Number(ps.taxPersonalExemption || 0) * (hr?.disability ? 1.5 : 1);
+
+/**
+ * Yearly tax settlement, the way the Tax Authority's payroll system counts it: income so far × 360 / days worked → yearly tax → × days / 360.
+ * lines = payrollLine() of each month of the year.
+ */
+function yearSettlement(lines, hr, ps) {
+  const paid = lines.filter((p) => p.hasSalary && p.payDays > 0);
+  const days = paid.reduce((a, p) => a + (p.payDays >= p.dim ? 30 : Math.min(p.payDays, 30)), 0);
+  const income = round2(paid.reduce((a, p) => a + p.taxable, 0));
+  const withheld = round2(paid.reduce((a, p) => a + p.tax, 0));
+  const exemption = taxExemption(hr, ps);
+  const taxed = ps.taxEnabled && !hr?.taxExempt && days > 0;
+  const { base, yearly } = taxed ? monthTax(income / 12, exemption, days / 360) : { base: 0, yearly: 0 };
+  const due = round2((yearly * days) / 360);
+  const diff = round2(due - withheld);
+  return { months: paid.length, days, income, exemption, base, due, withheld, diff: Math.abs(diff) < 0.5 ? 0 : diff }; // under half a pound = rounding
 }
 
 /* ---------------- end of service (Labour Law 14/2025) ---------------- */
@@ -2069,7 +2113,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -3915,6 +3959,7 @@ function render(page) {
         <div class="row">
           <a class="btn" href="#/engineers">رجوع</a>
           <button class="btn primary" data-act="edit">${icon('edit')} البيانات الوظيفية</button>
+          <a class="btn" href="#/reports?uid=${esc(e.id)}">${icon('file')} تقرير شهري</a>
           ${isOwner() ? `<button class="btn" data-act="settle">${icon('file')} نهاية الخدمة</button>` : ''}
           <button class="btn" data-act="xls">${icon('download')} تصدير Excel</button>
         </div></div></section>
@@ -4229,6 +4274,7 @@ function openHrModal(e) {
       <div class="checks" style="margin:4px 0 14px">
         <label class="check"><input type="checkbox" name="insured" ${hr.insured === false ? '' : 'checked'} /> مؤمَّن عليه</label>
         <label class="check"><input type="checkbox" name="taxExempt" ${hr.taxExempt ? 'checked' : ''} /> معفى من ضريبة كسب العمل</label>
+        ${isOwner() ? `<label class="check"><input type="checkbox" name="disability" ${hr.disability ? 'checked' : ''} /> من ذوي الإعاقة أو يرعى أحدهم (إعفاء ضريبي أعلى 50%)</label>` : ''}
       </div>
       <div class="field"><label>ملاحظات</label><textarea class="input" name="notes" rows="2">${esc(hr.notes || '')}</textarea></div>
       ${hrDatalists()}`,
@@ -4239,7 +4285,7 @@ function openHrModal(e) {
         leaveOpening: Number(v('leaveOpening') || 0), leaveDaysOverride: v('leaveDaysOverride') === '' ? null : Number(v('leaveDaysOverride')),
         insuranceWage: v('insuranceWage') === '' ? null : Number(v('insuranceWage')),
         bankAccount: f.bankAccount ? v('bankAccount') : undefined,
-        insured: f.insured.checked, taxExempt: f.taxExempt.checked, notes: v('notes'),
+        insured: f.insured.checked, taxExempt: f.taxExempt.checked, disability: f.disability?.checked, notes: v('notes'),
         probationMonths: Math.min(6, Math.max(0, Math.round(Number(v('probationMonths') || 0)))),
       });
       refresh('hr');
@@ -5708,17 +5754,65 @@ function render(page) {
 return { INTERVIEW_STATUS, render };
 })();
 
+// ===== js/punchfix.js =====
+const __m_js_punchfix = (() => {
+const { fixAttendance, removeFixedAttendance } = __m_js_api;
+const { getState } = __m_js_store;
+const { esc, modal, toast, fmtTime24, weekdayOfKey, todayKey } = __m_js_ui;
+// The owner adds a punch an employee forgot, or corrects one. The database keeps who, when and why.
+
+
+
+/** e = { id, name, siteIds }, date 'YYYY-MM-DD', row = an existing record to correct (or null to add one). */
+function openPunchFix({ e, date, row = null, done }) {
+  const { sites, engineers, settings } = getState();
+  const mine = e.siteIds || engineers.find((x) => x.id === e.id)?.siteIds || [];
+  const today = todayKey();
+  const added = row?.checkIn?.manual && (!row.checkOut || row.checkOut.manual);
+  modal({
+    title: `${row ? 'تعديل بصمة' : 'إضافة بصمة'} — ${e.name}`,
+    submitLabel: 'حفظ',
+    body: `
+      ${row ? `<div class="notice small">${weekdayOfKey(row.date)} <span class="ltr">${esc(row.date)}</span>، ${esc(row.siteName)}</div>` : `<div class="grid-2">
+        <div class="field"><label>اليوم</label><input class="input ltr" type="date" name="date" max="${today}" value="${esc(date || today)}" /></div>
+        <div class="field"><label>الموقع</label><select class="input" name="site"><option value="">بدون موقع</option>${sites.map((s) => `<option value="${esc(s.id)}" ${mine[0] === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>`}
+      <div class="grid-2" style="margin-top:12px">
+        <div class="field"><label>وقت الحضور</label><input class="input ltr" type="time" name="in" value="${row ? fmtTime24(row.checkInAt) : esc(settings.workStart || '')}" /></div>
+        <div class="field"><label>وقت الانصراف</label><input class="input ltr" type="time" name="out" value="${row?.checkOutAt ? fmtTime24(row.checkOutAt) : ''}" /><span class="hint">اتركه فارغًا إذا لم ينصرف بعد.</span></div>
+      </div>
+      <div class="field"><label>السبب</label><input class="input" name="reason" maxlength="300" placeholder="مثال: نسي تسجيل الحضور" /></div>
+      ${added ? '<label class="check"><input type="checkbox" name="remove" /> حذف هذه البصمة المضافة يدويًا</label>' : ''}
+      <p class="muted small">يظهر التسجيل في التقارير بعلامة «تسجيل يدوي»، ويُحفظ اسم من عدّله والوقت والسبب.</p>`,
+    onSubmit: async (f) => {
+      const reason = f.reason.value.trim();
+      if (reason.length < 3) throw new Error('اكتب سبب التعديل.');
+      if (f.remove?.checked) await removeFixedAttendance(row.id, reason);
+      else {
+        if (!f.in.value) throw new Error('حدّد وقت الحضور.');
+        await fixAttendance({ id: row?.id, uid: e.id, siteId: f.site?.value, date: row?.date || f.date.value, in: f.in.value, out: f.out.value, reason });
+      }
+      toast('تم الحفظ', 'ok');
+      done?.();
+    },
+  });
+}
+
+return { openPunchFix };
+})();
+
 // ===== js/pages/reports.js =====
 const __m_js_pages_reports = (() => {
-const { attendanceRange, missionsBetween, approvedPermissions } = __m_js_api;
+const { attendanceRange, missionsBetween, approvedPermissions, attendanceEdits, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
-const { summarize, isWorkday, isHoliday } = __m_js_hr;
+const { summarize, isWorkday, isHoliday, leaveBalance, monthEnd } = __m_js_hr;
+const { openPunchFix } = __m_js_punchfix;
 const { exportBook, xDate, XF } = __m_js_excel;
 const { printDoc } = __m_js_print;
-const { hrSettings, countFrom } = __m_js_pages_employee;
-const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
+const { hrSettings, countFrom, monthLabel } = __m_js_pages_employee;
+const { esc, $, $$, todayKey, addDaysKey, weekdayOfKey, weekdayIndexOfKey, fmtTime, fmtTime24, fmtDuration, parseHHMM, badge, flagBadges, icon, toast, withBusy, fmtDateTime, LEAVE_KINDS, FLAG_LABELS, } = __m_js_ui;
 const { showPhotos } = __m_js_pages_today;
 // تقرير الحضور والانصراف: أرقام ورسوم + ملخص + كشف أيام + سجل تفصيلي + Excel + طباعة PDF.
+
 
 
 
@@ -5755,6 +5849,7 @@ function render(page) {
         <button type="button" data-range="week">آخر 7 أيام</button>
         <button type="button" data-range="day">اليوم</button></div></div>
       <div class="filters">
+        <div class="field"><label for="mon">شهر كامل</label><input class="input ltr" type="month" id="mon" max="${today.slice(0, 7)}" value="${today.slice(0, 7)}" /></div>
         <div class="field"><label for="from">من</label><input class="input ltr" type="date" id="from" value="${monthStart}" max="${today}" /></div>
         <div class="field"><label for="to">إلى</label><input class="input ltr" type="date" id="to" value="${today}" max="${today}" /></div>
         <div class="field"><label for="eng">الموظف</label><select class="input" id="eng"></select></div>
@@ -5763,6 +5858,7 @@ function render(page) {
           <button class="btn primary" id="run">${icon('search')} عرض التقرير</button>
           <button class="btn" id="xls" disabled>${icon('download')} Excel</button>
           <button class="btn" id="pdf" disabled>${icon('file')} طباعة / PDF</button>
+          ${isOwner() ? `<button class="btn" id="fix">${icon('plus')} إضافة بصمة</button>` : ''}
         </div>
       </div>
     </div></section>
@@ -5785,9 +5881,9 @@ function render(page) {
     const uid = $('#eng', page).value;
     const siteId = $('#site', page).value;
     await withBusy($('#run', page), async () => {
-      const [rows, missions, perms] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), approvedPermissions(from, to)]);
+      const [rows, missions, perms, edits] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), approvedPermissions(from, to), uid ? attendanceEdits(uid, from, to) : []]);
       if (dead) return;
-      data = build({ from, to, uid, siteId, rows, missions, perms });
+      data = { ...build({ from, to, uid, siteId, rows, missions, perms }), edits };
       draw();
       $('#xls', page).disabled = $('#pdf', page).disabled = false;
     }).catch((err) => toast(err.message, 'bad'));
@@ -5795,7 +5891,10 @@ function render(page) {
 
   const draw = () => {
     const t = data.totals;
+    const one = data.uid ? data.people[0] : null;
+    if (one ? tab === 'summary' : tab === 'edits') tab = one ? 'days' : 'summary';
     $('#out', page).innerHTML = `
+      ${one ? personCard(one) : ''}
       <section class="kpis">
         ${kpi('نسبة الحضور', pct(t.rate), `${data.people.length} موظف`)}
         ${kpi('أيام الغياب', t.absent ?? '—', `${t.paidLeave + t.unpaid} يوم إجازة`)}
@@ -5803,15 +5902,15 @@ function render(page) {
         ${kpi('ساعات العمل', hours(t.totalMinutes).toLocaleString('en-US', { maximumFractionDigits: 0 }), 'ساعة')}
         ${kpi('الوقت الإضافي', hours(t.overtimeMinutes).toLocaleString('en-US', { maximumFractionDigits: 1 }), 'ساعة')}
       </section>
-      <div class="charts">
+      <div class="${one ? 'stack' : 'charts'}">
         <section class="card"><div class="card-h"><h3>الحضور يومًا بيوم</h3>
           <div class="legend"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span>${data.siteId ? '' : '<span><i class="c-abs"></i>غياب</span>'}</div></div>
           <div class="card-b">${dailyChart(data)}</div></section>
-        <section class="card"><div class="card-h"><h3>الأكثر تأخيرًا</h3><span class="muted small">إجمالي المدة</span></div>
-          <div class="card-b">${lateChart(data)}</div></section>
+        ${one ? '' : `<section class="card"><div class="card-h"><h3>الأكثر تأخيرًا</h3><span class="muted small">إجمالي المدة</span></div>
+          <div class="card-b">${lateChart(data)}</div></section>`}
       </div>
       <section class="card"><div class="card-h"><div class="tabs-mini" id="tabs" role="tablist">
-        ${[['summary', 'ملخص الموظفين'], ['days', 'كشف الأيام'], ['log', 'السجل التفصيلي']].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
+        ${(one ? [['days', 'كشف الأيام'], ['log', 'السجل التفصيلي'], ['edits', 'سجل التعديلات']] : [['summary', 'ملخص الموظفين'], ['days', 'كشف الأيام'], ['log', 'السجل التفصيلي']]).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
         </div><span class="muted small">${data.from} ← ${data.to}، ${data.rows.length} تسجيل</span></div>
         <div class="card-b flush table-wrap" id="pane"></div></section>
       <div class="notice small">${data.siteId
@@ -5822,7 +5921,7 @@ function render(page) {
 
   const drawPane = () => {
     $('#pane', page).innerHTML = !data.people.length ? `<div class="empty">لا توجد بيانات في هذه الفترة.</div>`
-      : tab === 'summary' ? summaryTable(data) : tab === 'days' ? daysTable(data) : logTable(data);
+      : tab === 'summary' ? summaryTable(data) : tab === 'edits' ? editsTable(data) : tab === 'days' ? (data.uid ? personDays(data) : daysTable(data)) : logTable(data);
   };
 
   page.addEventListener('click', (e) => {
@@ -5832,6 +5931,7 @@ function render(page) {
       const to = kind === 'prev' ? addDaysKey(monthStart, -1) : today;
       $('#from', page).value = kind === 'prev' ? `${to.slice(0, 8)}01` : kind === 'week' ? addDaysKey(today, -6) : kind === 'day' ? today : monthStart;
       $('#to', page).value = to;
+      $('#mon', page).value = kind === 'month' || kind === 'prev' ? to.slice(0, 7) : '';
       $$('[data-range]', page).forEach((b) => b.classList.toggle('on', b === q));
       return run();
     }
@@ -5849,10 +5949,30 @@ function render(page) {
       $('#eng', page).value = p.dataset.person;
       return run();
     }
+    const add = e.target.closest('[data-add]');
+    const fix = e.target.closest('[data-fix]');
+    if (add || fix) {
+      const row = fix ? data.rows.find((r) => r.id === fix.dataset.fix) : null;
+      const x = data.people.find((p) => p.id === (row ? row.uid : data.uid));
+      return openPunchFix({ e: { id: x.id, name: x.name, siteIds: x.e?.siteIds }, date: add?.dataset.add, row, done: run });
+    }
     const ph = e.target.closest('[data-photos]');
     if (ph) showPhotos(data.rows.find((r) => r.id === ph.dataset.photos));
   });
   $('#run', page).addEventListener('click', run);
+  $('#mon', page).addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    const last = monthEnd(e.target.value);
+    $('#from', page).value = `${e.target.value}-01`;
+    $('#to', page).value = last > today ? today : last;
+    $$('[data-range]', page).forEach((b) => b.classList.remove('on'));
+    run();
+  });
+  $('#fix', page)?.addEventListener('click', () => {
+    const x = getState().engineers.find((en) => en.id === $('#eng', page).value);
+    if (!x) return toast('اختر الموظف أولًا من خانة «الموظف».', 'bad');
+    openPunchFix({ e: x, done: run });
+  });
   $('#xls', page).addEventListener('click', () => withBusy($('#xls', page), () => exportExcel(data)));
   $('#pdf', page).addEventListener('click', () => printReport(data));
 
@@ -5865,6 +5985,8 @@ function render(page) {
     if (auto || !ready.engineers || !ready.settings || !ready.hr) return;
     auto = true;
     $('[data-range="month"]', page).classList.add('on');
+    const wanted = new URLSearchParams(location.hash.split('?')[1] || '').get('uid');
+    if (wanted) $('#eng', page).value = wanted;
     run();
   };
   const unsubFirst = subscribe(firstRun);
@@ -5908,10 +6030,11 @@ function build({ from, to, uid, siteId, rows, missions, perms }) {
       const att = mine.filter((r) => r.date === k).sort((a, b) => String(a.checkInAt).localeCompare(String(b.checkInAt)));
       if (att.length) {
         const one = summarize({ from: k, to: k, today: k, startKey: k, rows: att, missions: mis, leaves: [], settings: s, permissions });
-        return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, minutes: one.totalMinutes };
+        return { kind: one.lateDays ? 'late' : 'ontime', att, late: one.lateMinutes, minutes: one.totalMinutes, ot: one.overtimeMinutes };
       }
-      if (mis.some((m) => m.date === k)) return { kind: 'mission' };
-      if (!isWorkday(k, workDays)) return { kind: 'off' };
+      const trip = mis.filter((m) => m.date === k);
+      if (trip.length) return { kind: 'mission', place: trip.map((m) => m.destination).filter(Boolean).join('، '), ot: summarize({ from: k, to: k, today: k, startKey: k, rows: [], missions: trip, leaves: [], settings: s, permissions }).overtimeMinutes, minutes: trip.reduce((a, m) => a + (m.durationMinutes || 0), 0) };
+      if (!isWorkday(k, workDays)) return { kind: 'off', holiday: isHoliday(k) };
       const leave = leaves.find((l) => l.startDate <= k && l.endDate >= k);
       if (leave) return { kind: 'leave', leave: leave.kind };
       if (siteId || k > asOf || (startKey && k < startKey) || !x.e) return { kind: 'none' };
@@ -5982,6 +6105,42 @@ function daysTable(d) {
     `<tr><td class="stick">${esc(p.name)}</td>${p.cells.slice(0, days.length).map((c, i) => `<td class="dc ${DAY[c.kind].tone}" title="${esc(`${days[i]}${dayTitle(c) ? `: ${dayTitle(c)}` : ''}`)}">${DAY[c.kind].c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
+/** One employee: who he is. */
+function personFacts(p) {
+  const hr = hrOf(p.id) || {};
+  const b = p.e ? leaveBalance(hr, leavesOf(p.id), todayKey()) : null;
+  const sites = (p.e?.siteIds || []).map((id) => getState().sites.find((s) => s.id === id)?.name).filter(Boolean).join('، ');
+  return [['الرمز', p.code || '—'], ['الوظيفة', hr.jobTitle || '—'], ['الإدارة', [hr.department, hr.section].filter(Boolean).join('، ') || '—'], ['تاريخ التعيين', hr.hireDate || '—'],
+    ['مواقع العمل', sites || '—'], ['الهاتف', p.e?.phone || '—'], ['رصيد الإجازات', b ? `${b.remaining} يوم` : '—']];
+}
+const personCard = (p) => `<section class="card"><div class="card-h"><h3>${esc(p.name)}</h3><a class="btn sm" href="#/employee?id=${esc(p.id)}">ملف الموظف</a></div>
+  <div class="card-b"><dl class="facts">${personFacts(p).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></section>`;
+
+const dayState = (c) => (c.kind === 'leave' ? `إجازة ${LEAVE_KINDS[c.leave] || ''}` : c.holiday ? 'إجازة رسمية' : DAY[c.kind].label);
+const dayNotes = (c) => [...new Set((c.att || []).flatMap((r) => r.flags || []))].filter((f) => f !== 'non_workday').map((f) => FLAG_LABELS[f]?.[0] || f).join('، ');
+const lastOut = (c) => c.att?.map((r) => r.checkOutAt).filter(Boolean).sort().pop();
+
+/** One employee, day by day, with the missing punches to fill. */
+function personDays(d) {
+  const p = d.people[0];
+  const own = isOwner() && p.e;
+  return `<table class="t"><thead><tr><th>اليوم</th><th>الحالة</th><th>حضور</th><th>انصراف</th><th>ساعات العمل</th><th>التأخير</th><th>الإضافي</th><th>الموقع</th><th></th></tr></thead><tbody>${d.days.map((k, i) => [k, p.cells[i]]).filter(([, c]) => c.kind !== 'none').reverse().map(([k, c]) => {
+    const out = lastOut(c);
+    const one = c.att?.length === 1 ? c.att[0] : null;
+    return `<tr><td style="white-space:nowrap"><span class="num">${k}</span><div class="muted small">${weekdayOfKey(k)}</div></td><td>${badge(dayState(c), DAY[c.kind].tone === 'off' ? '' : DAY[c.kind].tone)} ${c.att ? flagBadges([...new Set(c.att.flatMap((r) => r.flags || []))]) : ''}</td>
+      <td style="white-space:nowrap">${c.att ? fmtTime(c.att[0].checkInAt) : '—'}</td><td style="white-space:nowrap">${out ? fmtTime(out) : '—'}</td><td class="num">${c.minutes ? hours(c.minutes).toFixed(2) : '—'}</td><td>${c.late ? fmtDuration(c.late) : '—'}</td><td>${c.ot ? fmtDuration(c.ot) : '—'}</td>
+      <td>${esc(c.att ? [...new Set(c.att.map((r) => r.siteName))].join('، ') : c.place || '')}</td>
+      <td class="actions">${!own ? '' : one ? `<button class="btn sm" data-fix="${esc(one.id)}" title="تعديل البصمة" aria-label="تعديل بصمة ${k}">${icon('edit')}</button>` : c.att ? '<span class="muted small">عدّل من السجل التفصيلي</span>' : `<button class="btn sm" data-add="${k}">${icon('plus')} بصمة</button>`}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function editsTable(d) {
+  if (!d.edits.length) return `<div class="empty">لا توجد تعديلات يدوية في هذه الفترة.</div>`;
+  const span = (x) => (x ? `${fmtTime(x.in)} ← ${x.out ? fmtTime(x.out) : 'بدون انصراف'}` : '—');
+  return `<table class="t"><thead><tr><th>اليوم</th><th>العملية</th><th>قبل</th><th>بعد</th><th>السبب</th><th>بواسطة</th><th>وقت التعديل</th></tr></thead><tbody>${d.edits.map((x) => `<tr><td class="num">${esc(x.date)}</td>
+    <td>${{ add: 'إضافة', edit: 'تعديل', remove: 'حذف' }[x.action]}</td><td>${span(x.before)}</td><td>${span(x.after)}</td><td>${esc(x.reason)}</td><td>${esc(x.by)}</td><td>${fmtDateTime(x.at)}</td></tr>`).join('')}</tbody></table>`;
+}
+
 function logTable(d) {
   if (!d.rows.length) return `<div class="empty">لا توجد تسجيلات في هذه الفترة.</div>`;
   return `<table class="t"><thead><tr><th>التاريخ</th><th>الموظف</th><th>الموقع</th><th>حضور</th><th>انصراف</th><th>المدة</th><th>ملاحظات</th><th></th></tr></thead><tbody>${[...d.rows].reverse().map((r) => `<tr>
@@ -5990,7 +6149,7 @@ function logTable(d) {
     <td>${fmtTime(r.checkInAt)}</td><td>${r.checkOutAt ? fmtTime(r.checkOutAt) : '—'}</td>
     <td>${r.status === 'open' ? badge('في الموقع', 'ok') : fmtDuration(r.durationMinutes)}</td>
     <td>${r.late ? badge(`متأخر ${fmtDuration(r.lateMinutes)}`, 'warn') : ''} ${flagBadges(r.flags)}</td>
-    <td class="actions"><button class="btn sm" data-photos="${esc(r.id)}" aria-label="صور ${esc(r.name)}">${icon('camera')}</button></td></tr>`).join('')}</tbody></table>`;
+    <td class="actions">${isOwner() ? `<button class="btn sm" data-fix="${esc(r.id)}" title="تعديل البصمة" aria-label="تعديل بصمة ${esc(r.name)}">${icon('edit')}</button>` : ''}<button class="btn sm" data-photos="${esc(r.id)}" aria-label="صور ${esc(r.name)}">${icon('camera')}</button></td></tr>`).join('')}</tbody></table>`;
 }
 
 /* ---------------- Excel ---------------- */
@@ -6004,6 +6163,7 @@ const periodText = (d) => {
 const SIGN = ['إعداد: الموارد البشرية', 'مراجعة: الحسابات', 'اعتماد: المدير'];
 
 function exportExcel(d) {
+  if (d.uid && d.people[0]) return exportPerson(d);
   const period = periodText(d);
   const t = d.totals;
   const days = d.days.slice(0, 93);
@@ -6044,6 +6204,30 @@ function exportExcel(d) {
   });
 }
 
+/** A month (or any period) of one employee: day by day + raw punches. */
+function exportPerson(d) {
+  const p = d.people[0];
+  const s = p.sum;
+  const period = d.from.slice(0, 7) === d.to.slice(0, 7) && d.from.endsWith('-01') ? `${monthLabel(d.from.slice(0, 7))} (من ${d.from} إلى ${d.to})` : `من ${d.from} إلى ${d.to}`;
+  const rows = d.days.map((k, i) => [k, p.cells[i]]).filter(([, c]) => c.kind !== 'none');
+  return exportBook({
+    file: `تقرير حضور ${p.name} ${d.from} الى ${d.to}`,
+    sheets: [{
+      name: 'تقرير الموظف', title: `تقرير حضور: ${p.name}`, period, sign: [...SIGN.slice(0, 1), 'توقيع الموظف', ...SIGN.slice(2)], landscape: true, filter: false,
+      kpis: [['أيام الحضور', s.presentDays, XF.int], ['أيام الغياب', s.absent ?? '—', XF.int], ['إجازات', s.paidLeave + s.unpaid, XF.int], ['دقائق التأخير', s.lateMinutes, XF.int], ['ساعات الإضافي', hours(s.overtimeMinutes), XF.hours]],
+      notes: [personFacts(p).map(([k, v]) => `${k}: ${v}`).join('   |   ')],
+      columns: [{ h: 'التاريخ', w: 13, fmt: XF.date }, { h: 'اليوم', w: 11 }, { h: 'الحالة', w: 17 }, { h: 'الحضور', w: 10 }, { h: 'الانصراف', w: 11 }, { h: 'ساعات العمل', w: 12, fmt: XF.hours, total: true },
+        { h: 'دقائق التأخير', w: 12, fmt: XF.int, total: true }, { h: 'ساعات الإضافي', w: 12, fmt: XF.hours, total: true }, { h: 'الموقع', w: 22, align: 'right' }, { h: 'ملاحظات', w: 28, align: 'right' }],
+      rows: rows.map(([k, c]) => [xDate(k), weekdayOfKey(k), { v: dayState(c), tone: DAY[c.kind].tone }, c.att ? fmtTime24(c.att[0].checkInAt) : '', lastOut(c) ? fmtTime24(lastOut(c)) : c.att ? 'لم يسجل' : '',
+        c.minutes ? hours(c.minutes) : '', c.late || '', c.ot ? hours(c.ot) : '', c.att ? [...new Set(c.att.map((r) => r.siteName))].join('، ') : c.place || '', dayNotes(c)]),
+    }, ...(d.edits?.length ? [{
+      name: 'سجل التعديلات', title: `التعديلات اليدوية: ${p.name}`, period,
+      columns: [{ h: 'اليوم', w: 13, fmt: XF.date }, { h: 'العملية', w: 11 }, { h: 'السبب', w: 34, align: 'right' }, { h: 'بواسطة', w: 26 }, { h: 'وقت التعديل', w: 24 }],
+      rows: d.edits.map((x) => [xDate(x.date), { add: 'إضافة', edit: 'تعديل', remove: 'حذف' }[x.action], x.reason, x.by, fmtDateTime(x.at)]),
+    }] : [])],
+  });
+}
+
 /* ---------------- print / PDF ---------------- */
 
 function printReport(d) {
@@ -6051,19 +6235,19 @@ function printReport(d) {
   const chunks = [];
   for (let i = 0; i < d.days.length; i += 31) chunks.push([i, d.days.slice(i, i + 31)]);
   const one = d.uid && d.people[0];
-  const byDay = one ? `<h2>الحضور يومًا بيوم</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th><th>ساعات العمل</th><th>التأخير</th></tr></thead><tbody>${d.days.map((k, i) => {
+  const byDay = one ? `<h2>الحضور يومًا بيوم</h2><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th><th>ساعات العمل</th><th>التأخير</th><th>الإضافي</th><th>ملاحظات</th></tr></thead><tbody>${d.days.map((k, i) => {
     const c = one.cells[i];
     if (c.kind === 'none') return '';
-    const out = c.att?.at(-1).checkOutAt;
-    return `<tr><td>${k}</td><td>${weekdayOfKey(k)}</td><td class="${DAY[c.kind].tone}">${DAY[c.kind].label}</td><td>${c.att ? fmtTime(c.att[0].checkInAt) : ''}</td><td>${out ? fmtTime(out) : ''}</td>
-      <td class="r">${esc([...new Set((c.att || []).map((r) => r.siteName))].join('، '))}</td><td>${c.att ? hours(c.minutes).toFixed(2) : ''}</td><td>${c.late ? fmtDuration(c.late) : ''}</td></tr>`;
+    const out = lastOut(c);
+    return `<tr><td>${k}</td><td>${weekdayOfKey(k)}</td><td class="${DAY[c.kind].tone}">${dayState(c)}</td><td>${c.att ? fmtTime(c.att[0].checkInAt) : ''}</td><td>${out ? fmtTime(out) : ''}</td>
+      <td class="r">${esc([...new Set((c.att || []).map((r) => r.siteName))].join('، '))}</td><td>${c.minutes ? hours(c.minutes).toFixed(2) : ''}</td><td>${c.late ? fmtDuration(c.late) : ''}</td><td>${c.ot ? fmtDuration(c.ot) : ''}</td><td>${esc(dayNotes(c))}</td></tr>`;
   }).join('')}</tbody></table>` : `<h2 class="new">كشف الأيام</h2><p class="mut">${['ontime', 'late', 'absent', 'leave', 'mission'].map((k) => `${DAY[k].c} = ${DAY[k].label}`).join('، ')}، والرمادي عطلة.</p>${chunks.map(([at, ks]) =>
     `<table class="g" style="margin-bottom:10px"><thead><tr><th>الموظف</th>${ks.map((k) => `<th>${Number(k.slice(8))}<br>${Number(k.slice(5, 7))}</th>`).join('')}</tr></thead><tbody>${d.people.map((p) =>
       `<tr><td class="r">${esc(p.name)}</td>${p.cells.slice(at, at + 31).map((c) => `<td class="${DAY[c.kind].tone}">${DAY[c.kind].c}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}`;
   printDoc({
     file: `تقرير الحضور والانصراف ${d.from} ${d.to}`, title: one ? `تقرير حضور: ${one.name}` : 'تقرير الحضور والانصراف', sub: periodText(d), landscape: true, sign: SIGN,
     kpis: [['نسبة الحضور', pct(t.rate)], ['أيام الغياب', t.absent ?? '—'], ['إجمالي التأخير', fmtDuration(t.lateMinutes)], ['ساعات العمل', hours(t.totalMinutes).toFixed(1)], ['ساعات العمل الإضافي', hours(t.overtimeMinutes).toFixed(1)]],
-    body: `    <h2>ملخص الموظفين</h2><table><thead><tr><th>م</th><th>الرمز</th><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th><th>ساعات العمل</th><th>إضافي</th></tr></thead><tbody>
+    body: one ? `<p>${personFacts(one).map(([k, v]) => `<span class="mut">${k}:</span> <b>${esc(v)}</b>`).join(' &nbsp;|&nbsp; ')}</p>${byDay}` : `    <h2>ملخص الموظفين</h2><table><thead><tr><th>م</th><th>الرمز</th><th>الموظف</th><th>نسبة الحضور</th><th>حضور</th><th>غياب</th><th>إجازات</th><th>مأموريات</th><th>مرات التأخير</th><th>مدة التأخير</th><th>ساعات العمل</th><th>إضافي</th></tr></thead><tbody>
       ${d.people.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.code)}</td><td class="r">${esc(p.name)}</td><td>${pct(p.rate)}</td><td>${p.sum.presentDays}</td><td class="${p.sum.absent ? 'bad' : ''}">${p.sum.absent ?? '—'}</td>
         <td>${d.siteId ? '—' : p.sum.paidLeave + p.sum.unpaid}</td><td>${d.siteId ? '—' : p.sum.missionDays}</td><td class="${p.sum.lateDays ? 'warn' : ''}">${p.sum.lateDays}</td><td>${p.sum.lateMinutes ? fmtDuration(p.sum.lateMinutes) : '—'}</td>
         <td>${hours(p.sum.totalMinutes).toFixed(1)}</td><td>${hours(p.sum.overtimeMinutes).toFixed(1)}</td></tr>`).join('')}</tbody></table>
@@ -6076,10 +6260,10 @@ return { render, build, exportExcel, printReport };
 
 // ===== js/pages/payroll.js =====
 const __m_js_pages_payroll = (() => {
-const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
+const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveTaxSettlement, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
-const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms, taxBands } = __m_js_hr;
+const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms, taxBands, taxExemption, yearSettlement } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, fromObjects, XF } = __m_js_excel;
 const { money, monthLabel, hrSettings, countFrom, openRaiseModal } = __m_js_pages_employee;
@@ -6115,6 +6299,7 @@ function render(page) {
           <button class="btn" id="xls">${icon('download')} تصدير Excel</button>
           <button class="btn" id="ins">${icon('download')} كشف التأمينات</button>
           <button class="btn" id="tax">${icon('money')} حاسبة الضريبة</button>
+          <button class="btn" id="year">${icon('money')} التسوية السنوية</button>
           <button class="btn" id="bank">${icon('download')} ملف البنك</button>
           ${isOwner() ? `<button class="btn" id="loan">${icon('plus')} سلفة بالأقساط</button>` : ''}
           <button class="btn" id="ps">${icon('settings')} إعدادات الرواتب</button>
@@ -6141,21 +6326,10 @@ function render(page) {
   };
 
   const compute = () => {
-    const { engineers, payrollSettings: ps } = getState();
-    const settings = hrSettings();
-    const from = monthStart(month);
-    const to = monthEnd(month);
-    return engineers
+    return getState().engineers
       .filter((e) => e.active || data.rows.some((r) => r.uid === e.id))
       .map((e) => {
-        const hr = hrOf(e.id) || {};
-        const att = summarize({
-          from, to, today, startKey: countFrom(e, hr),
-          rows: data.rows.filter((r) => r.uid === e.id), missions: data.missions.filter((m) => m.uid === e.id),
-          leaves: leavesOf(e.id), settings, permissions: data.perms.filter((p) => p.uid === e.id),
-        });
-        const adj = data.adj.find((a) => a.uid === e.id) || { bonus: 0, deduction: 0, advance: 0, note: '' };
-        return { e, hr, att, adj, p: payrollLine({ m: month, hr, changes: salariesOf(e.id), att, adj, ps, settings }) };
+        return lineOf(e, month, data);
       })
       .sort((a, b) => String(a.e.code).localeCompare(String(b.e.code)));
   };
@@ -6182,7 +6356,7 @@ function render(page) {
       kpi('إجمالي المستحقات', money(sum('gross'))),
       kpi('الإضافي', money(sum('otPay'))),
       kpi('خصومات الحضور', money(sum('attendanceDed'))),
-      kpi('تأمينات + ضرائب', money(sum('insurance') + sum('tax') + sum('martyrs'))),
+      kpi('تأمينات + ضرائب', money(sum('insurance') + sum('tax') + sum('taxAdjust') + sum('martyrs'))),
       kpi('صافي الرواتب', money(sum('net')), 'brand'),
     ].join('');
 
@@ -6193,7 +6367,7 @@ function render(page) {
         </tr></thead><tbody>${lines.map((l) => row(l)).join('')}
         <tr class="total"><td>الإجمالي (${lines.length})</td><td class="num">${money(sum('full'))}</td><td class="num">${money(sum('earned'))}</td>
           <td class="num">${money(sum('otPay'))}</td><td class="num">${money(sum('bonus'))}</td><td class="num">${money(sum('attendanceDed'))}</td>
-          <td class="num">${money(sum('insurance'))}</td><td class="num">${money(sum('tax') + sum('martyrs'))}</td>
+          <td class="num">${money(sum('insurance'))}</td><td class="num">${money(sum('tax') + sum('taxAdjust') + sum('martyrs'))}</td>
           <td class="num">${money(sum('otherDed') + sum('advance'))}</td><td class="num"><b>${money(sum('net'))}</b></td><td></td></tr>
         </tbody></table>`
       : `<div class="empty">لا يوجد موظفون.</div>`;
@@ -6214,7 +6388,7 @@ function render(page) {
     <td class="num">${p.bonus ? money(p.bonus) : '—'}</td>
     <td class="num">${p.attendanceDed ? `<span class="neg">${money(p.attendanceDed)}</span><div class="muted small" dir="rtl">${[p.absent ? `${p.absent} غياب` : '', p.unpaid ? `${p.unpaid} بدون أجر` : '', p.lateMinutes ? `${p.lateMinutes} د تأخير` : ''].filter(Boolean).join(' · ')}</div>` : '—'}</td>
     <td class="num">${p.insurance ? money(p.insurance) : '—'}</td>
-    <td class="num">${p.tax + p.martyrs ? money(p.tax + p.martyrs) : '—'}</td>
+    <td class="num">${p.tax + p.martyrs + p.taxAdjust ? money(p.tax + p.martyrs + p.taxAdjust) : '—'}${p.taxAdjust ? `<div class="muted small" dir="rtl">منها تسوية ${money(p.taxAdjust)}</div>` : ''}</td>
     <td class="num">${p.otherDed + p.advance ? money(p.otherDed + p.advance) : '—'}</td>
     <td class="num"><b>${money(p.net)}</b></td>
     <td class="actions"><button class="btn sm" data-adj="${esc(e.id)}" title="مكافأة / خصم / سلفة">${icon('edit')}${adj.note ? ' •' : ''}</button></td></tr>`;
@@ -6264,6 +6438,7 @@ function render(page) {
   $('#ps', page).addEventListener('click', () => settingsModal());
   $('#ins', page).addEventListener('click', () => exportInsurance(lines, month));
   $('#tax', page).addEventListener('click', () => taxModal(month));
+  $('#year', page).addEventListener('click', () => yearModal(load));
   $('#bank', page).addEventListener('click', () => exportBank(lines, month));
   $('#loan', page)?.addEventListener('click', () => {
     const people = getState().engineers.filter((e) => e.active);
@@ -6302,6 +6477,21 @@ function render(page) {
 
 /* ---------------- pieces ---------------- */
 
+/** One employee's payroll for month `m`. data = { rows, missions, adj, perms } covering at least that month. */
+function lineOf(e, m, data) {
+  const hr = hrOf(e.id) || {};
+  const from = monthStart(m);
+  const to = monthEnd(m);
+  const settings = hrSettings();
+  const mine = (list) => list.filter((r) => r.uid === e.id && r.date >= from && r.date <= to);
+  const att = summarize({
+    from, to, today: todayKey(), startKey: countFrom(e, hr), rows: mine(data.rows), missions: mine(data.missions),
+    leaves: leavesOf(e.id), settings, permissions: data.perms.filter((r) => r.uid === e.id),
+  });
+  const adj = data.adj.find((a) => a.uid === e.id && a.month === m) || { bonus: 0, deduction: 0, advance: 0, taxAdjust: 0, note: '' };
+  return { e, hr, att, adj, p: payrollLine({ m, hr, changes: salariesOf(e.id), att, adj, ps: getState().payrollSettings, settings }) };
+}
+
 const fmt = (n) => (Math.round(Number(n || 0) * 100) / 100).toString();
 const kpi = (label, value, kind = '') =>
   `<div class="card kpi ${kind}"><div class="label">${label}</div><div class="value" style="font-size:22px">${value}</div></div>`;
@@ -6337,6 +6527,7 @@ function payslip(l, month) {
             ${line(`تأخير (${p.lateMinutes} دقيقة)`, money(p.lateDed))}
             ${line(`تأمينات اجتماعية${p.insWage ? ` (على ${money(p.insWage)})` : ''}`, money(p.insurance))}
             ${line(`ضريبة كسب العمل${p.tax ? ` (وعاء سنوي ${money(p.taxBase)})` : ''}`, money(p.tax))}
+            ${p.taxAdjust ? line(`تسوية ضريبية سنوية${p.taxAdjust < 0 ? ' (رد للموظف)' : ''}`, money(p.taxAdjust)) : ''}
             ${p.martyrs ? line('صندوق الشهداء', money(p.martyrs)) : ''}
             ${line('خصومات أخرى', money(p.otherDed))}
             ${line('سلف', money(p.advance))}
@@ -6418,7 +6609,8 @@ function taxModal(month) {
         ${field('insWage', 'أجر الاشتراك التأميني', 'إذا تُرك فارغًا يُحتسب على الأجر كله')}
       </div>
       <div class="checks"><label class="check"><input type="checkbox" name="insured" checked /> احتساب التأمينات</label>
-        <label class="check"><input type="checkbox" name="taxed" checked /> احتساب الضريبة</label></div>
+        <label class="check"><input type="checkbox" name="taxed" checked /> احتساب الضريبة</label>
+        <label class="check"><input type="checkbox" name="disabled" /> إعفاء ذوي الإعاقة</label></div>
       <div data-out></div>`,
     onOpen: (f) => {
       const draw = () => {
@@ -6427,13 +6619,13 @@ function taxModal(month) {
         const m = /^\d{4}-\d{2}$/.test(f.month.value) ? f.month.value : month;
         if (!(wage > 0)) return (out.innerHTML = '<div class="empty">أدخل الأجر الشهري لعرض الحساب.</div>');
         const p = payrollLine({
-          m, hr: { insured: f.insured.checked, insuranceWage: Number(f.insWage.value || 0) || null, taxExempt: !f.taxed.checked }, changes: [{ effectiveDate: '2000-01-01', basicSalary: wage, allowances: 0 }],
+          m, hr: { insured: f.insured.checked, insuranceWage: Number(f.insWage.value || 0) || null, taxExempt: !f.taxed.checked, disability: f.disabled.checked }, changes: [{ effectiveDate: '2000-01-01', basicSalary: wage, allowances: 0 }],
           att: null, adj: null, settings: hrSettings(), ps: { ...ps, insuranceEnabled: true, taxEnabled: true, martyrsRate: 0 },
         });
         const tr = (k, v, cls = '') => `<tr class="${cls}"><td>${k}</td><td class="num">${v}</td></tr>`;
         out.innerHTML = `<div class="grid-2 slip-cols" style="margin-top:14px"><table class="t"><tbody>
             ${tr('الأجر الشهري', money(wage))}${tr(`التأمينات${p.insWage ? ` (${insuranceTerms(m, ps).rate}% من ${money(p.insWage)})` : ''}`, money(p.insurance))}
-            ${tr('الأجر السنوي بعد التأمينات', money((wage - p.insurance) * 12))}${tr('الإعفاء الشخصي', money(ps.taxPersonalExemption))}
+            ${tr('الأجر السنوي بعد التأمينات', money((wage - p.insurance) * 12))}${tr('الإعفاء الشخصي', money(taxExemption({ disability: f.disabled.checked }, ps)))}
             ${tr('وعاء الضريبة السنوي', money(p.taxBase), 'total')}${tr('حصة الشركة في التأمينات', money(p.insuranceEmployer))}</tbody></table>
           <table class="t"><thead><tr><th>الشريحة</th><th>النسبة</th><th>الضريبة</th></tr></thead><tbody>
             ${taxBands(p.taxBase).map((b) => `<tr><td class="num">${money(b.amount)}</td><td class="num">${fmt(b.rate * 100)}%</td><td class="num">${money(b.tax)}</td></tr>`).join('') || '<tr><td colspan="3">لا توجد ضريبة مستحقة</td></tr>'}
@@ -6451,6 +6643,7 @@ function taxModal(month) {
           f.insWage.value = hr.insuranceWage || '';
           f.insured.checked = hr.insured !== false;
           f.taxed.checked = !hr.taxExempt;
+          f.disabled.checked = !!hr.disability;
         }
         draw();
       };
@@ -6459,6 +6652,118 @@ function taxModal(month) {
       f.addEventListener('input', draw);
       draw();
     },
+  });
+}
+
+/** Yearly tax settlement: tax due on the whole year's income against the tax taken each month. */
+function yearModal(onSaved) {
+  const today = todayKey();
+  const thisYear = Number(today.slice(0, 4));
+  const years = [];
+  for (let y = thisYear; y >= 2026; y--) years.push(y);
+  const ps = getState().payrollSettings;
+  let rows = [];
+  let run = 0;
+  modal({
+    title: 'التسوية السنوية لضريبة كسب العمل',
+    wide: true,
+    submitLabel: 'ترحيل الفروق إلى الراتب',
+    cancelLabel: 'إغلاق',
+    body: `
+      <div class="grid-2">
+        <div class="field"><label>السنة</label><select class="input" name="year">${years.map((y) => `<option>${y}</option>`).join('')}</select></div>
+        <div class="field"><label>تُرحَّل الفروق إلى راتب</label><select class="input" name="target"></select></div>
+      </div>
+      <div class="notice small" data-info></div>
+      <div class="table-wrap" data-out style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn" data-xls>${icon('download')} تصدير Excel</button></div>
+      <p class="muted small">الموجب يُحصَّل من الموظف والسالب يُرد إليه. الحساب تراكمي كما في منظومة مصلحة الضرائب: الدخل ÷ أيام العمل × 360. عدّل خانة «المخصوم» إذا اختلفت عمّا خُصم فعلًا.</p>
+      ${isOwner() ? '<label class="check"><input type="checkbox" name="ok" /> راجعت الأرقام مع المحاسب</label>' : ''}`,
+    onOpen: (f) => {
+      const out = f.querySelector('[data-out]');
+      const btn = f.querySelector('[data-submit]');
+      const list = f.querySelector('[data-xls]');
+      if (!isOwner()) btn.hidden = true;
+      const show = () => rows.forEach((r) => {
+        const cell = out.querySelector(`[data-diff="${r.e.id}"]`);
+        cell.textContent = money(r.s.diff);
+        cell.className = `num ${r.s.diff > 0 ? 'neg' : ''}`;
+      });
+      const fill = async () => {
+        const mine = ++run;
+        const y = f.year.value;
+        rows = [];
+        btn.disabled = list.disabled = true;
+        f.target.innerHTML = [`${y}-12`, `${Number(y) + 1}-01`].map((m) => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+        out.innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+        const from = `${y}-01-01`;
+        const to = minKey(`${y}-12-31`, monthEnd(today.slice(0, 7)));
+        try {
+          const months = Array.from({ length: Number(to.slice(5, 7)) }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`);
+          const parts = await Promise.all([attendanceRange(from, to), listAdjustments(months[0], months.at(-1)), ...months.flatMap((m) => [missionsBetween(monthStart(m), monthEnd(m)), approvedPermissions(monthStart(m), monthEnd(m))])]);
+          if (mine !== run) return;
+          const data = { rows: parts[0], adj: parts[1], missions: parts.slice(2).filter((_, i) => i % 2 === 0).flat(), perms: parts.slice(2).filter((_, i) => i % 2 === 1).flat() };
+          const people = getState().engineers.filter((e) => salariesOf(e.id).length);
+          rows = people.map((e) => {
+            // Someone who left: only the months he attended.
+            const worked = e.active ? months : months.filter((m) => data.rows.some((r) => r.uid === e.id && r.date.startsWith(m)));
+            const hr = hrOf(e.id) || {};
+            const s = yearSettlement(worked.map((m) => lineOf(e, m, data).p), hr, ps);
+            return { e, hr, s, first: salariesOf(e.id)[0].effectiveDate };
+          }).filter((r) => r.s.months);
+          const none = getState().engineers.filter((e) => e.active && !salariesOf(e.id).length);
+          const open = to >= today && today.slice(0, 4) === y;
+          const late = rows.filter((r) => r.first > from && r.hr.hireDate !== r.first);
+          f.querySelector('[data-info]').innerHTML = [
+            open ? 'السنة لم تنتهِ بعد، فالأرقام تقديرية حتى اليوم.' : '',
+            y === '2026' ? 'الشهور قبل تشغيل النظام محسوبة من الراتب المسجَّل دون غياب أو إضافي.' : '',
+            none.length ? `لم يُسجَّل راتب لـ: ${none.map((e) => esc(e.name)).join('، ')}.` : '',
+            late.length ? `راتب ${late.map((r) => `${esc(r.e.name)} مسجَّل من ${r.first}`).join('، ')}، وما قبله غير محسوب.` : '',
+          ].filter(Boolean).join('<br />') || 'راجع الأرقام قبل الترحيل.';
+          out.innerHTML = rows.length ? `<table class="t"><thead><tr><th>الموظف</th><th>المدة</th><th>الدخل الخاضع</th><th>الإعفاء</th><th>الضريبة المستحقة</th><th>المخصوم</th><th>الفرق</th></tr></thead><tbody>
+            ${rows.map((r) => `<tr><td><b>${esc(r.e.name)}</b>${r.hr.taxExempt ? '<div class="muted small">معفى</div>' : ''}</td><td class="num" dir="rtl">${r.s.days === 360 ? 'سنة' : `${r.s.days} يوم`}</td><td class="num">${money(r.s.income)}</td><td class="num">${money(r.s.exemption)}</td><td class="num">${money(r.s.due)}</td>
+              <td><input class="input ltr" type="number" step="0.01" min="0" style="width:120px" data-held="${esc(r.e.id)}" value="${r.s.withheld}" /></td><td data-diff="${esc(r.e.id)}"></td></tr>`).join('')}</tbody></table>` : '<div class="empty">لا توجد رواتب مسجَّلة في هذه السنة.</div>';
+          show();
+          btn.disabled = list.disabled = !rows.length;
+        } catch (err) {
+          if (mine === run) out.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+        }
+      };
+      out.addEventListener('input', (ev) => {
+        const r = rows.find((x) => x.e.id === ev.target.dataset.held);
+        if (!r) return;
+        r.s.withheld = Number(ev.target.value || 0);
+        r.s.diff = Math.round((r.s.due - r.s.withheld) * 100) / 100;
+        show();
+      });
+      f.year.addEventListener('change', fill);
+      list.addEventListener('click', () => exportYear(rows, f.year.value));
+      fill();
+    },
+    onSubmit: async (f) => {
+      if (!rows.length) return false;
+      if (!f.ok.checked) throw new Error('راجع الأرقام ثم ضع علامة «راجعت الأرقام مع المحاسب».');
+      const y = f.year.value;
+      const other = [`${y}-12`, `${Number(y) + 1}-01`].find((m) => m !== f.target.value);
+      await saveTaxSettlement(f.target.value, other, rows.map((r) => ({ uid: r.e.id, diff: r.s.diff })));
+      toast(`تم ترحيل الفروق إلى راتب ${monthLabel(f.target.value)}`, 'ok');
+      onSaved();
+    },
+  });
+}
+
+function exportYear(list, year) {
+  const rows = list.map(({ e, hr, s }) => ({ 'الرمز': e.code, 'اسم الموظف': e.name, 'الوظيفة': hr.jobTitle || '', 'أيام العمل': s.days, 'الدخل الخاضع': s.income, 'الإعفاء الشخصي': s.exemption,
+    'الوعاء السنوي': s.base, 'الضريبة المستحقة': s.due, 'الضريبة المخصومة': s.withheld, 'الفرق': s.diff, 'الإجراء': s.diff > 0 ? 'تُحصَّل من الموظف' : s.diff < 0 ? 'تُرد للموظف' : 'لا فرق' }));
+  const t = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const cash = { fmt: XF.money, total: true, w: 16 };
+  return exportBook({
+    file: `تسوية الضريبة السنوية ${year}`,
+    sheets: [{
+      name: 'التسوية السنوية', title: 'التسوية السنوية لضريبة كسب العمل', period: `سنة ${year}`, landscape: true, sign: ['إعداد: الموارد البشرية', 'مراجعة: الحسابات', 'اعتماد: المدير'],
+      kpis: [['عدد الموظفين', rows.length, XF.int], ['الضريبة المستحقة', t('الضريبة المستحقة'), XF.money], ['الضريبة المخصومة', t('الضريبة المخصومة'), XF.money], ['صافي الفرق', t('الفرق'), XF.money]],
+      ...fromObjects(rows, { 'اسم الموظف': { align: 'right' }, 'أيام العمل': { fmt: XF.int, w: 11 }, 'الدخل الخاضع': cash, 'الإعفاء الشخصي': { fmt: XF.money, w: 16 }, 'الوعاء السنوي': { fmt: XF.money, w: 16 }, 'الضريبة المستحقة': cash, 'الضريبة المخصومة': cash, 'الفرق': cash, 'الإجراء': { w: 18 } }),
+    }],
   });
 }
 
@@ -6514,7 +6819,7 @@ function exportExcel(lines, month) {
     'أيام الاستحقاق': p.payDays, 'المستحق': p.earned, 'ساعات إضافية': p.otHours, 'قيمة الإضافي': p.otPay, 'مكافأة': p.bonus,
     'إجمالي المستحقات': p.gross, 'أيام الغياب': p.absent, 'خصم الغياب': p.absenceDed, 'أيام بدون أجر': p.unpaid,
     'خصم بدون أجر': p.unpaidDed, 'دقائق التأخير': p.lateMinutes, 'خصم التأخير': p.lateDed, 'أجر الاشتراك': p.insWage,
-    'التأمينات': p.insurance, 'وعاء الضريبة السنوي': p.taxBase, 'ضريبة كسب العمل': p.tax, 'صندوق الشهداء': p.martyrs, 'خصومات أخرى': p.otherDed, 'سلف': p.advance,
+    'التأمينات': p.insurance, 'وعاء الضريبة السنوي': p.taxBase, 'ضريبة كسب العمل': p.tax, 'تسوية الضريبة': p.taxAdjust, 'صندوق الشهداء': p.martyrs, 'خصومات أخرى': p.otherDed, 'سلف': p.advance,
     'إجمالي الاستقطاعات': p.totalDed, 'الصافي': p.net, 'ملاحظة': adj.note || '',
   }));
   const cash = { fmt: XF.money, total: true, w: 13 };
