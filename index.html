@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WL6PhXHdQuWompVdQfyW6XDedv8bo8H8YDn1rSqJiXc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6A9yTl3UbNPJqqJdL4cVphIJUMOs3/flOcDUAsalMt0=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -3881,7 +3881,7 @@ function render(page) {
   const today = todayKey();
   const monthStart = `${today.slice(0, 8)}01`;
   let data = null; // { from, to, rows, missions, perms, people, days, uid, siteId }
-  let tab = 'summary';
+  let tab = location.hash.startsWith('#/timesheet') ? 'days' : 'summary'; // «التايم شيت»: employees × days of the month
   let dead = false;
 
   page.innerHTML = `
@@ -3905,7 +3905,7 @@ function render(page) {
         </div>
       </div>
     </div></section>
-    <div id="out" class="stack" aria-live="polite"></div>`;
+    <div id="out" class="stack" aria-live="polite"><div class="card"><div class="empty">اختار الفترة والموظف واضغط «عرض التقرير».</div></div></div>`;
 
   const fillFilters = () => {
     const { engineers, sites } = getState();
@@ -3945,13 +3945,13 @@ function render(page) {
         ${kpi('ساعات العمل', hours(t.totalMinutes).toLocaleString('en-US', { maximumFractionDigits: 0 }), 'ساعة')}
         ${kpi('الوقت الإضافي', hours(t.overtimeMinutes).toLocaleString('en-US', { maximumFractionDigits: 1 }), 'ساعة')}
       </section>
-      <div class="${one ? 'stack' : 'charts'}">
+      ${location.hash.startsWith('#/timesheet') ? '' : `<div class="${one ? 'stack' : 'charts'}">
         <section class="card"><div class="card-h"><h3>الحضور يومًا بيوم</h3>
           <div class="legend"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span>${data.siteId ? '' : '<span><i class="c-abs"></i>غياب</span>'}</div></div>
           <div class="card-b">${dailyChart(data)}</div></section>
         ${one ? '' : `<section class="card"><div class="card-h"><h3>الأكثر تأخيرًا</h3><span class="muted small">إجمالي المدة</span></div>
           <div class="card-b">${lateChart(data)}</div></section>`}
-      </div>
+      </div>`}
       <section class="card"><div class="card-h"><div class="tabs-mini" id="tabs" role="tablist">
         ${(one ? [['days', 'كشف الأيام'], ['log', 'السجل التفصيلي'], ['edits', 'سجل التعديلات']] : [['summary', 'ملخص الموظفين'], ['days', 'كشف الأيام'], ['log', 'السجل التفصيلي']]).map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}
         </div><span class="muted small">${data.from} ← ${data.to}، ${data.rows.length} تسجيل</span></div>
@@ -4030,7 +4030,8 @@ function render(page) {
     $('[data-range="month"]', page).classList.add('on');
     const wanted = new URLSearchParams(location.hash.split('?')[1] || '').get('uid');
     if (wanted) $('#eng', page).value = wanted;
-    run();
+    // Reports show only when asked for: from an employee's file or the timesheet page.
+    if (wanted || location.hash.startsWith('#/timesheet')) run();
   };
   const unsubFirst = subscribe(firstRun);
   firstRun();
@@ -5545,7 +5546,7 @@ function render(page) {
   const groups = () => {
     const m = new Map();
     for (const name of Object.keys(DEPARTMENTS)) m.set(name, { name, count: 0, secs: new Map(DEPARTMENTS[name].map((x) => [x, 0])) });
-    for (const e of getState().engineers.filter((x) => x.active)) {
+    for (const e of getState().engineers) {
       const d = deptOf(e) || '—';
       if (!m.has(d)) m.set(d, { name: d, count: 0, secs: new Map() });
       const g = m.get(d);
@@ -5574,7 +5575,7 @@ function render(page) {
           return `<button type="button" class="ds ${dept === key ? 'on' : ''} ${n ? '' : 'zero'}" data-dept="${esc(key)}"><span>${esc(sec)}</span><b>${n}</b></button>`;
         }).join('')}</div>`}
       </div>`).join('')}
-      <div class="dept-main total"><div class="dm"><span>إجمالي الموظفين النشطين</span><b>${total}</b></div></div></div>`;
+      <div class="dept-main total"><div class="dm"><span>إجمالي الموظفين</span><b>${total}</b></div><div class="muted small" style="padding:2px 10px">نشط ${getState().engineers.filter((e) => e.active).length}، ولم يُفعّل بعد ${getState().engineers.filter(notYet).length}</div></div></div>`;
   };
 
   const draw = () => {
@@ -5596,7 +5597,7 @@ function render(page) {
       });
     };
     $('#list', page).innerHTML = `<table class="t emp"><thead><tr>
-      <th>الموظف</th><th>الوظيفة / الإدارة / القسم</th><th>تاريخ التعيين</th><th>الراتب</th><th>ساعات العمل<br>هذا الشهر</th><th>الإضافي<br>هذا الشهر</th><th>رصيد الإجازات</th>
+      <th>الموظف</th><th>الوظيفة / الإدارة / القسم</th><th>تاريخ التعيين</th><th>مواعيد العمل<br>والإجازة الأسبوعية</th><th>الراتب</th><th>ساعات العمل<br>هذا الشهر</th><th>الإضافي<br>هذا الشهر</th><th>رصيد الإجازات</th>
       <th>الحالة / الهاتف</th><th></th>
     </tr></thead><tbody>${list
       .map((e) => {
@@ -5608,12 +5609,13 @@ function render(page) {
         <td class="person wide"><a href="#/employee?id=${esc(e.id)}"><b>${esc(e.name)}</b></a><span><span class="ltr">${esc(e.code)}</span>${e.missionsAllowed ? ` · ${badge('مأموريات', 'info')}` : ''}</span></td>
         <td class="job">${hr.jobTitle ? `<b>${esc(hr.jobTitle)}</b>` : '<span class="muted small">لم تُحدَّد</span>'}${hr.department ? `<div class="muted small">${esc(hr.department)}</div>` : ''}${hr.section ? `<div>${badge(hr.section, 'info')}</div>` : ''}</td>
         <td class="num ltr">${hr.hireDate ? esc(hr.hireDate) : '<span class="muted small">—</span>'}</td>
+        <td class="small"><span class="ltr">${esc(hrSettings(e.id).workStart)}–${esc(hrSettings(e.id).workEnd)}</span><div class="muted">${esc(daysOff())}</div></td>
         <td class="num">${sal ? money(sal.basicSalary + sal.allowances) : '<span class="muted small">—</span>'}</td>
         <td class="num">${st ? fmtHours(st.totalMinutes) : '…'}</td>
         <td class="num">${st ? (st.overtimeMinutes ? badge(fmtHours(st.overtimeMinutes), 'info') : '0.00') : '…'}</td>
         <td class="num">${badge(`${bal.remaining} يوم`, bal.remaining < 0 ? 'bad' : bal.remaining <= 3 ? 'warn' : 'ok')}</td>
 
-        <td>${e.active ? badge('نشط', 'ok') : badge('موقوف', 'bad')}
+        <td>${e.active ? badge('نشط', 'ok') : notYet(e) ? badge('لم يُفعّل بعد', 'warn') : badge('موقوف', 'bad')}
           <div style="margin-top:4px">${e.deviceId ? `${badge('هاتف مربوط', 'ok')} <button class="btn sm ghost" data-unbind="${esc(e.id)}" title="فك ربط الهاتف">${icon('phone')}</button>` : badge('لا هاتف بعد', '')}</div></td>
         <td class="actions">
           <a class="btn sm primary" href="#/employee?id=${esc(e.id)}">${icon('file')} الملف</a>
@@ -5721,6 +5723,10 @@ function sitesChecklist(selected = []) {
     .join('')}</div>`;
 }
 
+const WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+// Imported staff whose app account is not opened yet (never bound a phone).
+const notYet = (e) => !e.active && !e.deviceId;
+const daysOff = () => { const w = getState().settings.workDays || []; return `إجازة: ${WD.filter((_, i) => !w.includes(i)).join(' و') || '—'}`; };
 const CODE_GROUPS = [['E', 'E — المهندسون والإدارة الفنية'], ['A', 'A — الشئون الإدارية والإدارة العليا'], ['F', 'F — الإدارة المالية']];
 const codesNow = () => getState().engineers.map((x) => x.code);
 
@@ -8192,6 +8198,15 @@ const REPORTS = {
       columns: [c('التاريخ', D), c('الموظف', R), c('الجهة', R), c('الغرض', R), c('الحالة', { w: 18 }), c('الساعات', H)], rows: rows.map((m) => [m.date || '', m.name, m.destination, m.purpose, MISSION_STATUS[m.status]?.[0] || m.status, m.durationMinutes ? hours(m.durationMinutes) : '']) };
   } },
 
+  missionsByEmp: { group: 'الحضور والانصراف', name: 'المأموريات بالموظف', hint: 'إجمالي كل موظف في الشهر', perm: 'missions', async get(x) {
+    const rows = (await listMissions(x.from)).filter((m) => mine(x, m.uid) && within(x, m.date || dateKey(toDate(m.requestedAt))));
+    const g = [...by(rows, (m) => m.uid)].map(([uid, l]) => ({ uid, name: l[0].name, l, done: l.filter((m) => m.status === 'done'), mins: sum(l, (m) => m.durationMinutes) })).sort((a, b) => b.l.length - a.l.length);
+    const places = (l) => [...new Set(l.map((m) => m.destination).filter(Boolean))].slice(0, 4).join('، ');
+    return { kpis: [['موظفون عندهم مأموريات', g.length, XF.int], ['عدد المأموريات', rows.length, XF.int], ['ساعات المأموريات', hours(sum(rows, (m) => m.durationMinutes)), XF.hours]], chart: bars('ساعات المأموريات لكل موظف', g.map((y) => [y.name, hours(y.mins)])),
+      columns: [c('الموظف', R), c('الإدارة', { w: 18 }), c('عدد المأموريات', SUM), c('منتهية', SUM), c('مرفوضة / ملغاة', SUM), c('الساعات', H), c('أيام المأموريات', SUM), c('أهم الجهات', R)],
+      rows: g.map((y) => [y.name, deptOf(y.uid), y.l.length, y.done.length, y.l.filter((m) => ['rejected', 'cancelled'].includes(m.status)).length, hours(y.mins), new Set(y.l.map((m) => m.date)).size, places(y.l)]) };
+  } },
+
   staff: { group: 'شؤون الموظفين', name: 'كشف الموظفين', hint: 'الوظيفة والإدارة ومدة الخدمة', perm: 'employees', period: false, async get(x) {
     const l = staff(x);
     const today = todayKey();
@@ -8350,10 +8365,20 @@ function render(page) {
       <div class="field"><label for="cwho">الموظف</label><select class="input" id="cwho"><option value="">جميع الموظفين</option></select></div>
       <button class="btn primary" data-full>${icon('report')} تقرير الإدارة الشامل</button>
     </div></section>
-    <div class="center-grid"><nav class="card center-nav" aria-label="قائمة التقارير">${groups.map(([g, l]) => `<h4>${esc(g)}</h4>${l.map(([k, r]) => `<button type="button" data-rep="${k}"><b>${esc(r.name)}</b><span>${esc(r.hint)}</span></button>`).join('')}`).join('')}</nav>
+    <div class="center-grid"><nav class="card center-nav" aria-label="قائمة التقارير"><input class="input" id="cq" type="search" placeholder="ابحث عن تقرير…" aria-label="ابحث عن تقرير" style="margin-bottom:8px" />${groups.map(([g, l]) => `<h4>${esc(g)}</h4>${l.map(([k, r]) => `<button type="button" data-rep="${k}"><b>${esc(r.name)}</b><span>${esc(r.hint)}</span></button>`).join('')}`).join('')}</nav>
     <div id="cout" class="stack"><div class="card"><div class="empty">اختر تقريرًا من القائمة.</div></div></div></div>`;
 
   const who = $('#cwho', page);
+  $('#cq', page).addEventListener('input', (e) => {
+    const q = e.target.value.trim();
+    $$('.center-nav [data-rep]', page).forEach((x) => (x.hidden = !!q && !x.textContent.includes(q)));
+    $$('.center-nav h4', page).forEach((h) => {
+      let n = h.nextElementSibling;
+      let any = false;
+      while (n && n.tagName !== 'H4') { if (n.matches('[data-rep]') && !n.hidden) any = true; n = n.nextElementSibling; }
+      h.hidden = !any;
+    });
+  });
   const fillWho = () => {
     const l = getState().engineers;
     if (who.options.length - 1 === l.length) return;
@@ -9747,7 +9772,8 @@ const ROUTES = {
   missions: { title: 'المأموريات', icon: 'car', page: missions, section: 'missions' },
   requests: { title: 'الطلبات', icon: 'inbox', page: requests, section: 'requests' },
   reports: { title: 'الحضور والانصراف', icon: 'clock', page: reports, section: 'attendance' },
-  center: { title: 'مركز التقارير', icon: 'report', page: center, anyOf: ['attendance', 'missions', 'employees', 'requests', 'evaluations', 'payroll', 'recruitment', 'security'] },
+  timesheet: { title: 'التايم شيت الشهري', icon: 'today', page: reports, section: 'attendance' },
+  center: { title: 'التقارير', icon: 'report', page: center, anyOf: ['attendance', 'missions', 'employees', 'requests', 'evaluations', 'payroll', 'recruitment', 'security'] },
   payroll: { title: 'الرواتب', icon: 'money', page: payroll, section: 'payroll' },
   evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations, section: 'evaluations' },
   recruitment: { title: 'التوظيف والمقابلات', icon: 'briefcase', page: recruitment, section: 'recruitment' },
@@ -9760,9 +9786,10 @@ const ROUTES = {
 };
 // The side menu, in groups.
 const NAV = [
-  ['', ['today', 'tasks', 'approvals', 'center']],
-  ['الحضور والعمل', ['reports', 'missions', 'requests', 'sites']],
+  ['', ['today', 'tasks', 'approvals']],
+  ['الحضور والعمل', ['reports', 'timesheet', 'missions', 'requests', 'sites']],
   ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment', 'forms']],
+  ['التقارير', ['center']],
   ['النظام', ['security', 'team', 'settings']],
 ];
 // Sections without `section` belong to the owner only. (The database enforces this too.)
