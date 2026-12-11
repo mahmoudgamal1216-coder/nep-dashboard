@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mwW7jHbUxiJvRLmk5hjI4lP/wrjIM8GptnndDi0ecFw=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eZPeHBT1Ie+rF/ULTkzEG/+K21I/aHxh8LoHCVYNTWA=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1878,27 +1878,42 @@ const TAX_BANDS = [
   [40000, 0], [55000, 0.10], [70000, 0.15], [200000, 0.20], [400000, 0.225], [1200000, 0.25], [Infinity, 0.275],
 ];
 
-/** Yearly tax on yearly taxable income (after the personal exemption). Lower bands fall away for high incomes. */
-function annualTax(taxable) {
-  if (!(taxable > 0)) return 0;
+/**
+ * Yearly tax on yearly taxable income (after the personal exemption), band by band: [{ amount, rate, tax }].
+ * The income is rounded down to 10 pounds, and lower bands fall away for high incomes.
+ */
+function taxBands(income) {
+  const taxable = Math.floor((Number(income) + 1e-6) / 10) * 10;
+  if (!(taxable > 0)) return [];
   const start = taxable > 1200000 ? 5 : taxable > 900000 ? 4 : taxable > 800000 ? 3 : taxable > 700000 ? 2 : taxable > 600000 ? 1 : 0;
-  let tax = 0, prev = 0;
+  const out = [];
+  let prev = 0;
   for (let i = 0; i < TAX_BANDS.length; i++) {
     const [cap, rate] = TAX_BANDS[i];
     const r = i < start ? TAX_BANDS[start][1] : rate;
     const slice = Math.min(taxable, cap) - prev;
-    if (slice > 0) tax += slice * r;
+    const last = out[out.length - 1];
+    if (slice > 0 && last?.rate === r) last.amount += slice; // merged bands of a high income
+    else if (slice > 0) out.push({ amount: slice, rate: r });
     prev = cap;
     if (taxable <= cap) break;
   }
-  return tax;
+  return out.map((b) => ({ ...b, tax: round2(b.amount * b.rate) }));
+}
+const annualTax = (income) => taxBands(income).reduce((a, b) => a + b.tax, 0);
+
+/** A month's tax from its taxable pay. `part` = the share of the month under contract (1 = a full month). */
+function monthTax(monthly, exemption, part = 1) {
+  const base = Math.max(0, (monthly / part) * 12 - Number(exemption || 0));
+  const yearly = annualTax(base);
+  return { base: Math.floor((base + 1e-6) / 10) * 10, yearly, tax: round2((yearly / 12) * part) };
 }
 
-// NOSI contribution terms by year (Law 148/2019): the wage limits rise every January.
-// Rates confirmed by the owner (2026-12-11): 11% employee, 18.75% company, in 2027 too.
+// NOSI contribution terms by year (Law 148/2019): the wage limits rise every January, and article 19
+// adds 1% of the wage from 2027, split between the employee and the company. The owner agreed (2026-12-11).
 const INSURANCE_YEARS = {
   2026: { min: 2700, max: 16700, rate: 11, employer: 18.75 },
-  2027: { min: 3200, max: 19300, rate: 11, employer: 18.75 },
+  2027: { min: 3200, max: 19300, rate: 11.5, employer: 19.25 },
 };
 /** Terms for month `m`. While the saved settings hold a year's official numbers, each month gets its own year's; numbers typed by the owner win. */
 function insuranceTerms(m, ps) {
@@ -1948,9 +1963,10 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null })
     insuranceEmployer = round2((insWage * ins.employer) / 100);
   }
   const taxableMonthly = Math.max(0, gross - attendanceDed - insurance);
-  let tax = 0;
+  let tax = 0, taxBase = 0, taxYearly = 0;
   if (ps.taxEnabled && !hr?.taxExempt) {
-    tax = round2(annualTax(taxableMonthly * 12 - Number(ps.taxPersonalExemption || 0)) / 12);
+    const part = payDays > 0 && payDays < dim ? Math.min(payDays, 30) / 30 : 1; // the Tax Authority counts months of 30 days
+    ({ tax, base: taxBase, yearly: taxYearly } = monthTax(taxableMonthly, ps.taxPersonalExemption, part));
   }
   const martyrs = round2(((gross - attendanceDed) * Number(ps.martyrsRate || 0)) / 100);
   const otherDed = Number(adj?.deduction || 0);
@@ -1960,7 +1976,7 @@ function payrollLine({ m, hr, changes, att, adj, ps, settings, lastDay = null })
   return {
     hasSalary: !!sal, basic, allowances, full, payDays, dim, earned, dayRate: round2(dayRate), hourRate: round2(hourRate),
     otHours, otPay, absent: att?.absent || 0, absenceDed, unpaid: att?.unpaid || 0, unpaidDed,
-    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, tax, martyrs, otherDed, advance,
+    lateMinutes: att?.lateMinutes || 0, lateDed, bonus, gross, insWage, insurance, insuranceEmployer, tax, taxBase, taxYearly, martyrs, otherDed, advance,
     attendanceDed, totalDed, net,
   };
 }
@@ -2053,7 +2069,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, annualTax, INSURANCE_YEARS, insuranceTerms, payrollLine, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, SETTLEMENT_REASONS, settlement, probationEnd, probationState, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -6063,7 +6079,7 @@ const __m_js_pages_payroll = (() => {
 const { attendanceRange, missionsBetween, approvedPermissions, listAdjustments, saveAdjustment, addInstalments, savePayrollSettings, isOwner } = __m_js_api;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy } = __m_js_ui;
-const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms } = __m_js_hr;
+const { summarize, payrollLine, monthStart, monthEnd, addDays, minKey, instalments, insuranceTerms, taxBands } = __m_js_hr;
 const { BRAND } = __m_js_brand;
 const { exportBook, fromObjects, XF } = __m_js_excel;
 const { money, monthLabel, hrSettings, countFrom, openRaiseModal } = __m_js_pages_employee;
@@ -6098,6 +6114,7 @@ function render(page) {
         <div class="row" style="padding-bottom:2px">
           <button class="btn" id="xls">${icon('download')} تصدير Excel</button>
           <button class="btn" id="ins">${icon('download')} كشف التأمينات</button>
+          <button class="btn" id="tax">${icon('money')} حاسبة الضريبة</button>
           <button class="btn" id="bank">${icon('download')} ملف البنك</button>
           ${isOwner() ? `<button class="btn" id="loan">${icon('plus')} سلفة بالأقساط</button>` : ''}
           <button class="btn" id="ps">${icon('settings')} إعدادات الرواتب</button>
@@ -6246,6 +6263,7 @@ function render(page) {
   });
   $('#ps', page).addEventListener('click', () => settingsModal());
   $('#ins', page).addEventListener('click', () => exportInsurance(lines, month));
+  $('#tax', page).addEventListener('click', () => taxModal(month));
   $('#bank', page).addEventListener('click', () => exportBank(lines, month));
   $('#loan', page)?.addEventListener('click', () => {
     const people = getState().engineers.filter((e) => e.active);
@@ -6318,7 +6336,7 @@ function payslip(l, month) {
             ${line(`إجازة بدون أجر (${p.unpaid} يوم)`, money(p.unpaidDed))}
             ${line(`تأخير (${p.lateMinutes} دقيقة)`, money(p.lateDed))}
             ${line(`تأمينات اجتماعية${p.insWage ? ` (على ${money(p.insWage)})` : ''}`, money(p.insurance))}
-            ${line('ضريبة كسب العمل', money(p.tax))}
+            ${line(`ضريبة كسب العمل${p.tax ? ` (وعاء سنوي ${money(p.taxBase)})` : ''}`, money(p.tax))}
             ${p.martyrs ? line('صندوق الشهداء', money(p.martyrs)) : ''}
             ${line('خصومات أخرى', money(p.otherDed))}
             ${line('سلف', money(p.advance))}
@@ -6371,7 +6389,7 @@ function settingsModal() {
         <label class="check"><input type="checkbox" name="insuranceEnabled" ${ps.insuranceEnabled ? 'checked' : ''} /> احتساب التأمينات</label>
         <label class="check"><input type="checkbox" name="taxEnabled" ${ps.taxEnabled ? 'checked' : ''} /> احتساب ضريبة كسب العمل</label>
       </div>
-      <p class="muted small">التأمينات: ما دامت الأرقام الرسمية لم تُعدَّل، يطبّق النظام حدود كل سنة تلقائيًا (2026: من 2,700 إلى 16,700، و2027: من 3,200 إلى 19,300)، بنسبة 11% على الموظف و18.75% على الشركة. وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
+      <p class="muted small">التأمينات: ما دامت الأرقام الرسمية لم تُعدَّل، يطبّق النظام حدود ونسب كل سنة تلقائيًا (2026: من 2,700 إلى 16,700 بنسبة 11% و18.75%، و2027: من 3,200 إلى 19,300 بنسبة 11.5% و19.25%). وشرائح الضريبة وفق القانون 7 لسنة 2024. مواعيد الدوام وسماحية التأخير من صفحة الإعدادات.</p>`,
     onSubmit: async (f) => {
       const n = (k) => Number(f[k].value);
       await savePayrollSettings({
@@ -6381,6 +6399,65 @@ function settingsModal() {
       });
       refresh('hr');
       toast('تم حفظ إعدادات الرواتب', 'ok');
+    },
+  });
+}
+
+/** Salary → insurance, tax bands and net; the same numbers as the payroll. */
+function taxModal(month) {
+  const ps = getState().payrollSettings;
+  const field = (name, label, hint = '') => `<div class="field"><label>${label}</label><input class="input ltr" type="number" step="0.01" min="0" name="${name}" />${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  modal({
+    title: 'حاسبة الضريبة والتأمينات',
+    wide: true,
+    body: `
+      <div class="grid-2">
+        <div class="field"><label>الموظف (اختياري)</label><select class="input" name="uid"><option value="">إدخال يدوي</option>${getState().engineers.filter((e) => e.active && salariesOf(e.id).length).map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>الشهر</label><input class="input ltr" type="month" name="month" min="2026-01" value="${month}" /></div>
+        ${field('wage', 'إجمالي الأجر الشهري')}
+        ${field('insWage', 'أجر الاشتراك التأميني', 'إذا تُرك فارغًا يُحتسب على الأجر كله')}
+      </div>
+      <div class="checks"><label class="check"><input type="checkbox" name="insured" checked /> احتساب التأمينات</label>
+        <label class="check"><input type="checkbox" name="taxed" checked /> احتساب الضريبة</label></div>
+      <div data-out></div>`,
+    onOpen: (f) => {
+      const draw = () => {
+        const out = f.querySelector('[data-out]');
+        const wage = Number(f.wage.value || 0);
+        const m = /^\d{4}-\d{2}$/.test(f.month.value) ? f.month.value : month;
+        if (!(wage > 0)) return (out.innerHTML = '<div class="empty">أدخل الأجر الشهري لعرض الحساب.</div>');
+        const p = payrollLine({
+          m, hr: { insured: f.insured.checked, insuranceWage: Number(f.insWage.value || 0) || null, taxExempt: !f.taxed.checked }, changes: [{ effectiveDate: '2000-01-01', basicSalary: wage, allowances: 0 }],
+          att: null, adj: null, settings: hrSettings(), ps: { ...ps, insuranceEnabled: true, taxEnabled: true, martyrsRate: 0 },
+        });
+        const tr = (k, v, cls = '') => `<tr class="${cls}"><td>${k}</td><td class="num">${v}</td></tr>`;
+        out.innerHTML = `<div class="grid-2 slip-cols" style="margin-top:14px"><table class="t"><tbody>
+            ${tr('الأجر الشهري', money(wage))}${tr(`التأمينات${p.insWage ? ` (${insuranceTerms(m, ps).rate}% من ${money(p.insWage)})` : ''}`, money(p.insurance))}
+            ${tr('الأجر السنوي بعد التأمينات', money((wage - p.insurance) * 12))}${tr('الإعفاء الشخصي', money(ps.taxPersonalExemption))}
+            ${tr('وعاء الضريبة السنوي', money(p.taxBase), 'total')}${tr('حصة الشركة في التأمينات', money(p.insuranceEmployer))}</tbody></table>
+          <table class="t"><thead><tr><th>الشريحة</th><th>النسبة</th><th>الضريبة</th></tr></thead><tbody>
+            ${taxBands(p.taxBase).map((b) => `<tr><td class="num">${money(b.amount)}</td><td class="num">${fmt(b.rate * 100)}%</td><td class="num">${money(b.tax)}</td></tr>`).join('') || '<tr><td colspan="3">لا توجد ضريبة مستحقة</td></tr>'}
+            <tr class="total"><td colspan="2">الضريبة السنوية</td><td class="num">${money(p.taxYearly)}</td></tr>
+            <tr class="total"><td colspan="2">الضريبة الشهرية</td><td class="num">${money(p.tax)}</td></tr></tbody></table></div>
+          <div class="slip-net"><span>صافي الأجر الشهري</span><b>${money(p.net)}</b></div>
+          <p class="muted small">القانون 7 لسنة 2024: يُخصم من الأجر حصة الموظف في التأمينات ثم الإعفاء الشخصي، ويُقرَّب الوعاء لأقل 10 جنيهات. صندوق الشهداء غير مخصوم هنا.</p>`;
+      };
+      const pick = () => {
+        const id = f.uid.value;
+        const sal = id && salariesOf(id).filter((s) => s.effectiveDate <= monthEnd(f.month.value || month)).pop();
+        if (sal) {
+          const hr = hrOf(id) || {};
+          f.wage.value = sal.basicSalary + sal.allowances;
+          f.insWage.value = hr.insuranceWage || '';
+          f.insured.checked = hr.insured !== false;
+          f.taxed.checked = !hr.taxExempt;
+        }
+        draw();
+      };
+      f.uid.addEventListener('change', pick);
+      f.month.addEventListener('change', pick);
+      f.addEventListener('input', draw);
+      draw();
     },
   });
 }
@@ -6437,7 +6514,7 @@ function exportExcel(lines, month) {
     'أيام الاستحقاق': p.payDays, 'المستحق': p.earned, 'ساعات إضافية': p.otHours, 'قيمة الإضافي': p.otPay, 'مكافأة': p.bonus,
     'إجمالي المستحقات': p.gross, 'أيام الغياب': p.absent, 'خصم الغياب': p.absenceDed, 'أيام بدون أجر': p.unpaid,
     'خصم بدون أجر': p.unpaidDed, 'دقائق التأخير': p.lateMinutes, 'خصم التأخير': p.lateDed, 'أجر الاشتراك': p.insWage,
-    'التأمينات': p.insurance, 'ضريبة كسب العمل': p.tax, 'صندوق الشهداء': p.martyrs, 'خصومات أخرى': p.otherDed, 'سلف': p.advance,
+    'التأمينات': p.insurance, 'وعاء الضريبة السنوي': p.taxBase, 'ضريبة كسب العمل': p.tax, 'صندوق الشهداء': p.martyrs, 'خصومات أخرى': p.otherDed, 'سلف': p.advance,
     'إجمالي الاستقطاعات': p.totalDed, 'الصافي': p.net, 'ملاحظة': adj.note || '',
   }));
   const cash = { fmt: XF.money, total: true, w: 13 };
