@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XRW1EQxVt2+1dQSUGyqSDU4BkUvxqKKVQpXO89Qm61s=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SfQEy4JAZsj71Yaxqv5Vn5yBvgwr8cMYTk8jwUcBASM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1684,6 +1684,7 @@ const savePayrollSettings = async (o) =>
     ...(o.lateRules ? { late_rules: o.lateRules } : {}),
   }).eq('id', 1));
 const saveSchedule = async (s) => must(await sb.from('work_schedules').update({ name: s.name, work_start: s.workStart, work_end: s.workEnd, updated_at: new Date().toISOString() }).eq('id', s.id));
+const addSchedule = async (s) => must(await sb.from('work_schedules').insert({ id: s.id, name: s.name, work_start: s.workStart, work_end: s.workEnd }));
 
 /** Adjustments of `month`, or of every month up to `to`. */
 /** The month's sign-off (prepared → reviewed → approved), or null. */
@@ -1927,7 +1928,7 @@ async function saveCustodyItem(o) {
 const moveCustody = async (item, kind, to, date, condition, note) =>
   must(await sb.rpc('custody_move', { p_item: item, p_kind: kind, p_to: to || null, p_date: date, p_condition: condition || null, p_note: note || '' }));
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody };
 })();
 
 // ===== js/brand.js =====
@@ -3371,7 +3372,9 @@ const hrSettings = (uid) => {
   const w = scheduleOf(uid);
   const start = w ? w.workStart : s.workStart;
   const end = w ? w.workEnd : s.workEnd;
-  return { ...s, lateRules: getState().payrollSettings?.lateRules, workStart: start, workEnd: end, workStartMin: parseHHMM(start) ?? 480, workEndMin: parseHHMM(end) ?? 1020 };
+  const sm = parseHHMM(start) ?? 480;
+  const em = parseHHMM(end) ?? 1020;
+  return { ...s, lateRules: getState().payrollSettings?.lateRules, workStart: start, workEnd: end, workStartMin: sm, workEndMin: em <= sm ? em + 1440 : em, overnight: em <= sm };
 };
 const contractFact = (hr, today) => {
   if (!hr.contractEnd) return '—';
@@ -9426,7 +9429,7 @@ return { render };
 // ===== js/pages/settings.js =====
 const __m_js_pages_settings = (() => {
 const { TWO_STEP_READY } = __m_js_brand;
-const { fn, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, fullBackup, isOwner, saveSettings, getChatIds, saveChatIds } = __m_js_api;
+const { fn, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, fullBackup, isOwner, saveSettings, getChatIds, saveChatIds, saveSchedule, addSchedule } = __m_js_api;
 const { getState, subscribe, refresh } = __m_js_store;
 const { esc, $, modal, WEEKDAYS, parseHHMM, toast, withBusy, icon, todayKey } = __m_js_ui;
 
@@ -9439,6 +9442,11 @@ function render(page) {
       <div class="card-h"><h3>مواعيد العمل وقواعد التسجيل</h3></div>
       <form class="card-b" id="rules" novalidate></form>
     </section>
+    ${isOwner() ? `<section class="card">
+      <div class="card-h"><h3>الورديات ومواعيد المجموعات</h3><button class="btn sm primary" id="addShift">${icon('plus')} وردية جديدة</button></div>
+      <div class="card-b flush table-wrap" id="shifts"></div>
+      <div class="card-b"><span class="hint">الوردية اللي نهايتها قبل بدايتها (مثلًا من 20:00 لـ 08:00) بتتحسب وردية ليلية: يوم شغل واحد بتاريخ الحضور، والموظف يقدر يسجّل انصرافه بعد نص الليل. تختار وردية كل موظف من «البيانات الوظيفية» في ملفه.</span></div>
+    </section>` : ''}
     <section class="card">
       <div class="card-h"><h3>الإجازات الرسمية</h3></div>
       <div class="card-b" id="hol"></div>
@@ -9680,7 +9688,37 @@ function render(page) {
     toast('تمت الإضافة — اضغط حفظ', 'ok');
   });
 
-  const drawAll = () => { drawRules(); drawHol(); };
+  const shiftHours = (a, b) => { const x = parseHHMM(a); let y = parseHHMM(b); if (y <= x) y += 1440; return Math.round(((y - x) / 60) * 100) / 100; };
+  const drawShifts = () => {
+    const el = $('#shifts', page);
+    if (!el) return;
+    const list = getState().schedules || [];
+    el.innerHTML = list.length ? `<table class="t"><thead><tr><th>الوردية</th><th>من</th><th>إلى</th><th>الساعات</th><th>الموظفين</th><th></th></tr></thead><tbody>${list.map((w) => `<tr>
+      <td><b>${esc(w.name)}</b> ${parseHHMM(w.workEnd) <= parseHHMM(w.workStart) ? '<span class="badge warn">ليلية</span>' : ''}</td><td class="ltr">${esc(w.workStart)}</td><td class="ltr">${esc(w.workEnd)}</td>
+      <td>${shiftHours(w.workStart, w.workEnd)}</td><td>${(getState().hr || []).filter((h) => h.scheduleId === w.id).length}</td>
+      <td class="actions"><button class="btn sm" data-shift="${esc(w.id)}">${icon('edit')} تعديل</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش ورديات.</div>';
+  };
+  const openShift = (w) => modal({
+    title: w ? `تعديل ${w.name}` : 'وردية جديدة',
+    body: `<div class="field"><label>اسم الوردية</label><input class="input" name="name" maxlength="60" value="${esc(w?.name || '')}" placeholder="مثلًا: وردية ليلية موقع الجامعة" /></div>
+      <div class="grid-2"><div class="field"><label>من</label><input class="input ltr" type="time" name="start" value="${esc(w?.workStart || '20:00')}" /></div>
+      <div class="field"><label>إلى</label><input class="input ltr" type="time" name="end" value="${esc(w?.workEnd || '08:00')}" /></div></div>
+      <div class="hint">لو «إلى» قبل «من» بتبقى وردية ليلية بتخلص تاني يوم الصبح.</div>`,
+    onSubmit: async (f) => {
+      const name = f.name.value.trim();
+      if (name.length < 2) throw new Error('اكتب اسم الوردية.');
+      if (parseHHMM(f.start.value) == null || parseHHMM(f.end.value) == null || f.start.value === f.end.value) throw new Error('راجع المواعيد.');
+      if (shiftHours(f.start.value, f.end.value) > 16) throw new Error('الوردية متزيدش عن 16 ساعة.');
+      const row = { name, workStart: f.start.value, workEnd: f.end.value };
+      if (w) await saveSchedule({ ...row, id: w.id });
+      else await addSchedule({ ...row, id: `s${Date.now().toString(36)}` });
+      toast('اتحفظت الوردية.', 'ok');
+      refresh('hr');
+    },
+  });
+  $('#addShift', page)?.addEventListener('click', () => openShift(null));
+  page.addEventListener('click', (e) => { const b = e.target.closest('[data-shift]'); if (b) openShift((getState().schedules || []).find((s) => s.id === b.dataset.shift)); });
+  const drawAll = () => { drawRules(); drawHol(); drawShifts(); };
   const unsub = subscribe(drawAll);
   drawAll();
   return unsub;
