@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CDuFoaDtQz5sXAtrY+UOhPROni3BwyrPqTkU82dxPoo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-e4DtWQydQUgcbsdUIJ0UgVW8Vt/xck9fcZL2tdLiCBc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -2025,9 +2025,10 @@ async function saveProjectTask(o) {
   return must(await sb.from('project_tasks').insert(row));
 }
 const setProjectTaskStatus = async (id, status) => must(await sb.from('project_tasks').update({ status }).eq('id', id));
-const listDeptHeads = async () => must(await sb.from('department_heads').select('department,uid').order('department'));
-const addDeptHead = async (department, uid) => must(await sb.from('department_heads').insert({ department, uid }));
-const removeDeptHead = async (department, uid) => must(await sb.from('department_heads').delete().eq('department', department).eq('uid', uid));
+const listDeptHeads = async () => must(await sb.from('department_heads').select('department,section,uid').order('department').order('section'));
+const addDeptHead = async (department, section, uid) => must(await sb.from('department_heads').insert({ department, section: section || '', uid }));
+const removeDeptHead = async (department, section, uid) => must(await sb.from('department_heads').delete().eq('department', department).eq('section', section || '').eq('uid', uid));
+const listSections = async () => must(await sb.from('hr_employees').select('department,section').limit(5000));
 const listDepartments = async () => [...new Set(must(await sb.from('hr_employees').select('department').limit(5000)).map((r) => r.department).filter(Boolean))].sort();
 const projectHoursTotals = async () => {
   const rows = must(await sb.from('timesheet_entries').select('project_id,hours,status').neq('status', 'rejected').limit(100000));
@@ -2036,7 +2037,7 @@ const projectHoursTotals = async () => {
   return m;
 };
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, approveOvertime, undoOvertime, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody, listDecisions, decisionReads, saveDecision, setDecisionStatus, deleteDecision, listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listDepartments, projectHoursTotals };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, approveOvertime, undoOvertime, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody, listDecisions, decisionReads, saveDecision, setDecisionStatus, deleteDecision, listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listSections, listDepartments, projectHoursTotals };
 })();
 
 // ===== js/brand.js =====
@@ -10558,7 +10559,7 @@ return { DECISION_KINDS, render };
 
 // ===== js/pages/projects.js =====
 const __m_js_pages_projects = (() => {
-const { listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, projectHoursTotals, attendanceRange, listDecisions, canEdit, isOwner, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listDepartments, } = __m_js_api;
+const { listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, projectHoursTotals, attendanceRange, listDecisions, canEdit, isOwner, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listDepartments, listSections, } = __m_js_api;
 const { getState, subscribe } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy, dmy, weekdayOfKey, confirmDialog, waButton, firstName, fmtDuration } = __m_js_ui;
 const { addDays, monthStart, monthEnd } = __m_js_hr;
@@ -10836,7 +10837,8 @@ function render(page) {
   /* ---------- tasks with planned hours, and who heads each department ---------- */
   let taskFilter = 'open';
   const tasksTab = async () => {
-    const [tasks, heads, depts] = await Promise.all([listProjectTasks(), listDeptHeads(), listDepartments()]);
+    const [tasks, heads, depts, secRows] = await Promise.all([listProjectTasks(), listDeptHeads(), listDepartments(), listSections()]);
+    const secs = [...new Set(secRows.filter((r) => r.section).map((r) => `${r.department}|${r.section}`))].sort();
     const owner = isOwner();
     const shown = tasks.filter((t) => taskFilter === 'all' || t.status === taskFilter);
     const live = tasks.filter((t) => t.status === 'open');
@@ -10865,15 +10867,15 @@ function render(page) {
       }).join('')}</tbody></table></div>` : '<div class="empty">مفيش مهام هنا. رئيس القسم بيدي المهام من تطبيق الموظفين (تبويب «فريقي»)، وانت كمان تقدر تديها من هنا.</div>'}
       <div class="card-h" style="margin-top:22px;padding:0"><h3>رؤساء الأقسام</h3>${owner ? `<button class="btn" id="addH">${icon('plus')} رئيس قسم</button>` : ''}</div>
       <p class="hint">رئيس القسم بيلاقي تبويب «فريقي» في تطبيق الموظفين: يدي مهام لمهندسين قسمه بس بعدد ساعات، ويتابع المخطط والفعلي، ويعتمد ساعات قسمه. لو المهمة عدّت ساعاتها بيوصله تنبيه.</p>
-      ${heads.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>القسم</th><th>رئيس القسم</th><th></th></tr></thead><tbody>${heads.map((h) => `<tr><td>${esc(h.department)}</td><td>${esc(nameOf(h.uid))}</td><td class="actions">${owner ? `<button class="btn sm danger" data-delh="${esc(h.department)}|${esc(h.uid)}">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">لسه مفيش رؤساء أقسام. اضغط «رئيس قسم».</div>'}`;
+      ${heads.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>الإدارة</th><th>القسم</th><th>رئيس القسم</th><th></th></tr></thead><tbody>${heads.map((h) => `<tr><td>${esc(h.department)}</td><td>${esc(h.section || 'كل الأقسام')}</td><td>${esc(nameOf(h.uid))}</td><td class="actions">${owner ? `<button class="btn sm danger" data-delh="${esc(h.department)}|${esc(h.section)}|${esc(h.uid)}">${icon('trash')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">لسه مفيش رؤساء أقسام. اضغط «رئيس قسم».</div>'}`;
     $('#addT', page)?.addEventListener('click', () => editTask(null));
     $('#addH', page)?.addEventListener('click', () => {
       const people = getState().engineers.filter((e) => e.active !== false);
       modal({
         title: 'تحديد رئيس قسم',
-        body: `<div class="field"><label>القسم</label><select class="input" name="dept">${depts.map((d) => `<option>${esc(d)}</option>`).join('')}</select></div>
+        body: `<div class="field"><label>مسؤول عن</label><select class="input" name="dept"><option value="كل الأقسام|">كل الإدارات والأقسام</option>${depts.map((d) => `<option value="${esc(d)}|">${esc(d)} (كلها)</option>${secs.filter((s) => s.startsWith(`${d}|`)).map((s) => `<option value="${esc(s)}">${esc(d)}، قسم ${esc(s.split('|')[1])}</option>`).join('')}`).join('')}</select></div>
           <div class="field"><label>رئيس القسم</label><select class="input" name="uid">${people.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.code || '')})</option>`).join('')}</select></div>`,
-        onSubmit: async (f) => { await addDeptHead(f.dept.value, f.uid.value); toast('اتحدد رئيس القسم.'); tasksTab(); },
+        onSubmit: async (f) => { const [d, s] = f.dept.value.split('|'); await addDeptHead(d, s, f.uid.value); toast('اتحدد رئيس القسم.'); tasksTab(); },
       });
     });
     $('#xT', page).addEventListener('click', () => exportBook(`مهام-المشروعات-${todayKey()}`, [{
@@ -10888,9 +10890,9 @@ function render(page) {
       if (k) return editTask(tasks.find((t) => t.id === k.dataset.editk));
       const d = ev.target.closest('[data-delh]');
       if (d) {
-        const [dept, uid] = d.dataset.delh.split('|');
-        confirmDialog('شيل رئيس القسم', `هيتشال ${nameOf(uid)} من رئاسة ${dept}. المهام اللي اداها هتفضل زي ما هي.`, { confirmLabel: 'شيل', danger: true }).then(async (yes) => {
-          if (yes) { await removeDeptHead(dept, uid).catch((err) => toast(err.message, 'bad')); tasksTab(); }
+        const [dept, sec, uid] = d.dataset.delh.split('|');
+        confirmDialog('شيل رئيس القسم', `هيتشال ${nameOf(uid)} من رئاسة ${sec || dept}. المهام اللي اداها هتفضل زي ما هي.`, { confirmLabel: 'شيل', danger: true }).then(async (yes) => {
+          if (yes) { await removeDeptHead(dept, sec, uid).catch((err) => toast(err.message, 'bad')); tasksTab(); }
         });
       }
     };
