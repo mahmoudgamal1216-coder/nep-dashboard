@@ -87,6 +87,12 @@ export async function write(method, path, body, prefer = 'return=minimal') {
     throw new Error(/[\u0600-\u06FF]/.test(d.message || '') ? d.message : 'تعذّر الحفظ. حاول مرة أخرى.');
   }
 }
+/** Calls a database function the signed-in user may run (row rules apply). */
+export async function rpcCall(name, args = {}) {
+  const res = await call(`/rest/v1/rpc/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!res.ok) throw new Error('تعذّر تحميل البيانات. حاول مرة أخرى.');
+  return res.json();
+}
 /** Calls the server function; throws its Arabic message when the answer is no. */
 export async function fn(route, body) {
   const res = await call(`/functions/v1/api/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
