@@ -74,6 +74,11 @@ export async function rows(query) {
   if (!res.ok) throw new Error('تعذّر تحميل البيانات. حاول مرة أخرى.');
   return res.json();
 }
+/** Inserts a row the signed-in user may add (read receipts); a repeat is ignored. */
+export async function addRow(table, body) {
+  const res = await call(`/rest/v1/${table}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(body) });
+  if (!res.ok && res.status !== 409) throw new Error('تعذّر الحفظ. حاول مرة أخرى.');
+}
 /** Calls the server function; throws its Arabic message when the answer is no. */
 export async function fn(route, body) {
   const res = await call(`/functions/v1/api/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

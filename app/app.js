@@ -1,6 +1,6 @@
 // Employee web version (iPhone): attendance, history, requests and missions. Never shows any salary.
-import { rows, fn, signIn, signOut, userId, whenSignedOut, uploadPhoto } from './api.js?v=1';
-import { placeNow, watchPlace, metres, openCamera, snap, challenge, linkPhone, confirmIdentity } from './phone.js?v=1';
+import { addRow, rows, fn, signIn, signOut, userId, whenSignedOut, uploadPhoto } from './api.js?v=2';
+import { placeNow, watchPlace, metres, openCamera, snap, challenge, linkPhone, confirmIdentity } from './phone.js?v=2';
 
 const VERSION = 'web-1.0';
 const app = document.getElementById('app');
@@ -12,6 +12,7 @@ const ICON = {
   pin: svg('<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   list: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  bell: svg('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>'),
   mail: svg('<path d="M4 13h4l2 3h4l2-3h4M5 5h14l2 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/>'),
   out: svg('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>'),
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
@@ -85,6 +86,7 @@ async function load() {
     st.sites = ids.length ? await rows(`sites?id=in.(${ids.join(',')})&active=is.true&order=name&select=id,name,lat,lng,radius`) : [];
     st.loadError = '';
     pickSite();
+    countUnread().catch(() => {});
   } catch (e) {
     st.loadError = e.message;
   }
@@ -152,8 +154,37 @@ async function requests(box) {
   }).join('') : '<p class="none">لا توجد طلبات بعد.</p>'}`;
 }
 
+/* ---------------- notices: administrative decisions, circulars, late alerts ---------------- */
+const NOTE_KIND = { circular: 'تعميم إداري', warning1: 'لفت نظر أول', warning2: 'لفت نظر تاني', late_alert: 'تنبيه تأخير', care: 'رسالة من الإدارة' };
+const notices = async () => {
+  const from = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+  const [list, read] = await Promise.all([
+    rows(`admin_decisions?status=eq.approved&date=gte.${from}&order=created_at.desc&limit=60&select=id,no,year,date,kind,title,body,effective_date`),
+    rows(`decision_reads?uid=eq.${userId()}&select=decision_id`),
+  ]);
+  const seen = new Set(read.map((r) => r.decision_id));
+  return list.map((d) => ({ ...d, read: seen.has(d.id) }));
+};
+async function countUnread() {
+  const n = (await notices()).filter((d) => !d.read).length;
+  if (n !== st.unread) { st.unread = n; if (!st.busy && !layer.innerHTML) draw(); }
+}
+async function notes(box) {
+  const list = await notices();
+  box.innerHTML = list.length ? list.map((d) => `<section class="card${d.read ? '' : ' unread'}"><div class="line between"><h2>${esc(d.title)}</h2><em class="pill ${/warning|late/.test(d.kind) ? '' : 'ok'}">${esc(NOTE_KIND[d.kind] || 'قرار إداري')}</em></div>
+    <p class="dim">${d.no ? `رقم ${d.no}/${d.year}، ` : ''}${keyDay(d.date)}${d.effective_date ? `، يسري من ${keyDay(d.effective_date)}` : ''}</p>
+    <p style="white-space:pre-line">${esc(d.body)}</p></section>`).join('') : '<p class="none">مفيش إشعارات.</p>';
+  const fresh = list.filter((d) => !d.read);
+  if (fresh.length) {
+    await Promise.all(fresh.map((d) => addRow('decision_reads', { decision_id: d.id, uid: userId() }))).catch(() => {});
+    st.unread = 0;
+    const dot = document.querySelector('nav .dot');
+    if (dot) dot.remove();
+  }
+}
+
 /* ---------------- frame ---------------- */
-const TABS = { home: ['الحضور', ICON.clock], history: ['السجل', ICON.list], requests: ['الطلبات', ICON.mail] };
+const TABS = { home: ['الحضور', ICON.clock], history: ['السجل', ICON.list], requests: ['الطلبات', ICON.mail], notes: ['الإشعارات', ICON.bell] };
 function draw() {
   if (!userId()) return drawLogin();
   const shell = (body) => `<header class="top"><img src="logo-full.png" alt="نصار للهندسة" /><button data-act="logout" aria-label="خروج">${ICON.out}</button></header><main id="main">${body}</main>`;
@@ -161,9 +192,9 @@ function draw() {
   if (!st.me.active || st.me.role !== 'engineer') return (app.innerHTML = shell('<p class="none">حسابك موقوف أو غير مفعّل. يُرجى التواصل مع الإدارة.</p>'));
   if (!st.me.web_allowed) return (app.innerHTML = shell('<p class="none">نسخة الآيفون غير مفعّلة لحسابك. تواصل مع الإدارة.</p><button class="btn wide" data-act="reload">تحديث</button>'));
   app.innerHTML = `${shell(st.tab === 'home' ? home() : '<div class="stack pad" id="box"><div class="boot"></div></div>')}
-    <nav>${Object.entries(TABS).map(([k, [l, i]]) => `<button data-tab="${k}" class="${k === st.tab ? 'on' : ''}" ${k === st.tab ? 'aria-current="page"' : ''}>${i}<span>${l}</span></button>`).join('')}</nav>`;
+    <nav>${Object.entries(TABS).map(([k, [l, i]]) => `<button data-tab="${k}" class="${k === st.tab ? 'on' : ''}" ${k === st.tab ? 'aria-current="page"' : ''}>${i}<span>${l}${k === 'notes' && st.unread ? ` <b class="dot">${st.unread}</b>` : ''}</span></button>`).join('')}</nav>`;
   const box = $('#box');
-  if (box) (st.tab === 'history' ? history : requests)(box).catch((e) => (box.innerHTML = `<p class="none">${esc(e.message)}</p>`));
+  if (box) ({ history, requests, notes }[st.tab] || requests)(box).catch((e) => (box.innerHTML = `<p class="none">${esc(e.message)}</p>`));
 }
 
 /* ---------------- sheets ---------------- */

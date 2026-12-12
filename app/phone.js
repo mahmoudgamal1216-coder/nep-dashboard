@@ -1,5 +1,5 @@
 // The phone's own parts: place, camera and passkey (Face ID / fingerprint).
-import { fn, userId } from './api.js?v=1';
+import { fn, userId } from './api.js?v=2';
 
 /* ---------- place ---------- */
 export const metres = (aLat, aLng, bLat, bLng) => {
