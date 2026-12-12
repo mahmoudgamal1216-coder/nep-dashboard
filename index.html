@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Bk8WsZ56X0ZBqYFPIOXdyOsrLR+82OwW15/gj/40c10=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-F9WE5ZNwWlE3MIEfLCmukbV+ZZm0xfBJ56MDYzQahlA=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -839,6 +839,83 @@ table.t tr.total td { background: color-mix(in srgb, var(--accent) 9%, #fff); bo
 .pbar.warn i { background: #d9822b; } .pbar.bad i { background: var(--bad); }
 @media (max-width: 760px) { .kpis-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .code-chip { white-space: nowrap; } .t td b { word-break: normal; }
+
+/* ---- Interaction polish (12/12): one calm, consistent language for hover, focus and selection ---- */
+:root { --hl: color-mix(in srgb, var(--brand-2) 7%, #fff); --hl-2: color-mix(in srgb, var(--brand-2) 13%, #fff); --ring: color-mix(in srgb, var(--brand-2) 22%, transparent); --ease-o: cubic-bezier(.2, .7, .2, 1); }
+/* Tables: the row lifts into a soft tint with a slim accent bar at its start; the cell under the pointer is a shade deeper. */
+table.t tbody tr { transition: background-color .18s var(--ease-o), box-shadow .18s var(--ease-o); }
+table.t tbody tr:hover { background: var(--hl); box-shadow: inset -3px 0 0 var(--brand-2); }
+table.t tbody tr:hover td:first-child, table.t tbody tr:hover td:last-child { border-radius: 0; }
+table.t tbody td { transition: background-color .15s var(--ease-o), color .15s; }
+table.t tbody tr:hover td:hover { background: var(--hl-2); }
+table.t tbody tr:hover td b, table.t tbody tr:hover td strong { color: var(--brand); }
+table.t tbody tr:focus-within { background: var(--hl); box-shadow: inset -3px 0 0 var(--accent); }
+table.t tbody tr.sel, table.t tbody tr[aria-selected="true"] { background: var(--hl-2); box-shadow: inset -3px 0 0 var(--accent); }
+/* Keyboard focus: a thin brand ring with a soft halo instead of a thick orange outline. */
+:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; box-shadow: 0 0 0 6px var(--ring); border-radius: 10px; }
+.nav a:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px rgba(255, 255, 255, .18); }
+/* Inputs: a hint of colour on hover, a clear ring on focus. */
+.input, select.input, textarea.input { transition: border-color .18s var(--ease-o), box-shadow .18s var(--ease-o), background-color .18s; }
+.input:hover:not(:focus):not(:disabled) { border-color: color-mix(in srgb, var(--brand-2) 40%, #d5dbe6); }
+.input:focus { outline: none; border-color: var(--brand-2); box-shadow: 0 0 0 4px var(--ring); background: #fff; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-2); cursor: pointer; }
+/* Buttons: a gentle lift on hover, a small press on click. */
+.btn { transition: background-color .18s var(--ease-o), border-color .18s, box-shadow .18s var(--ease-o), transform .12s var(--ease-o); }
+.btn:not(:disabled):hover { box-shadow: 0 4px 12px -6px rgba(16, 27, 48, .35); transform: translateY(-1px); }
+.btn.ghost:not(:disabled):hover { box-shadow: none; transform: none; }
+.btn:not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: none; }
+/* Side menu: the hovered item slides in a touch and its icon takes the accent colour. */
+.nav a { transition: background-color .2s var(--ease-o), color .2s, padding .2s var(--ease-o); }
+.nav a:not(.active):hover { padding-inline-start: 16px; }
+.nav a:hover svg { color: var(--accent); }
+.nav a svg { transition: color .2s; }
+/* Tabs, segments and chips share one hover/selected look. */
+.tabs-mini button, .seg button, .chip { transition: background-color .18s var(--ease-o), color .18s, box-shadow .18s; }
+.tabs-mini button:not(.on):hover, .seg button:not(.on):hover { background: #fff; color: var(--brand); }
+.chip:hover { background: var(--hl); }
+/* Clickable cards and list items. */
+.todo > a, .task, .doc-card .doc-open { transition: background-color .18s var(--ease-o), border-color .18s, box-shadow .2s var(--ease-o); }
+.task:hover, .doc-card .doc-open:hover { border-color: color-mix(in srgb, var(--brand-2) 35%, #d5dbe6); box-shadow: 0 10px 24px -16px rgba(16, 27, 48, .45); }
+.todo > a:hover { background: var(--hl); }
+::selection { background: color-mix(in srgb, var(--brand-2) 22%, #fff); color: inherit; }
+@media (prefers-reduced-motion: reduce) { .btn:not(:disabled):hover, .btn:not(:disabled):active { transform: none; } .nav a:not(.active):hover { padding-inline-start: revert; } }
+/* Today board: KPI tiles instead of a tile per person (names only on drill-down). */
+.board-note { color: #b9c9ea; font-size: 14px; }
+.bkpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.bkpi { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 16px 14px; border-radius: 16px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .09); color: #fff; text-decoration: none !important; overflow: hidden;
+  transition: background-color .25s var(--ease-o), border-color .25s var(--ease-o), transform .25s var(--ease-o), box-shadow .25s var(--ease-o); }
+.bkpi::after { content: ''; position: absolute; inset-inline: 16px; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .3s var(--ease-o); }
+.bkpi:hover, .bkpi:focus-visible { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .7); }
+.bkpi:hover::after, .bkpi:focus-visible::after { transform: scaleX(1); }
+.bkpi .k-l { font-size: 13px; color: #cfdbf3; }
+.bkpi .k-v { font: 700 24px/1.2 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bkpi .k-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bkpi .k-s { font-size: 12.5px; color: #9fb2d6; }
+.bkpi .k-bar { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.bkpi .k-bar > i { display: block; height: 100%; border-radius: 4px; background: #7fd3a8; transition: width .6s var(--ease-o); }
+.bkpi.k-late .k-v { color: #f6b56b; } .bkpi.k-none .k-v { color: #ff9b8f; }
+@media (max-width: 1100px) { .bkpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .bkpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bkpi .k-v { font-size: 22px; } }
+.mini-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.mini-figs > div { padding: 12px 14px; border-radius: 12px; background: var(--bg); display: grid; gap: 2px; }
+.mini-figs b { font: 700 22px/1.2 var(--display); font-variant-numeric: tabular-nums; } .mini-figs span { font-size: 12.5px; color: var(--muted); }
+details.names { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+details.names summary { cursor: pointer; color: var(--brand-2); font-weight: 600; font-size: 13.5px; list-style: none; padding: 6px 8px; border-radius: 8px; transition: background-color .18s; }
+details.names summary:hover { background: var(--hl); }
+details.names summary::-webkit-details-marker { display: none; }
+details.names summary::before { content: '▸'; display: inline-block; margin-inline-end: 6px; transition: transform .2s; }
+details.names[open] summary::before { transform: rotate(90deg); }
+ul.commit { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+ul.commit li { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; }
+ul.commit b { font: 700 18px/1 var(--display); font-variant-numeric: tabular-nums; }
+ul.commit .k-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 6px; background: var(--bg); overflow: hidden; }
+ul.commit .k-bar > i { display: block; height: 100%; border-radius: 6px; }
+ul.commit .c-on { background: var(--brand-2); } ul.commit .c-late { background: #e2893b; } ul.commit .c-abs { background: #c0504d; }
+/* Alert links and month figures: same calm hover. */
+.todo > a { transition: background-color .2s var(--ease-o), padding .2s var(--ease-o); }
+.todo > a:hover { padding-inline-start: 22px; }
+.pulse-fig { border-radius: 12px; transition: background-color .2s var(--ease-o); }
+.pulse-fig:hover { background: var(--hl); }
 </style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 </head>
@@ -4757,11 +4834,15 @@ function mountPulse(box) {
     const t = now.totals;
     const o = old?.totals || {};
     const best = now.people.filter((p) => p.e?.active && p.sum.presentWork > 2 && p.rate != null).sort((a, b) => b.rate - a.rate || a.sum.lateMinutes - b.sum.lateMinutes).slice(0, 3);
+    const team = now.people.filter((p) => p.e?.active && p.sum.presentWork > 0);
+    const full = team.filter((p) => !p.sum.lateMinutes && !(p.sum.absent > 0)).length;
+    const lateN = team.filter((p) => p.sum.lateMinutes > 0).length;
+    const absN = team.filter((p) => p.sum.absent > 0).length;
     const next = upcoming(today);
     box.innerHTML = `<section class="card"><div class="card-h"><h3>هذا الشهر حتى اليوم</h3><a class="btn sm" href="#/center">${icon('report')} كل التقارير</a></div><div class="card-b">
         <div class="pulse-figs">${fig('نسبة الحضور', pc(t.rate), t.rate, o.rate, true, pc)}${fig('أيام الغياب', t.absent ?? '—', t.absent, o.absent, false, (v) => v ?? '—')}${fig('مدة التأخير', t.lateMinutes ? fmtDuration(t.lateMinutes) : '0', t.lateMinutes, o.lateMinutes, false, (v) => (v ? fmtDuration(v) : '0'))}${fig('ساعات الإضافي', Math.round(t.overtimeMinutes / 60), t.overtimeMinutes, o.overtimeMinutes, true, (v) => Math.round((v || 0) / 60)).replace(/ class="(good|poor)"/, '')}</div>
         ${dailyChart(now)}<div class="legend" style="margin-top:12px"><span><i class="c-on"></i>في الموعد</span><span><i class="c-late"></i>متأخر</span><span><i class="c-abs"></i>غياب</span></div></div></section>
-      <div class="stack"><section class="card"><div class="card-h"><h3>الأكثر التزامًا هذا الشهر</h3></div><div class="card-b">${best.length ? `<ol class="best">${best.map((p) => `<li><b>${esc(p.name)}</b><span>حضور ${pc(p.rate)}${p.sum.lateMinutes ? `، تأخير ${fmtDuration(p.sum.lateMinutes)}` : '، بدون تأخير'}</span></li>`).join('')}</ol>` : '<span class="muted">تظهر بعد أيام من بداية الشهر.</span>'}</div></section>
+      <div class="stack"><section class="card"><div class="card-h"><h3>الالتزام هذا الشهر</h3></div><div class="card-b">${team.length ? `<ul class="commit">${[['حضور كامل بدون تأخير', full, 'c-on'], ['عندهم تأخير', lateN, 'c-late'], ['عندهم غياب', absN, 'c-abs']].map(([l, n, c]) => `<li><span>${l}</span><b>${n}</b><i class="k-bar"><i class="${c}" style="width:${Math.round((n / team.length) * 100)}%"></i></i></li>`).join('')}</ul>` : '<span class="muted">تظهر بعد أيام من بداية الشهر.</span>'}</div></section>
       <section class="card"><div class="card-h"><h3>القادم خلال 30 يومًا</h3></div><div class="card-b">${next.length ? `<ul class="soon">${next.map(([k, ic, text]) => `<li>${icon(ic)}<span>${esc(text)}</span><small>${dayText(gap(today, k))}</small></li>`).join('')}</ul>` : '<span class="muted">لا توجد إجازات أو مناسبات قريبة.</span>'}</div></section></div>`;
   };
   Promise.all([attendanceRange(`${prevMonth}-01`, today), missionsBetween(`${prevMonth}-01`, today), approvedPermissions(`${prevMonth}-01`, today)])
@@ -4813,7 +4894,7 @@ function render(page) {
         <div class="card-b" id="bySite"></div>
       </section>
       <section class="card">
-        <div class="card-h"><h3>لم يسجّلوا الحضور اليوم</h3></div>
+        <div class="card-h"><h3>متابعة الغياب والتأخير</h3></div>
         <div class="card-b" id="absent"></div>
       </section>
     </div>
@@ -4836,20 +4917,11 @@ function render(page) {
     const prob = getState().engineers.filter((e) => e.active)
       .map((e) => ({ e, p: probationState(hrOf(e.id), today) }))
       .filter((x) => x.p.state === 'due' || x.p.state === 'overdue');
-    if (prob.length) {
-      out.push(`<div>${icon('user')}<span><b>فترة الاختبار، قرار التثبيت مطلوب:</b> ${prob.map(({ e, p }) =>
-        `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)}</a> (${p.state === 'overdue' ? `انتهت منذ ${dayCount(-p.daysLeft)}` : p.daysLeft === 0 ? 'تنتهي اليوم' : `تنتهي بعد ${dayCount(p.daysLeft)}`})`).join('، ')}</span></div>`);
-    }
+    if (prob.length) go('#/engineers', 'user', `قرار تثبيت مطلوب بعد فترة الاختبار: <b>${prob.length}</b>`);
     const renew = getState().engineers.map((e) => ({ e, c: contractState(hrOf(e.id), today) }))
-      .filter((x) => x.c.state === 'due' || x.c.state === 'overdue').sort((a, b) => a.c.daysLeft - b.c.daysLeft);
-    if (renew.length) {
-      out.push(`<div>${icon('file')}<span><b>تجديد العقد والزيادة السنوية خلال شهرين (${renew.length}):</b> ${renew.map(({ e, c }) =>
-        `<a href="#/employee?id=${esc(e.id)}">${esc(e.name)}</a> (${c.daysLeft < 0 ? `انتهى منذ ${dayCount(-c.daysLeft)}` : c.daysLeft === 0 ? 'ينتهي اليوم' : `ينتهي بعد ${dayCount(c.daysLeft)}`})`).join('، ')}</span></div>`);
-    }
-    if (live.length) {
-      out.push(`<div>${icon('file')}<span><b>مستندات وعقود انتهت أو تنتهي خلال 30 يومًا (${live.length}):</b> ${live.slice(0, 8).map((d) =>
-        `<a href="#/employee?id=${esc(d.uid)}">${esc(names.get(d.uid))}، ${esc(DOC_KINDS[d.kind] || 'مستند')}</a> (${d.expiryDate})`).join('، ')}${live.length > 8 ? '…' : ''}</span></div>`);
-    }
+      .filter((x) => x.c.state === 'due' || x.c.state === 'overdue');
+    if (renew.length) go('#/engineers', 'file', `عقود للتجديد والزيادة السنوية خلال شهرين: <b>${renew.length}</b>`);
+    if (live.length) go('#/engineers', 'file', `مستندات انتهت أو تنتهي خلال 30 يومًا: <b>${live.length}</b>`);
     el.innerHTML = out.join('');
   };
   let alertsDone = false;
@@ -4872,18 +4944,29 @@ function render(page) {
       const s = !last ? 'none' : last.status !== 'open' ? 'out' : list.some((r) => r.late) ? 'late' : 'on';
       return { e, last, s };
     }).sort((a, b) => ORDER.indexOf(a.s) - ORDER.indexOf(b.s));
-    const fig = (s, label, n) => `<div><dt><i class="s-${s}"></i>${label}</dt><dd>${loaded ? n : '…'}</dd></div>`;
+    const present = crew.filter((x) => x.last).length;
+    const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+    const firsts = [...byUid.values()].map((l) => Math.min(...l.map((r) => toDate(r.checkInAt).getTime())));
+    const avgIn = firsts.length ? new Date(firsts.reduce((s, v) => s + v, 0) / firsts.length) : null;
+    const lateMin = rows.reduce((s, r) => s + (r.late ? r.lateMinutes || 0 : 0), 0);
+    const worked = rows.reduce((s, r) => s + Math.max(0, minutesBetween(r.checkInAt, r.checkOutAt || new Date())), 0);
+    const sitesNow = new Set(open.map((r) => r.siteId)).size;
+    const v = (x) => (loaded ? x : '…');
+    const kpi = (href, label, value, sub, tone = '', bar = null) => `<a class="bkpi ${tone}" href="${href}"><span class="k-l">${label}</span><b class="k-v">${value}</b>${bar == null ? '' : `<i class="k-bar"><i style="width:${Math.min(100, bar)}%"></i></i>`}<small class="k-s">${sub}</small></a>`;
     $('#board', page).innerHTML = `
       <div class="board-top">
         <div><div class="when">${esc(fmtLongDate())}${workday ? '' : '، يوم عطلة'}</div>
-          <h1>${loaded ? `سجّل الحضور اليوم <b>${crew.filter((x) => x.last).length}</b> من <b>${active.length}</b>` : 'جارٍ التحميل…'}</h1></div>
-        <dl>${fig('on', 'في المواقع الآن', open.length)}${fig('late', 'المتأخرون', lateUids.size)}${fig('none', 'لم يسجّلوا', absent.length)}</dl>
+          <h1>${loaded ? `نسبة الحضور اليوم <b>${pct(present, active.length)}%</b>` : 'جارٍ التحميل…'}</h1></div>
+        <div class="board-note">${loaded ? `${present} من ${active.length} سجّلوا الحضور` : ''}</div>
       </div>
-      ${loaded ? `<div class="crew">${crew.map(({ e, last, s }) => {
-        const name = `<b>${esc(e.name)}</b>`;
-        if (!last) return `<a class="s-none" href="#/employee?id=${esc(e.id)}">${name}<span>لم يسجّل</span></a>`;
-        return `<button type="button" class="s-${s}" data-photos="${esc(last.id)}" title="${esc(last.siteName)}">${name}<span>${s === 'out' ? `انصرف ${fmtTime(last.checkOutAt)}` : `حضر ${fmtTime(last.checkInAt)}`}</span></button>`;
-      }).join('')}</div>` : ''}`;
+      <div class="bkpis">
+        ${kpi('#/reports', 'في المواقع الآن', v(open.length), loaded ? (sitesNow ? `في ${sitesNow} ${sitesNow === 1 ? 'موقع' : 'مواقع'}` : 'انصرف الجميع') : '', 'k-on', pct(open.length, active.length))}
+        ${kpi('#/reports', 'حضروا في الموعد', v(present - lateUids.size), loaded ? `${pct(present - lateUids.size, present)}% من الحاضرين` : '', 'k-on', pct(present - lateUids.size, present))}
+        ${kpi('#/reports', 'المتأخرون', v(lateUids.size), loaded ? (lateMin ? `إجمالي التأخير ${fmtDuration(lateMin)}` : 'بدون تأخير') : '', lateUids.size ? 'k-late' : '')}
+        ${kpi('#/reports', 'لم يسجّلوا بعد', v(absent.length), loaded ? `${pct(absent.length, active.length)}% من الفريق` : '', absent.length ? 'k-none' : '')}
+        ${kpi('#/reports', 'متوسط الحضور', v(avgIn ? fmtTime(avgIn) : '—'), loaded ? `بداية الدوام ${esc(settings.workStart || '')}` : '')}
+        ${kpi('#/timesheet', 'ساعات العمل اليوم', v(`${Math.round(worked / 60)} ساعة`), loaded ? `متوسط ${fmtDuration(present ? Math.round(worked / present) : 0)} للفرد` : '')}
+      </div>`;
 
     if (loaded) $('#line', page).innerHTML = timeline(rows, settings);
 
@@ -4934,12 +5017,12 @@ function render(page) {
     $('#absent', page).innerHTML = !loaded
       ? ''
       : absent.length
-      ? `<ul class="callers">${absent.map((e) => `<li>${avatar(e.name)}<span>${esc(e.name)}</span>${e.phone ? `<a class="btn sm ltr" href="tel:${esc(e.phone)}">${esc(e.phone)}</a>${waButton(e.phone, `أهلًا يا ${firstName(e.name)}، صباح الخير. مش شايفينك النهارده، كله تمام؟ حبينا نطمن عليك.`)}` : ''}</li>`).join('')}</ul>`
+      ? `<div class="mini-figs"><div><b>${absent.length}</b><span>لم يسجّلوا</span></div><div><b>${lateUids.size}</b><span>متأخرون</span></div><div><b>${active.length ? Math.round(((active.length - absent.length) / active.length) * 100) : 0}%</b><span>نسبة الحضور</span></div></div><details class="names"><summary>عرض الأسماء والتواصل</summary><ul class="callers">${absent.map((e) => `<li>${avatar(e.name)}<span>${esc(e.name)}</span>${e.phone ? `<a class="btn sm ltr" href="tel:${esc(e.phone)}">${esc(e.phone)}</a>${waButton(e.phone, `أهلًا يا ${firstName(e.name)}، صباح الخير. مش شايفينك النهارده، كله تمام؟ حبينا نطمن عليك.`)}` : ''}</li>`).join('')}</ul></details>`
       : `<div class="muted">سجّل جميع الموظفين حضورهم.</div>`;
     // Very late today (an hour or more): a caring WhatsApp message, one click.
     const veryLate = active.map((e) => ({ e, m: Math.max(0, ...(byUid.get(e.id) || []).filter((r) => r.late).map((r) => r.lateMinutes || 0)) })).filter((x) => x.m >= 60);
     if (loaded && veryLate.length) {
-      $('#absent', page).insertAdjacentHTML('beforeend', `<h4 style="margin:14px 0 6px">اتأخروا ساعة أو أكتر النهارده</h4><ul class="callers">${veryLate.map(({ e, m }) => `<li>${avatar(e.name)}<span>${esc(e.name)} <span class="muted small">${fmtDuration(m)}</span></span>${waButton(e.phone, `أهلًا يا ${firstName(e.name)}، شفنا إنك اتأخرت النهارده، كله تمام؟ حبينا نطمن عليك.`)}</li>`).join('')}</ul>`);
+      $('#absent', page).insertAdjacentHTML('beforeend', `<details class="names"><summary>اتأخروا ساعة أو أكتر (${veryLate.length})</summary><ul class="callers">${veryLate.map(({ e, m }) => `<li>${avatar(e.name)}<span>${esc(e.name)} <span class="muted small">${fmtDuration(m)}</span></span>${waButton(e.phone, `أهلًا يا ${firstName(e.name)}، شفنا إنك اتأخرت النهارده، كله تمام؟ حبينا نطمن عليك.`)}</li>`).join('')}</ul></details>`);
     }
   };
 
