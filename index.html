@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ajj78kFkdZ6GOJD1p2IwCidfmPXqyCnVzRE8CbaIqvo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1f8V4dWjSmMXov/pd/I73nI+f2/Ra0Etm5/LRN0iW90=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1462,7 +1462,7 @@ const num = (v) => (v == null || v === '' ? null : Number(v));
 const mapHr = (r) => ({
   uid: r.uid, jobTitle: r.job_title || '', department: r.department || '', section: r.section || '', hireDate: r.hire_date, birthDate: r.birth_date, insured: r.insured !== false,
   insuranceWage: num(r.insurance_wage), bankAccount: r.bank_account || '', taxExempt: r.tax_exempt === true, disability: r.disability === true, leaveOpening: Number(r.leave_opening || 0),
-  leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '',
+  leaveDaysOverride: num(r.leave_days_override), notes: r.notes || '', priorServiceMonths: Number(r.prior_service_months || 0), leaveDisabled: r.leave_disabled === true,
   probationMonths: r.probation_months == null ? 3 : Number(r.probation_months), probationResult: r.probation_result || null,
   probationNote: r.probation_note || '', probationDecided: r.probation_decided || null, scheduleId: r.schedule_id || '',
   employeeNo: r.employee_no || '', workType: r.work_type || 'full', contractStart: r.contract_start || null, contractMonths: r.contract_months ?? null,
@@ -1512,6 +1512,7 @@ async function saveHr(uid, o) {
     uid, job_title: o.jobTitle ?? '', department: o.department ?? '', section: o.section ?? '', hire_date: o.hireDate || null, birth_date: o.birthDate || null,
     insured: o.insured !== false, insurance_wage: o.insuranceWage || null, tax_exempt: o.taxExempt === true,
     leave_opening: Number(o.leaveOpening || 0), leave_days_override: o.leaveDaysOverride ?? null, notes: o.notes ?? '',
+    prior_service_months: Math.max(0, Math.min(600, Math.round(Number(o.priorServiceMonths || 0)))), leave_disabled: o.leaveDisabled === true,
     updated_at: new Date().toISOString(),
   };
   if (o.bankAccount != null && access.role !== 'staff') row.bank_account = o.bankAccount;
@@ -1989,7 +1990,9 @@ function leaveEntitlement(hr, today) {
   const s = serviceLength(hr.hireDate, today);
   if (s.totalMonths < 6) return 0;
   const age = hr.birthDate ? serviceLength(hr.birthDate, today).years : 0;
-  if (s.years >= 10 || age >= 50) return 30;
+  // Labour law art. 124: 45 days for people with a disability; prior proven service counts toward the 10 years.
+  if (hr.leaveDisabled) return 45;
+  if (s.totalMonths + Number(hr.priorServiceMonths || 0) >= 120 || age >= 50) return 30;
   return 21;
 }
 
@@ -3274,7 +3277,7 @@ function render(page) {
             ${bx('المستخدَم (اعتيادية + عارضة)', bal.used)}
             ${bx('المتبقي', bal.remaining, bal.remaining < 0 ? 'bad' : 'ok')}
           </div>
-          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب لائحة الشركة: لا رصيد قبل 6 أشهر كاملة، وبعدها 21 يومًا في السنة (و30 يومًا بعد 10 سنوات خدمة أو بلوغ 50 عامًا بالقانون)، ولا تُرحَّل للسنة الجاية.'} منها 6 أيام عارضة بحد أقصى، ويوم إجازة واحد في الشهر. العارضة المستخدمة هذا العام: ${fmtNum(bal.casual)} من 6 يوم.</p>
+          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب لائحة الشركة: لا رصيد قبل 6 أشهر كاملة، وبعدها 21 يومًا في السنة (و30 يومًا بعد 10 سنوات خدمة شاملة الخدمة السابقة المثبتة أو بلوغ 50 عامًا، و45 يومًا لذوي الإعاقة، بالقانون)، ولا تُرحَّل للسنة الجاية.'} منها 6 أيام عارضة بحد أقصى، ويوم إجازة واحد في الشهر. العارضة المستخدمة هذا العام: ${fmtNum(bal.casual)} من 6 يوم.</p>
         </div>
         <div class="card-b flush table-wrap">${leaveTable(lv)}</div></section>
 
@@ -3551,6 +3554,8 @@ function openHrModal(e) {
         <div class="field"><label>تاريخ الميلاد (اختياري — لرصيد الإجازات بعد سن 50)</label><input class="input ltr" type="date" name="birthDate" value="${esc(hr.birthDate || '')}" /></div>
         <div class="field"><label>رصيد إجازات مرحَّل إلى هذا العام (يوم)</label><input class="input ltr" type="number" step="0.5" name="leaveOpening" value="${esc(hr.leaveOpening ?? 0)}" />
           <span class="hint">بالسالب إذا استخدم أيامًا هذا العام قبل بدء النظام.</span></div>
+        <div class="field"><label>خدمة سابقة مثبتة قبل الشركة (بالشهور)</label><input class="input ltr" type="number" min="0" max="600" name="priorServiceMonths" value="${esc(hr.priorServiceMonths || 0)}" /><div class="muted small">بتتحسب في الـ10 سنين اللي بعدها الإجازة 30 يوم.</div></div>
+        <label class="check"><input type="checkbox" name="leaveDisabled" ${hr.leaveDisabled ? 'checked' : ''} /> من ذوي الإعاقة: إجازة سنوية 45 يوم</label>
         <div class="field"><label>رصيد سنوي مخصص (اتركه فارغًا لتطبيق القانون)</label><input class="input ltr" type="number" step="0.5" name="leaveDaysOverride" value="${esc(hr.leaveDaysOverride ?? '')}" /></div>
         <div class="field"><label>أجر الاشتراك التأميني (اتركه فارغًا = الأساسي + البدلات)</label><input class="input ltr" type="number" step="0.01" name="insuranceWage" value="${esc(hr.insuranceWage ?? '')}" /></div>
         <div class="field"><label>مواعيد العمل</label><select class="input" name="scheduleId">
@@ -3577,6 +3582,7 @@ function openHrModal(e) {
       const v = (n) => f[n].value.trim();
       await saveHr(e.id, {
         jobTitle: v('jobTitle'), department: v('department'), section: v('section'), hireDate: v('hireDate'), birthDate: v('birthDate'),
+        priorServiceMonths: Number(v('priorServiceMonths') || 0), leaveDisabled: !!f.leaveDisabled?.checked,
         leaveOpening: Number(v('leaveOpening') || 0), leaveDaysOverride: v('leaveDaysOverride') === '' ? null : Number(v('leaveDaysOverride')),
         insuranceWage: v('insuranceWage') === '' ? null : Number(v('insuranceWage')),
         bankAccount: f.bankAccount ? v('bankAccount') : undefined,
@@ -9498,7 +9504,7 @@ const { INTERVIEW_STATUS } = __m_js_pages_recruitment;
 
 const FIELDS = {
   job_title: 'الوظيفة', department: 'الإدارة', section: 'القسم', hire_date: 'تاريخ التعيين', birth_date: 'تاريخ الميلاد', insured: 'مؤمَّن عليه',
-  tax_exempt: 'معفى من الضريبة', leave_opening: 'رصيد مرحَّل', leave_days_override: 'رصيد سنوي مخصص', notes: 'ملاحظات', probation_months: 'شهور الاختبار',
+  tax_exempt: 'معفى من الضريبة', leave_opening: 'رصيد مرحَّل', leave_days_override: 'رصيد سنوي مخصص', prior_service_months: 'خدمة سابقة (شهور)', leave_disabled: 'إجازة ذوي الإعاقة', notes: 'ملاحظات', probation_months: 'شهور الاختبار',
   probation_result: 'قرار الاختبار', probation_note: 'ملاحظة الاختبار', probation_decided: 'تاريخ القرار', name: 'الاسم', phone: 'الهاتف',
   site_ids: 'المواقع', siteIds: 'المواقع', missions_allowed: 'مسموح بالمأموريات', missionsAllowed: 'مسموح بالمأموريات', kind: 'النوع', title: 'العنوان', number: 'الرقم',
   issue_date: 'تاريخ الإصدار', expiry_date: 'تاريخ الانتهاء', file_path: 'الملف', cv_path: 'السيرة الذاتية', start_date: 'من', end_date: 'إلى', days: 'الأيام', note: 'ملاحظة',
