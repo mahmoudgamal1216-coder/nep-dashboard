@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JJVHoPnfcvEGkPWoRjfXjWEQ1YSlZqHTk1a7BGy23JM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-q9A1NAgB6tuGeKJNBHGijGBeCH/Ru60DsgCOP7bNxkc=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -10790,8 +10790,9 @@ const KSTATUS = { open: ['شغالة', 'warn'], done: ['خلصت', 'ok'], cancel
 const h2 = (n) => Math.round(n * 100) / 100;
 const fmtH = (n) => `${h2(n).toLocaleString('en-US')} س`;
 
+const START = { projects: 'projects', ptasks: 'tasks', ptimesheet: 'follow', preport: 'report' };
 function render(page) {
-  let tab = 'follow';
+  let tab = START[(location.hash.replace(/^#\/?/, '') || '').split('?')[0]] || 'follow';
   let projects = [];
   let activities = [];
   const writable = canEdit('attendance');
@@ -10800,7 +10801,7 @@ function render(page) {
   const actOf = (id) => activities.find((a) => a.id === id)?.name || '—';
   page.innerHTML = `
     <section class="card">
-      <div class="card-h"><h3>تايم شيت المشروعات</h3><div class="tabs-mini" id="tabs">${Object.entries(TABS).map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join('')}</div></div>
+      <div class="card-h"><h3>المشروعات والتايم شيت</h3><div class="tabs-mini" id="tabs">${Object.entries(TABS).map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join('')}</div></div>
       <div class="card-b" id="body"><div class="empty"><span class="spinner"></span></div></div>
     </section>`;
   const body = () => $('#body', page);
@@ -11236,7 +11237,10 @@ const ROUTES = {
   reports: { title: 'الحضور والانصراف', icon: 'clock', page: reports, section: 'attendance' },
   timesheet: { title: 'التايم شيت الشهري', icon: 'today', page: reports, section: 'attendance' },
   overtime: { title: 'اعتماد الإضافي', icon: 'clock', page: overtime, section: 'attendance' },
-  projects: { title: 'تايم شيت المشروعات', icon: 'briefcase', page: projects, section: 'attendance' },
+  projects: { title: 'المشروعات', icon: 'briefcase', page: projects, section: 'attendance' },
+  ptimesheet: { title: 'تايم شيت المشروعات', icon: 'today', page: projects, section: 'attendance' },
+  ptasks: { title: 'المهام والساعات المقدرة', icon: 'list', page: projects, section: 'attendance' },
+  preport: { title: 'تقرير المشروعات', icon: 'report', page: projects, section: 'attendance' },
   center: { title: 'التقارير', icon: 'report', page: center, anyOf: ['attendance', 'missions', 'employees', 'requests', 'evaluations', 'payroll', 'recruitment', 'security'] },
   payroll: { title: 'الرواتب', icon: 'money', page: payroll, section: 'payroll' },
   evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations, section: 'evaluations' },
@@ -11253,7 +11257,8 @@ const ROUTES = {
 // The side menu, in groups.
 const NAV = [
   ['', ['today', 'tasks', 'approvals']],
-  ['الحضور والعمل', ['reports', 'timesheet', 'projects', 'overtime', 'missions', 'requests', 'sites']],
+  ['الحضور والانصراف', ['reports', 'timesheet', 'overtime', 'missions', 'requests', 'sites']],
+  ['المشروعات', ['projects', 'ptasks', 'ptimesheet', 'preport']],
   ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment', 'custody', 'decisions', 'forms']],
   ['التقارير', ['center']],
   ['النظام', ['security', 'team', 'settings']],
