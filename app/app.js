@@ -1,5 +1,5 @@
 // Employee web version (iPhone): attendance, history, requests and missions. Never shows any salary.
-import { addRow, rows, fn, signIn, signOut, userId, whenSignedOut, uploadPhoto } from './api.js?v=2';
+import { write, addRow, rows, fn, signIn, signOut, userId, whenSignedOut, uploadPhoto } from './api.js?v=2';
 import { placeNow, watchPlace, metres, openCamera, snap, challenge, linkPhone, confirmIdentity } from './phone.js?v=2';
 
 const VERSION = 'web-1.0';
@@ -12,6 +12,7 @@ const ICON = {
   pin: svg('<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   list: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  grid: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>'),
   bell: svg('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>'),
   mail: svg('<path d="M4 13h4l2 3h4l2-3h4M5 5h14l2 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/>'),
   out: svg('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>'),
@@ -183,9 +184,100 @@ async function notes(box) {
   }
 }
 
+/* ---------------- project timesheet: a week (Saturday to Friday), hours per project and activity ---------------- */
+const TS = { week: null, rows: [], projects: [], acts: [] };
+const addKey = (k, n) => { const d = new Date(`${k}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const weekStart = (k) => addKey(k, -((new Date(`${k}T12:00:00Z`).getUTCDay() + 1) % 7));
+const dm = (k) => `${Number(k.slice(8))}/${Number(k.slice(5, 7))}`;
+const DAYS = ['سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];
+const TSST = { draft: ['مسودة', 'off'], submitted: ['بانتظار الاعتماد', ''], approved: ['معتمد', 'ok'], rejected: ['مرفوض', 'bad'] };
+async function ts(box) {
+  TS.week = TS.week || weekStart(today());
+  const from = TS.week;
+  const to = addKey(from, 6);
+  const [entries, projects, acts] = await Promise.all([
+    rows(`timesheet_entries?uid=eq.${userId()}&date=gte.${from}&date=lte.${to}&select=id,date,project_id,activity_id,hours,note,status,decision_note`),
+    rows('projects?status=eq.active&order=code&select=id,code,name'),
+    rows('ts_activities?active=is.true&order=sort&select=id,name'),
+  ]);
+  TS.projects = projects;
+  TS.acts = acts;
+  const lines = new Map();
+  for (const e of entries) {
+    const key = `${e.project_id}|${e.activity_id}`;
+    if (!lines.has(key)) lines.set(key, { p: e.project_id, a: e.activity_id, cells: {} });
+    lines.get(key).cells[e.date] = e;
+  }
+  for (const l of TS.rows) if (!lines.has(`${l.p}|${l.a}`)) lines.set(`${l.p}|${l.a}`, { p: l.p, a: l.a, cells: {} });
+  const days = [...Array(7)].map((_, i) => addKey(from, i));
+  const pName = (id) => { const p = projects.find((x) => x.id === id); return p ? `${p.code}، ${p.name}` : 'مشروع مقفول'; };
+  const aName = (id) => acts.find((x) => x.id === id)?.name || '—';
+  const dayTotal = (k) => entries.filter((e) => e.date === k).reduce((s, e) => s + Number(e.hours), 0);
+  const rejected = entries.filter((e) => e.status === 'rejected' && e.decision_note);
+  const open = entries.some((e) => ['draft', 'rejected'].includes(e.status));
+  box.innerHTML = `<section class="card"><div class="line between"><button class="btn" data-w="-7" aria-label="الأسبوع اللي فات">›</button>
+      <h2 style="text-align:center">الأسبوع من ${dm(from)} إلى ${dm(to)}</h2><button class="btn" data-w="7" aria-label="الأسبوع الجاي" ${to >= today() ? 'disabled' : ''}>‹</button></div>
+      <p class="dim">اكتب عدد الساعات اللي اشتغلتها على كل مشروع في كل يوم، واحفظ. في آخر الأسبوع دوس «إرسال للاعتماد».</p></section>
+    ${rejected.length ? `<section class="card"><p class="late">مرفوض: ${rejected.map((e) => `${dm(e.date)} (${esc(e.decision_note)})`).join('، ')}. عدّل الساعات وابعتها تاني.</p></section>` : ''}
+    <section class="card ts-wrap"><table class="ts"><thead><tr><th>المشروع والنشاط</th>${days.map((k, i) => `<th class="${k === today() ? 'now' : ''}">${DAYS[i]}<br><small>${dm(k)}</small></th>`).join('')}<th>الإجمالي</th></tr></thead>
+      <tbody>${[...lines.values()].map((l) => `<tr><td class="pj"><b>${esc(pName(l.p))}</b><small>${esc(aName(l.a))}</small></td>${days.map((k) => {
+        const c = l.cells[k];
+        const lock = (c && !['draft', 'rejected'].includes(c.status)) || k > today() || !projects.some((x) => x.id === l.p);
+        return `<td class="${c ? `st-${c.status}` : ''}"><input inputmode="decimal" data-p="${l.p}" data-a="${l.a}" data-d="${k}" data-id="${c?.id || ''}" value="${c ? Number(c.hours) : ''}" ${lock ? 'disabled' : ''} aria-label="ساعات ${dm(k)}" /></td>`;
+      }).join('')}<td><b>${Object.values(l.cells).reduce((s, c) => s + Number(c.hours), 0) || ''}</b></td></tr>`).join('') || `<tr><td colspan="9" class="dim" style="text-align:center;padding:18px">ضيف أول سطر: اختار المشروع والنشاط تحت.</td></tr>`}</tbody>
+      <tfoot><tr><td>إجمالي اليوم</td>${days.map((k) => `<td>${dayTotal(k) || ''}</td>`).join('')}<td><b>${entries.reduce((s, e) => s + Number(e.hours), 0) || ''}</b></td></tr></tfoot></table></section>
+    <section class="card ts-add"><h2>إضافة سطر</h2>
+      ${projects.length ? `<label>المشروع<select id="tsP">${projects.map((p) => `<option value="${p.id}">${esc(p.code)}، ${esc(p.name)}</option>`).join('')}</select></label>
+      <label>النشاط<select id="tsA">${acts.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></label>
+      <button class="btn wide" data-add>إضافة السطر</button>` : '<p class="dim">مفيش مشروعات مفتوحة لسه. الإدارة هتضيفها وهيوصلك تعميم.</p>'}</section>
+    <div class="acts ts-acts"><button class="btn wide" data-save>حفظ</button><button class="btn main wide" data-submit ${open || TS.rows.length ? '' : 'disabled'}>إرسال للاعتماد</button></div>
+    <p class="dim" style="text-align:center">الحالة: ${Object.entries(TSST).map(([k, [l, c]]) => `<em class="pill ${c}">${l}</em>`).join(' ')}</p>`;
+  const save = async (submit) => {
+    const inputs = [...box.querySelectorAll('input[data-d]:not(:disabled)')];
+    for (const i of inputs) {
+      const v = i.value.trim().replace(',', '.').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      const h = v === '' ? 0 : Number(v);
+      if (!(h >= 0 && h <= 16)) throw new Error(`الساعات في يوم ${dm(i.dataset.d)} لازم تبقى من 0 لـ 16.`);
+      if (!h && i.dataset.id) await write('DELETE', `timesheet_entries?id=eq.${i.dataset.id}`);
+      else if (h) {
+        const body = { uid: userId(), date: i.dataset.d, project_id: i.dataset.p, activity_id: i.dataset.a, hours: Math.round(h * 4) / 4, status: 'draft' };
+        if (i.dataset.id) await write('PATCH', `timesheet_entries?id=eq.${i.dataset.id}`, { hours: body.hours, status: 'draft' });
+        else await write('POST', 'timesheet_entries', body);
+      }
+    }
+    if (submit) await write('PATCH', `timesheet_entries?uid=eq.${userId()}&date=gte.${from}&date=lte.${to}&status=in.(draft,rejected)`, { status: 'submitted' });
+    TS.rows = [];
+  };
+  box.onclick = async (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.w) { TS.week = addKey(TS.week, Number(b.dataset.w)); TS.rows = []; return ts(box); }
+    if (b.hasAttribute('data-add')) {
+      const p = $('#tsP', box).value; const a = $('#tsA', box).value;
+      if (lines.has(`${p}|${a}`)) return toast('السطر ده موجود فعلًا.');
+      TS.rows.push({ p, a });
+      return ts(box);
+    }
+    if (b.hasAttribute('data-save') || b.hasAttribute('data-submit')) {
+      const submit = b.hasAttribute('data-submit');
+      if (submit && !(await ask('إرسال للاعتماد', 'بعد الإرسال مش هتقدر تعدّل ساعات الأسبوع ده إلا لو اترفضت. تبعت؟', 'إرسال'))) return;
+      b.disabled = true;
+      try {
+        await save(submit);
+        toast(submit ? 'اتبعت التايم شيت للاعتماد.' : 'اتحفظ.');
+        countUnread().catch(() => {});
+      } catch (err) {
+        toast(err.message);
+      }
+      return ts(box);
+    }
+  };
+}
+
 /* ---------------- frame ---------------- */
-const TABS = { home: ['الحضور', ICON.clock], history: ['السجل', ICON.list], requests: ['الطلبات', ICON.mail], notes: ['الإشعارات', ICON.bell] };
+const TABS = { home: ['الحضور', ICON.clock], history: ['السجل', ICON.list], requests: ['الطلبات', ICON.mail], ts: ['التايم شيت', ICON.grid], notes: ['الإشعارات', ICON.bell] };
 function draw() {
+  document.body.dataset.tab = st.tab;
   if (!userId()) return drawLogin();
   const shell = (body) => `<header class="top"><img src="logo-full.png" alt="نصار للهندسة" /><button data-act="logout" aria-label="خروج">${ICON.out}</button></header><main id="main">${body}</main>`;
   if (!st.me) return (app.innerHTML = shell(st.loadError ? `<p class="none">${esc(st.loadError)}</p><button class="btn main wide" data-act="reload">حاول مرة أخرى</button>` : '<div class="boot"></div>'));
@@ -194,7 +286,7 @@ function draw() {
   app.innerHTML = `${shell(st.tab === 'home' ? home() : '<div class="stack pad" id="box"><div class="boot"></div></div>')}
     <nav>${Object.entries(TABS).map(([k, [l, i]]) => `<button data-tab="${k}" class="${k === st.tab ? 'on' : ''}" ${k === st.tab ? 'aria-current="page"' : ''}>${i}<span>${l}${k === 'notes' && st.unread ? ` <b class="dot">${st.unread}</b>` : ''}</span></button>`).join('')}</nav>`;
   const box = $('#box');
-  if (box) ({ history, requests, notes }[st.tab] || requests)(box).catch((e) => (box.innerHTML = `<p class="none">${esc(e.message)}</p>`));
+  if (box) ({ history, requests, notes, ts }[st.tab] || requests)(box).catch((e) => (box.innerHTML = `<p class="none">${esc(e.message)}</p>`));
 }
 
 /* ---------------- sheets ---------------- */

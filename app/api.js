@@ -79,6 +79,14 @@ export async function addRow(table, body) {
   const res = await call(`/rest/v1/${table}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(body) });
   if (!res.ok && res.status !== 409) throw new Error('تعذّر الحفظ. حاول مرة أخرى.');
 }
+/** Writes rows through the database API (row rules decide what is allowed); throws the database's Arabic message. */
+export async function write(method, path, body, prefer = 'return=minimal') {
+  const res = await call(`/rest/v1/${path}`, { method, headers: { 'Content-Type': 'application/json', Prefer: prefer }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!res.ok) {
+    const d = await res.json().catch(() => ({}));
+    throw new Error(/[\u0600-\u06FF]/.test(d.message || '') ? d.message : 'تعذّر الحفظ. حاول مرة أخرى.');
+  }
+}
 /** Calls the server function; throws its Arabic message when the answer is no. */
 export async function fn(route, body) {
   const res = await call(`/functions/v1/api/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
