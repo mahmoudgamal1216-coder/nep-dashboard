@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-isiVONT18Ne82E9xMPhgPRIBX9QvKV3mUi7jxFkipm8=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JJVHoPnfcvEGkPWoRjfXjWEQ1YSlZqHTk1a7BGy23JM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -2037,8 +2037,9 @@ const projectHoursTotals = async () => {
   for (const r of rows) m.set(r.project_id, (m.get(r.project_id) || 0) + Number(r.hours));
   return m;
 };
+const staffUnits = async () => { try { return must(await sb.from('hr_employees').select('uid,department,section,job_title').limit(5000)); } catch { return []; } };
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, approveOvertime, undoOvertime, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody, listDecisions, decisionReads, saveDecision, setDecisionStatus, deleteDecision, listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listSections, listDepartments, projectHoursTotals };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, approveOvertime, undoOvertime, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody, listDecisions, decisionReads, saveDecision, setDecisionStatus, deleteDecision, listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listSections, listDepartments, projectHoursTotals, staffUnits };
 })();
 
 // ===== js/brand.js =====
@@ -10558,9 +10559,216 @@ function render(page) {
 return { DECISION_KINDS, render };
 })();
 
+// ===== js/projectReport.js =====
+const __m_js_projectReport = (() => {
+const { getState } = __m_js_store;
+const { esc, dmy, toast } = __m_js_ui;
+const { BRAND } = __m_js_brand;
+// "تقرير ساعات المشروعات": a slide-style print report (16:9 pages) in the look of the company's monthly
+// project-costs report, hours only. Money is added later by the accounting module.
+
+
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+const C = { ink: '#1f3a44', deep: '#2d5f6e', soft: '#9fc0c6', sand: '#cdb99a', warm: '#e2893b', bg: '#f4f2ee', card: '#fbfaf7', mute: '#6b7a80' };
+const n0 = (v) => (Math.round(v * 100) / 100).toLocaleString('en-US');
+const pc = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—');
+const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+/** Splits staff into the report's three groups the way the costs report does. */
+function groupOf(u) {
+  if (!u) return 'إداري';
+  if (u.department === 'الإدارة الفنية') return /رئيس|مدير/.test(u.job_title || '') ? 'إدارة فنية' : 'فني';
+  return 'إداري';
+}
+const GROUPS = ['فني', 'إدارة فنية', 'إداري'];
+const GCOL = { 'فني': C.deep, 'إدارة فنية': C.soft, 'إداري': C.sand };
+
+const css = `@page{size:13.333in 7.5in;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font:15px/1.5 'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:${C.ink};background:#888;font-variant-numeric:tabular-nums}
+.pg{width:13.333in;height:7.5in;background:${C.bg};position:relative;padding:.62in .62in .5in;overflow:hidden;break-after:page;margin:0 auto 12px;display:flex;flex-direction:column}
+@media print{body{background:none}.pg{margin:0}}
+.ey{color:#a8541b;font-weight:700;font-size:15px}
+h1.t{font-size:34px;line-height:1.25;margin:10px 0 18px;font-weight:700}
+.ft{position:absolute;inset-inline:.62in;bottom:.32in;border-top:1px solid #d9d6cf;padding-top:8px;display:flex;justify-content:space-between;color:${C.mute};font-size:12.5px}
+.cover{background:${C.ink};color:#f3efe7;justify-content:center;padding-inline:.85in}
+.cover .ey{color:${C.warm};font-size:19px}
+.cover h1{font-size:72px;line-height:1.15;margin:18px 0 26px;font-weight:700;max-width:8in}
+.cover .s{font-size:21px;color:#c9d6d8}.cover hr{border:0;border-top:1px solid #4b6670;margin:36px 0 22px}
+.cover .m{display:flex;gap:36px;font-size:18px;color:#e5e9ea}
+.cover .lg{position:absolute;top:.55in;inset-inline-start:.85in;height:46px;background:#fff;border-radius:8px;padding:6px 10px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.kp.k6{grid-template-columns:repeat(6,1fr);gap:14px}
+.kc{background:${C.card};border-radius:10px;border-top:6px solid ${C.ink};box-shadow:0 1px 3px rgba(31,58,68,.08);padding:26px 30px 24px}
+.kc.w{border-top-color:${C.warm}}.kc.d{border-top-color:${C.deep}}
+.kc b{display:block;font-size:50px;line-height:1.15;font-weight:700;direction:ltr;text-align:right}
+.kc h4{margin:8px 0 2px;font-size:18px}.kc p{margin:0;color:${C.mute};font-size:14px}
+.k6 .kc{padding:16px 16px 14px}.k6 .kc b{font-size:28px}.k6 .kc h4{font-size:13px;margin:0 0 4px;color:${C.mute};font-weight:500}.k6 .kc p{font-size:12.5px}
+.k6 .kc p.w{color:#a8541b;font-weight:700}.k6 .kc p.d{color:${C.deep};font-weight:700}
+.lgd{display:flex;gap:22px;justify-content:flex-start;margin:-6px 0 14px;color:${C.mute};font-size:14px}.lgd i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-inline-end:7px}
+.hb{display:grid;grid-template-columns:3.1in 1fr 1.1in;gap:14px;align-items:center;font-size:15px;margin:4px 0}
+.hb .bar{display:flex;height:21px;gap:2px}.hb .bar i{display:block;height:100%}.hb .bar i:last-child{border-radius:4px 0 0 4px}
+.hb b{direction:ltr;text-align:left;font-weight:700}.hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dist{display:flex;height:46px;border-radius:8px;overflow:hidden;gap:2px;margin:8px 0 26px}.dist div{display:grid;place-items:center;font-weight:700;font-size:15px;color:${C.ink}}
+.dist div.dk{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px;background:${C.card}}
+th{background:${C.ink};color:#fff;font-weight:600;padding:12px 12px;text-align:right;border:1px solid #2f4b55;line-height:1.25}
+td{padding:7px 12px;border:1px solid #d6d3cc;text-align:right}td.n{direction:ltr;text-align:left}
+tr.tot td{background:#dce7e8;font-weight:700}
+.code{font-weight:700;color:#a8541b;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.note{color:${C.mute};font-size:14px;margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px}
+.pr h5{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:10px}.pr h5 small{font-size:14px;color:#a8541b;white-space:nowrap}.pr h5 small.ok{color:${C.deep}}
+.pr .ln{display:grid;grid-template-columns:.9in 1fr 1in;gap:10px;align-items:center;font-size:14px;color:${C.mute};margin:4px 0}
+.pr .ln b{color:${C.ink};direction:ltr;text-align:left}.pr .ln u{display:block;height:21px;text-decoration:none}.pr .ln i{display:block;height:100%;border-radius:4px;margin-inline-start:auto}
+.chips{display:flex;gap:10px;margin:-6px 0 18px}.chips span{background:#e7e3da;border-radius:20px;padding:4px 16px;font-size:14px}.chips span.w{background:#f6d9c2}.chips span.ok{background:#d6e7ea}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px;height:2.85in}
+.pnl{background:${C.card};border-radius:10px;padding:18px 24px;box-shadow:0 1px 3px rgba(31,58,68,.08);overflow:hidden}
+.pnl h3{margin:0 0 10px;font-size:19px}
+.rw{display:grid;grid-template-columns:1.4in 1fr .7in .55in;gap:10px;align-items:center;font-size:14.5px;margin:5px 0}.rw u{display:block;height:19px}.rw i{display:block;height:100%;background:${C.deep};border-radius:4px;margin-inline-start:auto}
+.rw b{direction:ltr;text-align:left}.rw small{color:${C.mute};text-align:left;white-space:nowrap}
+.pnl .sum{border-top:1px solid #d9d6cf;margin-top:10px;padding-top:8px;font-weight:700;display:flex;justify-content:space-between}
+.empty{color:${C.mute};padding:20px 0}`;
+
+/**
+ * d: { from, to, onlyApproved, projects:[{id,code,name,country,status,startDate,estimatedHours,client}],
+ *      period:[entries], all:[entries up to `to`], units:[{uid,department,section,job_title}], names:Map, acts:Map }
+ */
+function printProjectReport(d) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('اسمح للمتصفح بفتح النوافذ المنبثقة للطباعة.', 'bad');
+  const company = getState().settings.companyName || BRAND.company;
+  const unit = new Map(d.units.map((u) => [u.uid, u]));
+  const grp = (uid) => groupOf(unit.get(uid));
+  const sec = (uid) => { const u = unit.get(uid); return u?.section || u?.department || 'غير محدد'; };
+  const sum = (l) => l.reduce((s, r) => s + r.hours, 0);
+  const P = new Map(d.projects.map((p) => [p.id, p]));
+  const pName = (id) => P.get(id)?.name || '—';
+
+  const per = d.period, cum = d.all;
+  const tot = sum(per);
+  const byG = Object.fromEntries(GROUPS.map((g) => [g, sum(per.filter((r) => grp(r.uid) === g))]));
+  const pIds = [...new Set(per.map((r) => r.projectId))].map((id) => [id, sum(per.filter((r) => r.projectId === id))]).sort((a, b) => b[1] - a[1]);
+  const cIds = [...new Set([...cum.map((r) => r.projectId), ...d.projects.filter((p) => p.status !== 'closed').map((p) => p.id)])]
+    .map((id) => { const l = cum.filter((r) => r.projectId === id); return { id, p: P.get(id), used: sum(l), people: new Set(l.map((r) => r.uid)).size }; })
+    .filter((x) => x.p).sort((a, b) => b.used - a.used);
+  const est = cIds.filter((x) => x.p.estimatedHours);
+  const over = est.filter((x) => x.used > x.p.estimatedHours);
+  const countries = [...new Set(d.projects.map((p) => p.country || 'مصر'))];
+  const byC = countries.map((c) => [c, sum(per.filter((r) => (P.get(r.projectId)?.country || 'مصر') === c))]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+  const top = pIds[0];
+  const cumTot = sum(cum);
+
+  const m = d.from.slice(0, 7) === d.to.slice(0, 7) ? `${MONTHS[+d.to.slice(5, 7) - 1]} ${d.to.slice(0, 4)}` : `${dmy(d.from)} – ${dmy(d.to)}`;
+  const title = 'تقرير ساعات المشروعات';
+  let pageNo = 1;
+  const pages = [];
+  const page = (ey, h, inner) => { pageNo++; pages.push(`<section class="pg"><div class="ey">${ey}</div><h1 class="t">${h}</h1>${inner}<div class="ft"><span>${esc(company)} · ${title} · ${esc(m)}</span><span>صفحة ${pageNo}</span></div></section>`); };
+  const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) || 1 }, (_, i) => a.slice(i * n, i * n + n));
+  const gsplit = (l) => GROUPS.map((g) => sum(l.filter((r) => grp(r.uid) === g)));
+  const state = (x) => (!x.p.estimatedHours ? ['—', ''] : x.used > x.p.estimatedHours ? ['تجاوز', 'w'] : ['ضمن التقدير', 'ok']);
+  const PST = { active: 'جاري', on_hold: 'متوقف', closed: 'مقفول' };
+
+  // 1. cover
+  const logo = new URL(BRAND.logoFull, location.href.split('#')[0]).href;
+  const cover = `<section class="pg cover"><img class="lg" src="${esc(logo)}" alt=""><div class="ey">${esc(company)} · معماريون ومخططون</div>
+    <h1>تقرير ساعات<br>المشروعات</h1><div class="s">ساعات ${esc(m)} · الموقف التراكمي لكل مشروع · الساعات المقدرة والمستنفذة</div><hr>
+    <div class="m"><span>عرض على السيد المدير العام</span><span>${esc(m)}</span><span>${d.onlyApproved ? 'الساعات المعتمدة فقط' : 'يشمل الساعات غير المعتمدة'}</span></div></section>`;
+
+  // 2. summary
+  page('الملخص التنفيذي', `الصورة العامة لساعات ${esc(m)}`, `<div class="kp">
+    <div class="kc"><b>${n0(tot)}</b><h4>إجمالي ساعات الفترة</h4><p>${GROUPS.map((g) => `${g} ${n0(byG[g])}`).join(' · ')}</p></div>
+    <div class="kc d"><b>${pIds.length}</b><h4>مشروعات عليها ساعات</h4><p>${new Set(per.map((r) => r.uid)).size} موظف سجّلوا ساعات</p></div>
+    <div class="kc d"><b>${byC.length ? pc(byC[0][1], tot) : '—'}</b><h4>${byC.length ? `ساعات مشروعات ${esc(byC[0][0])}` : 'حسب الدولة'}</h4><p>${byC.map(([c, h]) => `${esc(c)} ${n0(h)}`).join(' · ') || '—'}</p></div>
+    <div class="kc w"><b>${top ? pc(top[1], tot) : '—'}</b><h4>${top ? `نصيب ${esc(pName(top[0]))}` : 'أكبر مشروع'}</h4><p>${top ? `${n0(top[1])} ساعة من ساعات الفترة` : '—'}</p></div>
+    <div class="kc"><b>${n0(cumTot)}</b><h4>الساعات التراكمية للمشروعات</h4><p>${cIds.length} مشروع حتى ${esc(dmy(d.to))}</p></div>
+    <div class="kc ${over.length ? 'w' : 'd'}"><b>${over.length}</b><h4>تجاوزت الساعات المقدرة</h4><p>من ${est.length} مشروع ليها ساعات مقدرة</p></div></div>`);
+
+  // 3. hours per project chart (period)
+  const maxP = Math.max(1, ...pIds.map((x) => x[1]));
+  for (const [i, part] of chunk(pIds, 15).entries()) {
+    page(`ساعات ${esc(m)} حسب المشروع${pIds.length > 15 ? ` · ${i + 1} من ${Math.ceil(pIds.length / 15)}` : ''}`, 'الساعات الشهرية لكل مشروع',
+      `<div class="lgd">${GROUPS.map((g) => `<span><i style="background:${GCOL[g]}"></i>${g}</span>`).join('')}</div>` +
+      (part.length ? part.map(([id, h]) => { const s = gsplit(per.filter((r) => r.projectId === id)); return `<div class="hb"><span>${esc(pName(id))}</span><div class="bar">${s.map((v, k) => (v ? `<i style="width:${(v / maxP) * 100}%;background:${GCOL[GROUPS[k]]}"></i>` : '')).join('')}</div><b>${n0(h)}</b></div>`; }).join('') : '<div class="empty">مفيش ساعات في الفترة دي.</div>'));
+  }
+
+  // 4. distribution
+  const secs = [...new Set(per.map((r) => sec(r.uid)))].map((s) => [s, sum(per.filter((r) => sec(r.uid) === s))]).sort((a, b) => b[1] - a[1]);
+  page('مكونات الساعات', `ساعات ${esc(m)}: ${n0(tot)} ساعة`, `<div class="kp k6" style="grid-template-columns:repeat(${GROUPS.length + 1},1fr)">${GROUPS.map((g) => `<div class="kc"><h4>${g}</h4><b>${n0(byG[g])}</b><p>${pc(byG[g], tot)} من الساعات</p><p>${new Set(per.filter((r) => grp(r.uid) === g).map((r) => r.uid)).size} موظف</p></div>`).join('')}<div class="kc d"><h4>متوسط الساعات للموظف</h4><b>${n0(tot / Math.max(1, new Set(per.map((r) => r.uid)).size))}</b><p>في الفترة</p></div></div>
+    <h3 style="margin:22px 0 4px;font-size:19px">توزيع الساعات</h3><div class="dist">${GROUPS.filter((g) => byG[g]).map((g) => `<div class="${g === 'فني' ? 'dk' : ''}" style="flex:${byG[g]};background:${GCOL[g]}">${g} ${Math.round((byG[g] / tot) * 100)}%</div>`).join('') || '<div style="flex:1;background:#e7e3da">—</div>'}</div>
+    <h3 style="margin:0 0 4px;font-size:19px">حسب القسم</h3><div class="dist">${secs.slice(0, 7).map(([s, h], k) => `<div class="${k % 2 ? '' : 'dk'}" style="flex:${h};background:${k % 2 ? C.soft : C.deep}">${(h / tot) > 0.07 ? `${esc(s)} ${Math.round((h / tot) * 100)}%` : ''}</div>`).join('') || '<div style="flex:1;background:#e7e3da">—</div>'}</div>`);
+
+  // 5. period table
+  const pRows = pIds.map(([id, h]) => { const s = gsplit(per.filter((r) => r.projectId === id)); return `<tr><td>${esc(pName(id))}</td><td class="n"><span class="code">${esc(P.get(id)?.code || '')}</span></td><td>${esc(P.get(id)?.country || '')}</td>${s.map((v) => `<td class="n">${n0(v)}</td>`).join('')}<td class="n"><b>${n0(h)}</b></td><td class="n">${pc(h, tot)}</td></tr>`; });
+  const pChunks = chunk(pRows, 8);
+  pChunks.forEach((rows, i) => page(`بيان ساعات ${esc(m)} · ${i + 1} من ${pChunks.length}`, i ? 'تابع الساعات لكل مشروع' : 'الساعات لكل مشروع',
+    `<table><thead><tr><th>المشروع</th><th>الكود</th><th>الدولة</th>${GROUPS.map((g) => `<th>${g}</th>`).join('')}<th>الساعات</th><th>النسبة</th></tr></thead><tbody>${rows.join('')}${i === pChunks.length - 1 ? `<tr class="tot"><td>الإجمالي</td><td></td><td></td>${GROUPS.map((g) => `<td class="n">${n0(byG[g])}</td>`).join('')}<td class="n">${n0(tot)}</td><td class="n">100%</td></tr>` : ''}</tbody></table>`));
+
+  // 6. cumulative status
+  const noEst = cIds.length - est.length;
+  page('الموقف التراكمي للمشروعات', `المشروعات حتى ${esc(dmy(d.to))}`, `<div class="kp">
+    <div class="kc"><b>${cIds.length}</b><h4>مشروع في الموقف التراكمي</h4><p>${d.projects.filter((p) => p.status === 'active').length} مفتوح للتسجيل</p></div>
+    <div class="kc"><b>${n0(cumTot)}</b><h4>الساعات المستنفذة التراكمية</h4><p>${byCountry(cum, P, sum)}</p></div>
+    <div class="kc d"><b>${est.length - over.length}</b><h4>ضمن التقدير</h4><p>المستنفذ أقل من المقدر</p></div>
+    <div class="kc w"><b>${over.length}</b><h4>تجاوزت الساعات المقدرة</h4><p>من ${est.length} مشروع ليها ساعات مقدرة</p></div>
+    <div class="kc"><b>${noEst}</b><h4>بدون ساعات مقدرة</h4><p>محتاجة تتحدد من صفحة المشروعات</p></div>
+    <div class="kc d"><b>${est.length ? pc(sum(est.map((x) => ({ hours: x.used }))), sum(est.map((x) => ({ hours: x.p.estimatedHours })))) : '—'}</b><h4>نسبة الاستهلاك الإجمالية</h4><p>للمشروعات اللي ليها تقدير</p></div></div>`);
+
+  // 7. estimated vs consumed
+  for (const [i, part] of chunk(est, 6).entries()) {
+    const mx = Math.max(1, ...part.map((x) => Math.max(x.used, x.p.estimatedHours)));
+    page(`الساعات المقدرة مقابل المستنفذة${est.length > 6 ? ` · ${i + 1} من ${Math.ceil(est.length / 6)}` : ''}`, `${est.length} مشروع ليها ساعات مقدرة`,
+      `<div class="lgd"><span><i style="background:${C.soft}"></i>الساعات المقدرة</span><span><i style="background:${C.deep}"></i>المستنفذة ضمن التقدير</span><span><i style="background:${C.warm}"></i>المستنفذة أعلى من التقدير</span></div>` +
+      (part.length ? `<div class="pair">${part.map((x) => { const e = x.p.estimatedHours, o = x.used > e; return `<div class="pr"><h5><span>${esc(x.p.name)}</span><small class="${o ? '' : 'ok'}">${n0(Math.abs(e - x.used))} ساعة ${o ? 'تجاوز' : 'متبقية'}</small></h5>
+        <div class="ln"><span>المقدرة</span><u><i style="width:${(e / mx) * 100}%;background:${C.soft}"></i></u><b>${n0(e)}</b></div>
+        <div class="ln"><span>المستنفذة</span><u><i style="width:${(x.used / mx) * 100}%;background:${o ? C.warm : C.deep}"></i></u><b>${n0(x.used)}</b></div></div>`; }).join('')}</div>`
+        : '<div class="empty">مفيش مشروع ليه ساعات مقدرة لسه. حددها من «تايم شيت المشروعات» ← «المشروعات».</div>'));
+  }
+
+  // 8. cumulative table
+  const cRows = cIds.map((x) => { const e = x.p.estimatedHours, [st] = state(x); return `<tr><td>${esc(x.p.name)}</td><td class="n"><span class="code">${esc(x.p.code)}</span></td><td class="n">${x.people}</td><td class="n">${e ? n0(e) : '—'}</td><td class="n">${n0(x.used)}</td><td class="n">${e ? `${x.used > e ? '+' : ''}${n0(x.used - e)}` : '—'}</td><td class="n">${e ? pc(x.used, e) : '—'}</td><td>${PST[x.p.status] || '—'}</td><td>${st}</td></tr>`; });
+  const cChunks = chunk(cRows, 8);
+  cChunks.forEach((rows, i) => page(`بيان الموقف التراكمي · ${i + 1} من ${cChunks.length}`, i ? 'تابع الساعات والموقف' : 'الساعات والموقف لكل مشروع',
+    `<table><thead><tr><th>المشروع</th><th>الكود</th><th>العاملين</th><th>س. مقدرة</th><th>س. مستنفذة</th><th>الفارق</th><th>الاستهلاك</th><th>الموقف</th><th>التقدير</th></tr></thead><tbody>${rows.join('')}</tbody></table><div class="note">الساعات المستنفذة من التايم شيت حتى ${esc(dmy(d.to))}${d.onlyApproved ? '، المعتمدة فقط' : ''}. «—» = غير مسجل.</div>`));
+
+  // 9. one card per project
+  cIds.forEach((x, i) => {
+    const l = cum.filter((r) => r.projectId === x.id), lp = per.filter((r) => r.projectId === x.id);
+    const e = x.p.estimatedHours, [st, sc] = state(x);
+    const bySec = [...new Set(l.map((r) => sec(r.uid)))].map((s) => [s, sum(l.filter((r) => sec(r.uid) === s)), new Set(l.filter((r) => sec(r.uid) === s).map((r) => r.uid)).size]).sort((a, b) => b[1] - a[1]).slice(0, 7);
+    const byAct = [...new Set(l.map((r) => r.activityId))].map((a) => [d.acts.get(a) || '—', sum(l.filter((r) => r.activityId === a))]).sort((a, b) => b[1] - a[1]).slice(0, 7);
+    const mS = Math.max(1, ...bySec.map((s) => s[1])), mA = Math.max(1, ...byAct.map((s) => s[1]));
+    page(`<span class="code">${esc(x.p.code)}</span> · بطاقة المشروع ${i + 1} من ${cIds.length}`, esc(x.p.name),
+      `<div class="chips"><span>تاريخ البداية: ${x.p.startDate ? esc(dmy(x.p.startDate)) : '—'}</span><span>موقف المشروع: ${PST[x.p.status] || '—'}</span><span>الدولة: ${esc(x.p.country || '—')}</span><span class="${sc}">حالة التقدير: ${st}</span></div>
+      <div class="kp k6">
+        <div class="kc"><h4>عدد العاملين</h4><b>${x.people}</b><p>على المشروع</p></div>
+        <div class="kc"><h4>الساعات المقدرة</h4><b>${e ? n0(e) : '—'}</b><p>${e ? 'ساعة' : 'غير مسجلة'}</p></div>
+        <div class="kc"><h4>الساعات المستنفذة</h4><b>${n0(x.used)}</b><p>ساعة</p></div>
+        <div class="kc ${e && x.used > e ? 'w' : 'd'}"><h4>فارق الساعات</h4><b>${e ? n0(Math.abs(e - x.used)) : '—'}</b><p class="${e && x.used > e ? 'w' : 'd'}">${e ? (x.used > e ? 'ساعة تجاوز' : 'ساعة متبقية') : ''}</p></div>
+        <div class="kc"><h4>نسبة الاستهلاك</h4><b>${e ? pc(x.used, e) : '—'}</b><p>من المقدر</p></div>
+        <div class="kc"><h4>ساعات ${esc(m)}</h4><b>${n0(sum(lp))}</b><p>${new Set(lp.map((r) => r.uid)).size} موظف في الفترة</p></div></div>
+      <div class="two"><div class="pnl"><h3>الساعات حسب القسم</h3>${bySec.length ? bySec.map(([s, h, c]) => `<div class="rw"><span>${esc(s)}</span><u><i style="width:${(h / mS) * 100}%"></i></u><b>${n0(h)}</b><small>${c} فرد</small></div>`).join('') + `<div class="sum"><span>الإجمالي ${n0(x.used)} ساعة</span></div>` : '<div class="empty">مفيش ساعات متسجلة.</div>'}</div>
+        <div class="pnl"><h3>الساعات حسب النشاط</h3>${byAct.length ? byAct.map(([a, h]) => `<div class="rw"><span>${esc(a)}</span><u><i style="width:${(h / mA) * 100}%;background:${C.soft}"></i></u><b>${n0(h)}</b><small>${pc(h, x.used)}</small></div>`).join('') : '<div class="empty">مفيش ساعات متسجلة.</div>'}</div></div>`);
+  });
+
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(`${title} ${m}`)}</title><link rel="stylesheet" href="${FONTS}"><style>${css}</style></head><body>${cover}${pages.join('')}</body></html>`);
+  w.document.close();
+  const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+  Promise.race([pause(400).then(() => w.document.fonts?.ready), pause(3000)]).then(() => w.print());
+}
+function byCountry(l, P, sum) {
+  const m = new Map();
+  for (const r of l) { const c = P.get(r.projectId)?.country || 'مصر'; m.set(c, (m.get(c) || 0) + r.hours); }
+  return [...m].sort((a, b) => b[1] - a[1]).map(([c, h]) => `${esc(c)} ${n0(h)}`).join(' · ') || '—';
+}
+
+return { groupOf, printProjectReport };
+})();
+
 // ===== js/pages/projects.js =====
 const __m_js_pages_projects = (() => {
-const { listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, projectHoursTotals, attendanceRange, listDecisions, canEdit, isOwner, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listDepartments, listSections, } = __m_js_api;
+const { listProjects, saveProject, deleteProject, listActivities, saveActivity, timesheetRange, pendingTimesheet, decideTimesheet, timesheetMissing, projectHoursTotals, attendanceRange, listDecisions, canEdit, isOwner, listProjectTasks, saveProjectTask, setProjectTaskStatus, listDeptHeads, addDeptHead, removeDeptHead, listDepartments, listSections, staffUnits, } = __m_js_api;
+const { printProjectReport } = __m_js_projectReport;
 const { getState, subscribe } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, todayKey, withBusy, dmy, weekdayOfKey, confirmDialog, waButton, firstName, fmtDuration } = __m_js_ui;
 const { addDays, monthStart, monthEnd } = __m_js_hr;
@@ -10568,6 +10776,7 @@ const { exportBook, xDate, XF } = __m_js_excel;
 const { printDoc } = __m_js_print;
 // Project timesheet: follow-up (who hasn't filled it), approval, reports with Excel/PDF, the central project list and
 // activities. Hours only, no costing: the accounting module joins on the project later.
+
 
 
 
@@ -10691,7 +10900,7 @@ function render(page) {
         <label class="small">من <input class="input ltr" type="date" id="rf" value="${rFrom}" style="width:150px"></label>
         <label class="small">إلى <input class="input ltr" type="date" id="rt" value="${rTo}" style="width:150px"></label>
         <label class="check"><input type="checkbox" id="rall" ${rAll ? 'checked' : ''}/> يشمل غير المعتمد</label>
-        <span style="flex:1"></span><button class="btn" id="xl">${icon('download')} Excel</button><button class="btn" id="pdf">${icon('print')} طباعة / PDF</button></div>
+        <span style="flex:1"></span><button class="btn" id="xl">${icon('download')} Excel</button><button class="btn" id="pdf">${icon('print')} طباعة الجداول</button><button class="btn primary" id="prep">${icon('print')} تقرير المشروعات PDF</button></div>
       <div id="rep"><div class="empty"><span class="spinner"></span></div></div>`;
     const go = async () => {
       const all = await timesheetRange(rFrom, rTo);
@@ -10718,6 +10927,13 @@ function render(page) {
       $('#xl', page).onclick = () => rows.length && excel(data);
       $('#pdf', page).onclick = () => rows.length && pdf(data);
     };
+    $('#prep', page).onclick = (e) => withBusy(e.currentTarget, async () => {
+      const [all, units] = await Promise.all([timesheetRange('2000-01-01', rTo), staffUnits()]);
+      const keep = (r) => (rAll ? r.status !== 'rejected' : r.status === 'approved');
+      const cum = all.filter(keep);
+      printProjectReport({ from: rFrom, to: rTo, onlyApproved: !rAll, projects, period: cum.filter((r) => r.date >= rFrom), all: cum, units,
+        acts: new Map(activities.map((a) => [a.id, a.name])) });
+    });
     $('#rf', page).onchange = (e) => { rFrom = e.target.value || rFrom; go(); };
     $('#rt', page).onchange = (e) => { rTo = e.target.value || rTo; go(); };
     $('#rall', page).onchange = (e) => { rAll = e.target.checked; go(); };
