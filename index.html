@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SfQEy4JAZsj71Yaxqv5Vn5yBvgwr8cMYTk8jwUcBASM=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-M2MLuYWvi7LfFyn5tUDk7/bcHPTLeW3Le0h8RKy9pgo=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1790,12 +1790,21 @@ async function approvedPermissions(from, to, uid) {
   const [a, b] = await Promise.all([q.limit(5000), w.limit(5000)]);
   // A late waiver from the owner counts like an approved "late arrival" permission (no minutes = the whole lateness).
   const waivers = b.error ? [] : b.data.map((r) => ({ id: r.id, uid: r.uid, type: 'permission', permKind: 'late', permDate: r.date, minutes: r.minutes ?? 100000, waiver: true, waiverMinutes: r.minutes, reason: r.reason }));
-  return [...(a.error ? [] : a.data.map(mapRequest)), ...waivers];
+  // Approved overtime rides along too, as "ot" entries the summary caps each day's overtime with.
+  let o = sb.from('overtime_approvals').select('*').gte('date', from).lte('date', to);
+  if (uid) o = o.eq('uid', uid);
+  const c = await o.limit(10000);
+  const ot = c.error ? [] : c.data.map((r) => ({ id: r.id, uid: r.uid, type: 'permission', permKind: 'ot', permDate: r.date, minutes: r.minutes, note: r.note || '' }));
+  return [...(a.error ? [] : a.data.map(mapRequest)), ...waivers, ...ot];
 }
 /** Excuse an employee's lateness on one day (minutes empty = all of it). */
 const saveLateWaiver = async (uid, date, minutes, reason) =>
   must(await sb.from('late_waivers').upsert({ uid, date, minutes: minutes || null, reason }, { onConflict: 'uid,date' }));
 const deleteLateWaiver = async (id) => must(await sb.from('late_waivers').delete().eq('id', id));
+/** Approve overtime of employees' days: rows [{ uid, date, minutes, note }] (0 minutes = rejected). */
+const approveOvertime = async (rows) =>
+  must(await sb.from('overtime_approvals').upsert(rows.map((r) => ({ uid: r.uid, date: r.date, minutes: Math.max(0, Math.round(r.minutes)), note: r.note || '' })), { onConflict: 'uid,date' }));
+const undoOvertime = async (uid, date) => must(await sb.from('overtime_approvals').delete().eq('uid', uid).eq('date', date));
 
 /* ---------------- employee documents & contracts ---------------- */
 
@@ -1928,7 +1937,7 @@ async function saveCustodyItem(o) {
 const moveCustody = async (item, kind, to, date, condition, note) =>
   must(await sb.rpc('custody_move', { p_item: item, p_kind: kind, p_to: to || null, p_date: date, p_condition: condition || null, p_note: note || '' }));
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody };
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, addSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, approveOvertime, undoOvertime, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody };
 })();
 
 // ===== js/brand.js =====
@@ -2077,6 +2086,9 @@ function salaryOn(changes, date) {
  * Lateness is decided by the FIRST event of the day (check-in or mission arrival); an approved
  * "late arrival" permission excuses its minutes (what is left within the grace period is not late).
  */
+/** From this day overtime counts only as far as it is approved (owner's choice 2026-12-12, checklist M04). */
+const OT_APPROVAL_FROM = '2026-12-01';
+
 function summarize({ from, to, today, startKey, rows, missions, leaves, settings, permissions = [] }) {
   const workDays = settings.workDays || [];
   const standard = Math.max(0, (settings.workEndMin ?? 1020) - (settings.workStartMin ?? 480));
@@ -2137,7 +2149,10 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
   // up to `full` minutes half a day; later a full day and no overtime that day.
   const lr = settings.lateRules?.on ? settings.lateRules : null;
   let totalMinutes = 0, overtimeMinutes = 0, lateDays = 0, lateMinutes = 0, presentWork = 0, offDaysWorked = 0;
-  let lateTierMinutes = 0, lateHalfDays = 0, lateFullDays = 0;
+  let lateTierMinutes = 0, lateHalfDays = 0, lateFullDays = 0, overtimeRaw = 0, overtimePending = 0;
+  const otDays = []; // { date, raw, approved } for days that need approval
+  const approvedOt = new Map();
+  for (const p of permissions) if (p.permKind === 'ot') approvedOt.set(p.permDate, (approvedOt.get(p.permDate) || 0) + Number(p.minutes || 0));
   for (const [k, d] of days) {
     totalMinutes += d.minutes;
     if (isHoliday(k)) d.late = 0;
@@ -2152,17 +2167,26 @@ function summarize({ from, to, today, startKey, rows, missions, leaves, settings
         else { lateFullDays += 1; noOt = true; }
       }
     }
+    let dayOt = 0;
     if (isWorkday(k, workDays)) {
       presentWork += 1;
-      if (!noOt) overtimeMinutes += Math.max(0, d.minutes - standard);
+      if (!noOt) dayOt = Math.max(0, d.minutes - standard);
     } else {
       offDaysWorked += 1;
-      overtimeMinutes += d.minutes;
+      dayOt = d.minutes;
     }
+    overtimeRaw += dayOt;
+    if (dayOt > 0 && k >= OT_APPROVAL_FROM) {
+      const ok = approvedOt.has(k) ? Math.min(dayOt, approvedOt.get(k)) : 0;
+      otDays.push({ date: k, raw: dayOt, approved: ok, decided: approvedOt.has(k) });
+      if (!approvedOt.has(k)) overtimePending += dayOt;
+      dayOt = ok;
+    }
+    overtimeMinutes += dayOt;
   }
   return {
     workdays: expected.length, presentDays: days.size, presentWork, offDaysWorked, missionDays,
-    absent, unpaid, paidLeave, lateDays, lateMinutes, totalMinutes, overtimeMinutes, noCheckout, standard,
+    absent, unpaid, paidLeave, lateDays, lateMinutes, totalMinutes, overtimeMinutes, overtimeRaw, overtimePending, otDays, noCheckout, standard,
     lateRules: !!lr, lateTierMinutes, lateHalfDays, lateFullDays, lateWarning: !!lr && lateDays > Number(lr.warn ?? 3),
   };
 }
@@ -2403,7 +2427,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, CASUAL_MAX, CASUAL_RUN_MAX, leaveDaysInMonth, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, CASUAL_MAX, CASUAL_RUN_MAX, leaveDaysInMonth, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, OT_APPROVAL_FROM, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -10024,6 +10048,130 @@ function render(page) {
 return { render };
 })();
 
+// ===== js/pages/overtime.js =====
+const __m_js_pages_overtime = (() => {
+const { attendanceRange, missionsBetween, approvedPermissions, approveOvertime, undoOvertime, isOwner } = __m_js_api;
+const { getState, subscribe, hrOf, leavesOf } = __m_js_store;
+const { esc, $, badge, toast, todayKey, withBusy, fmtDuration, dmy, weekdayOfKey } = __m_js_ui;
+const { summarize, monthStart, monthEnd, OT_APPROVAL_FROM } = __m_js_hr;
+const { hrSettings, countFrom } = __m_js_pages_employee;
+// Overtime approval: from 1/12/2026 overtime counts in pay only as far as it is approved, per employee per day.
+
+
+
+
+
+function render(page) {
+  let month = todayKey().slice(0, 7);
+  let data = null;
+  let show = 'pending';
+  const can = isOwner();
+  page.innerHTML = `
+    <section class="card">
+      <div class="card-h">
+        <h3>اعتماد الإضافي</h3>
+        <div class="row">
+          <input class="input ltr" type="month" id="m" value="${month}" min="${OT_APPROVAL_FROM.slice(0, 7)}" style="width:160px" />
+          <select class="input" id="show" style="width:150px"><option value="pending">المعلّق بس</option><option value="all">الكل</option></select>
+          ${can ? '<button class="btn primary" id="all">اعتماد كل المعلّق</button>' : ''}
+        </div>
+      </div>
+      <div class="card-b"><span class="hint">من 1/12/2026 الإضافي مش بيدخل المرتب غير بعد اعتماده. تقدر تعتمد كله، أو تكتب عدد الساعات اللي توافق عليها، أو ترفضه.</span></div>
+      <div class="card-b" id="sum"></div>
+      <div class="card-b flush table-wrap" id="list"><div class="empty"><span class="spinner"></span></div></div>
+    </section>`;
+
+  const load = async () => {
+    data = null;
+    $('#list', page).innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+    const from = monthStart(month);
+    const to = monthEnd(month);
+    try {
+      const [rows, missions, perms] = await Promise.all([attendanceRange(from, to), missionsBetween(from, to), approvedPermissions(from, to)]);
+      data = { from, to, rows, missions, perms };
+    } catch (err) {
+      $('#list', page).innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+      return;
+    }
+    draw();
+  };
+
+  const lines = () => {
+    const { engineers } = getState();
+    const out = [];
+    for (const e of engineers) {
+      const mine = (l) => l.filter((r) => r.uid === e.id);
+      const a = summarize({
+        from: data.from, to: data.to, today: todayKey(), startKey: countFrom(e, hrOf(e.id)), rows: mine(data.rows), missions: mine(data.missions),
+        leaves: leavesOf(e.id), settings: hrSettings(e.id), permissions: mine(data.perms),
+      });
+      for (const d of a.otDays || []) out.push({ e, ...d, note: data.perms.find((p) => p.permKind === 'ot' && p.uid === e.id && p.permDate === d.date)?.note || '' });
+    }
+    return out.sort((x, y) => (x.date === y.date ? String(x.e.name).localeCompare(String(y.e.name), 'ar') : x.date < y.date ? -1 : 1));
+  };
+
+  const draw = () => {
+    if (!data || !getState().ready.engineers || !getState().ready.hr) return;
+    const all = lines();
+    const pending = all.filter((l) => !l.decided);
+    const sumMin = (l, k) => l.reduce((a, x) => a + x[k], 0);
+    $('#sum', page).innerHTML = `<div class="row">${badge(`معلّق: ${pending.length} يوم، ${fmtDuration(sumMin(pending, 'raw'))}`, pending.length ? 'warn' : 'ok')} ${badge(`معتمد: ${fmtDuration(sumMin(all.filter((l) => l.decided), 'approved'))}`, 'ok')}</div>`;
+    const list = show === 'pending' ? pending : all;
+    if (!list.length) {
+      $('#list', page).innerHTML = `<div class="empty">${all.length ? 'مفيش إضافي معلّق في الشهر ده.' : 'مفيش إضافي في الشهر ده.'}</div>`;
+      return;
+    }
+    $('#list', page).innerHTML = `<table class="t"><thead><tr><th>الموظف</th><th>اليوم</th><th>الإضافي الفعلي</th><th>المعتمد (ساعات)</th><th>ملاحظة</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map((l) => `<tr data-row data-uid="${esc(l.e.id)}" data-date="${l.date}" data-raw="${l.raw}">
+      <td class="person"><b>${esc(l.e.name)}</b><span>${esc(l.e.code || '')}</span></td>
+      <td>${esc(weekdayOfKey(l.date))} ${esc(dmy(l.date))}</td>
+      <td>${fmtDuration(l.raw)}</td>
+      <td>${can ? `<input class="input ltr" type="number" step="0.25" min="0" max="${(l.raw / 60).toFixed(2)}" name="h" value="${((l.decided ? l.approved : l.raw) / 60).toFixed(2)}" style="width:90px" />` : fmtDuration(l.approved)}</td>
+      <td>${can ? `<input class="input" name="note" maxlength="300" value="${esc(l.note)}" style="min-width:140px" />` : esc(l.note)}</td>
+      <td>${!l.decided ? badge('معلّق', 'warn') : l.approved ? badge(l.approved < l.raw ? 'معتمد جزئيًا' : 'معتمد', 'ok') : badge('مرفوض', 'bad')}</td>
+      <td class="actions">${can ? `<button class="btn sm primary" data-ok>اعتماد</button><button class="btn sm" data-no>رفض</button>${l.decided ? '<button class="btn sm ghost" data-undo>إلغاء القرار</button>' : ''}` : ''}</td></tr>`).join('')}</tbody></table>`;
+  };
+
+  const save = async (rows) => {
+    await approveOvertime(rows);
+    toast('اتحفظ قرار الإضافي.', 'ok');
+    await load();
+  };
+  $('#m', page).addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    month = e.target.value < OT_APPROVAL_FROM.slice(0, 7) ? OT_APPROVAL_FROM.slice(0, 7) : e.target.value;
+    load();
+  });
+  $('#show', page).addEventListener('change', (e) => { show = e.target.value; draw(); });
+  $('#all', page)?.addEventListener('click', (ev) => {
+    const pending = data ? lines().filter((l) => !l.decided) : [];
+    if (!pending.length) return toast('مفيش إضافي معلّق.');
+    withBusy(ev.currentTarget, () => save(pending.map((l) => ({ uid: l.e.id, date: l.date, minutes: l.raw, note: '' })))).catch((err) => toast(err.message, 'bad'));
+  });
+  page.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-ok],[data-no],[data-undo]');
+    if (!b) return;
+    const tr = b.closest('[data-row]');
+    const { uid, date } = tr.dataset;
+    const raw = Number(tr.dataset.raw);
+    const note = tr.querySelector('[name=note]')?.value.trim() || '';
+    let job;
+    if (b.matches('[data-undo]')) job = async () => { await undoOvertime(uid, date); toast('اتلغى القرار، والإضافي رجع معلّق.'); await load(); };
+    else if (b.matches('[data-no]')) job = () => save([{ uid, date, minutes: 0, note }]);
+    else {
+      const h = Number(tr.querySelector('[name=h]').value);
+      if (!(h >= 0)) return toast('اكتب عدد الساعات.', 'bad');
+      job = () => save([{ uid, date, minutes: Math.min(raw, Math.round(h * 60)), note }]);
+    }
+    withBusy(b, job).catch((err) => toast(err.message, 'bad'));
+  });
+  const unsub = subscribe(draw);
+  load();
+  return unsub;
+}
+
+return { render };
+})();
+
 // ===== js/app.js =====
 {
 const { configured, fn, access, needsLoginCode, loginCodeFactor, checkLoginCode, isOwner, canView, canEdit, loadAccess, pendingChangesCount, onAuth, signIn, signOut, resetPasswordEmail, setNewPassword, pendingMissionsCount, pendingRequestsCount, watch } = __m_js_api;
@@ -10048,6 +10196,8 @@ const settings = __m_js_pages_settings;
 const approvals = __m_js_pages_approvals;
 const team = __m_js_pages_team;
 const custody = __m_js_pages_custody;
+const overtime = __m_js_pages_overtime;
+
 
 
 
@@ -10079,6 +10229,7 @@ const ROUTES = {
   requests: { title: 'الطلبات', icon: 'inbox', page: requests, section: 'requests' },
   reports: { title: 'الحضور والانصراف', icon: 'clock', page: reports, section: 'attendance' },
   timesheet: { title: 'التايم شيت الشهري', icon: 'today', page: reports, section: 'attendance' },
+  overtime: { title: 'اعتماد الإضافي', icon: 'clock', page: overtime, section: 'attendance' },
   center: { title: 'التقارير', icon: 'report', page: center, anyOf: ['attendance', 'missions', 'employees', 'requests', 'evaluations', 'payroll', 'recruitment', 'security'] },
   payroll: { title: 'الرواتب', icon: 'money', page: payroll, section: 'payroll' },
   evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations, section: 'evaluations' },
@@ -10094,7 +10245,7 @@ const ROUTES = {
 // The side menu, in groups.
 const NAV = [
   ['', ['today', 'tasks', 'approvals']],
-  ['الحضور والعمل', ['reports', 'timesheet', 'missions', 'requests', 'sites']],
+  ['الحضور والعمل', ['reports', 'timesheet', 'overtime', 'missions', 'requests', 'sites']],
   ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment', 'custody', 'forms']],
   ['التقارير', ['center']],
   ['النظام', ['security', 'team', 'settings']],
