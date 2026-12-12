@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1f8V4dWjSmMXov/pd/I73nI+f2/Ra0Etm5/LRN0iW90=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XRW1EQxVt2+1dQSUGyqSDU4BkUvxqKKVQpXO89Qm61s=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; frame-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MGS HR System</title>
@@ -1907,7 +1907,27 @@ async function listStaff() {
   return must(people).map((p) => ({ ...p, perms: Object.fromEntries(all.filter((x) => x.uid === p.id).map((x) => [x.section, x.level])) }));
 }
 
-return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff };
+/* ---------------- custody (العهد) ---------------- */
+const mapCustody = (r) => ({
+  id: r.id, assetNo: r.asset_no, name: r.name, category: r.category || '', serial: r.serial || '', condition: r.condition,
+  status: r.status, holder: r.holder || null, since: r.since || null, notes: r.notes || '',
+});
+const listCustody = async () => must(await sb.from('custody_items').select('*').order('asset_no').limit(5000)).map(mapCustody);
+const custodyHistory = async (itemId) =>
+  must(await sb.from('custody_moves').select('*').eq('item_id', itemId).order('date').order('created_at').limit(500)).map((r) => ({
+    id: r.id, kind: r.kind, fromUid: r.from_uid, toUid: r.to_uid, date: r.date, condition: r.condition, note: r.note || '', at: r.created_at,
+  }));
+/** New item, or edit of its description (never its holder or status). */
+async function saveCustodyItem(o) {
+  const row = { asset_no: o.assetNo.trim(), name: o.name.trim(), category: o.category?.trim() || '', serial: o.serial?.trim() || '', notes: o.notes?.trim() || '' };
+  if (o.id) return must(await sb.from('custody_items').update(row).eq('id', o.id));
+  return must(await sb.from('custody_items').insert({ ...row, condition: o.condition || 'good' }));
+}
+/** issue | transfer | return | lost | retire, checked and recorded in the database. */
+const moveCustody = async (item, kind, to, date, condition, note) =>
+  must(await sb.rpc('custody_move', { p_item: item, p_kind: kind, p_to: to || null, p_date: date, p_condition: condition || null, p_note: note || '' }));
+
+return { configured, sb, mapSite, mapEngineer, mapMission, mapRequest, mapDoc, mapAttendance, mapSettings, signIn, signOut, resetPasswordEmail, setNewPassword, onAuth, needsLoginCode, loginCodeFactor, startLoginCode, checkLoginCode, stopLoginCode, access, isOwner, canView, canEdit, loadAccess, fn, fullBackup, listSites, saveSite, deleteSite, listEngineers, updateEngineer, getSettings, saveSettings, getChatIds, saveChatIds, attendanceOn, attendanceRange, listAttempts, listMissions, pendingMissionsCount, mapHr, mapSalary, mapLeave, loadHr, saveHr, saveProbation, mapCriterion, mapEvaluation, listCriteria, saveCriterion, deleteCriterion, listEvaluations, saveEvaluation, deleteEvaluation, hrForms, saveHrForm, deleteHrForm, employeePrivate, saveEmployeePrivate, listIssued, issueDoc, deleteIssued, mapInterview, listInterviews, saveInterview, deleteInterview, listJobs, saveJob, deleteJob, listApplications, addApplication, saveApplication, deleteApplication, bookInterview, updateInterview, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, savePayrollSettings, saveSchedule, getPayrollRun, payrollStep, listAdjustments, saveTaxSettlement, advancesAfter, saveAdjustment, addInstalments, fixAttendance, removeFixedAttendance, attendanceEdits, attendanceForUser, missionsBetween, listRequests, pendingRequestsCount, approvedPermissions, saveLateWaiver, deleteLateWaiver, listDocs, expiringDocs, saveDoc, deleteDoc, docUrl, mapTask, listTasks, saveTask, setTaskDone, deleteTask, selfieUrl, watch, mapChange, listChanges, pendingChangesCount, listStaff, listCustody, custodyHistory, saveCustodyItem, moveCustody };
 })();
 
 // ===== js/brand.js =====
@@ -1990,15 +2010,18 @@ function leaveEntitlement(hr, today) {
   const s = serviceLength(hr.hireDate, today);
   if (s.totalMonths < 6) return 0;
   const age = hr.birthDate ? serviceLength(hr.birthDate, today).years : 0;
-  // Labour law art. 124: 45 days for people with a disability; prior proven service counts toward the 10 years.
+  // Labour law 14/2025 art. 124 (owner's choice 2026-12-12): 45 days for people with a disability; 30 days after
+  // 10 years of service (prior proven service included) or from age 50; 21 days from the second year; in the first
+  // year 15 days a year by the months served (10 days at 8 months).
   if (hr.leaveDisabled) return 45;
   if (s.totalMonths + Number(hr.priorServiceMonths || 0) >= 120 || age >= 50) return 30;
+  if (s.totalMonths < 12) return Math.floor((15 * s.totalMonths / 12) * 2) / 2;
   return 21;
 }
 
-/** Company rules: 6 casual days a year (inside the 21), and at most one leave day (casual or annual) a month. */
-const CASUAL_MAX = 6;
-const LEAVE_DAYS_PER_MONTH = 1;
+/** Labour law 14/2025 art. 128: 7 casual days a year, taken from the annual balance, at most 2 days at a time. */
+const CASUAL_MAX = 7;
+const CASUAL_RUN_MAX = 2;
 /** Leave days of an employee in the month of `key` (approved leaves already in the list). */
 const leaveDaysInMonth = (leaves, key, kinds = ['annual', 'casual']) =>
   leaves.filter((l) => kinds.includes(l.kind) && l.startDate.slice(0, 7) <= key.slice(0, 7) && l.endDate.slice(0, 7) >= key.slice(0, 7))
@@ -2379,7 +2402,7 @@ function gradeOf(total) {
   return 'ضعيف';
 }
 
-return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, CASUAL_MAX, LEAVE_DAYS_PER_MONTH, leaveDaysInMonth, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
+return { addDays, weekdayIdx, monthStart, monthEnd, daysInMonth, maxKey, minKey, serviceLength, LEAVE_KINDS, leaveEntitlement, CASUAL_MAX, CASUAL_RUN_MAX, leaveDaysInMonth, leaveBalance, setHolidays, isHoliday, isWorkday, instalments, workdaysBetween, salaryOn, summarize, TAX_BANDS, taxBands, annualTax, monthTax, INSURANCE_YEARS, insuranceTerms, payrollLine, taxExemption, yearSettlement, SETTLEMENT_REASONS, settlement, probationEnd, probationState, contractState, CONTRACT_STATUS, nextCode, SCORE_LABELS, RECOMMENDATIONS, criteriaFor, evalTotal, gradeOf };
 })();
 
 // ===== js/store.js =====
@@ -2850,9 +2873,164 @@ function printDoc({ title, sub = '', file, landscape = false, kpis = [], body, s
 return { printDoc };
 })();
 
+// ===== js/pages/custody.js =====
+const __m_js_pages_custody = (() => {
+const { listCustody, custodyHistory, saveCustodyItem, moveCustody, canEdit } = __m_js_api;
+const { getState, subscribe } = __m_js_store;
+const { esc, $, badge, icon, modal, toast, todayKey, dmy } = __m_js_ui;
+// Custody (العهد): company assets with whoever holds them now, and a full history of every hand-over.
+
+
+
+const CONDITIONS = { new: 'جديدة', good: 'سليمة', fair: 'مستعملة', damaged: 'تالفة' };
+const STATUS = { in_store: ['في المخزن', ''], issued: ['مع موظف', 'ok'], lost: ['مفقودة', 'bad'], retired: ['مستبعدة', 'warn'] };
+const KINDS = { add: 'إضافة للمخزن', issue: 'تسليم', transfer: 'نقل', return: 'استلام للمخزن', lost: 'فقد', retire: 'استبعاد' };
+const condOptions = (v) => Object.entries(CONDITIONS).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
+
+function render(page) {
+  let items = null;
+  let q = '';
+  let st = '';
+  const writable = canEdit('employees');
+  const nameOf = (uid) => getState().engineers.find((e) => e.id === uid)?.name || '—';
+  page.innerHTML = `
+    <section class="card">
+      <div class="card-h">
+        <h3>العهد</h3>
+        <div class="row">
+          <input class="input" id="q" placeholder="بحث بالرقم أو الاسم أو الموظف…" style="width:240px" />
+          <select class="input" id="st" style="width:150px"><option value="">كل الحالات</option>${Object.entries(STATUS).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('')}</select>
+          ${writable ? `<button class="btn primary" id="add">${icon('plus')} عهدة جديدة</button>` : ''}
+        </div>
+      </div>
+      <div class="card-b" id="sum"></div>
+      <div class="card-b flush table-wrap" id="list"><div class="empty"><span class="spinner"></span></div></div>
+    </section>`;
+
+  const load = async () => {
+    try { items = await listCustody(); } catch (err) { items = []; toast(err.message, 'bad'); }
+    draw();
+  };
+  const draw = () => {
+    if (!items) return;
+    const count = (s) => items.filter((i) => i.status === s).length;
+    $('#sum', page).innerHTML = `<div class="row">${badge(`الإجمالي ${items.length}`)} ${badge(`مع موظفين ${count('issued')}`, 'ok')} ${badge(`في المخزن ${count('in_store')}`)} ${count('lost') ? badge(`مفقودة ${count('lost')}`, 'bad') : ''}</div>`;
+    const list = items.filter((i) => (!st || i.status === st) && (!q || [i.assetNo, i.name, i.category, i.serial, i.holder ? nameOf(i.holder) : ''].some((x) => String(x).includes(q))));
+    if (!list.length) {
+      $('#list', page).innerHTML = `<div class="empty">${items.length ? 'لا توجد نتائج.' : 'مفيش عهد متسجلة لسه. اضغط «عهدة جديدة» وسجّل أول صنف.'}</div>`;
+      return;
+    }
+    $('#list', page).innerHTML = `<table class="t"><thead><tr>
+      <th>رقم الأصل</th><th>الصنف</th><th>الحالة</th><th>مع مين</th><th>من تاريخ</th><th>الحالة الفنية</th><th></th></tr></thead><tbody>${list.map((i) => `<tr>
+      <td class="num"><b>${esc(i.assetNo)}</b></td>
+      <td class="person"><b>${esc(i.name)}</b><span>${esc([i.category, i.serial && `S/N ${i.serial}`].filter(Boolean).join(' · '))}</span></td>
+      <td>${badge(STATUS[i.status][0], STATUS[i.status][1])}</td>
+      <td>${i.holder ? `<a href="#/employee?id=${esc(i.holder)}">${esc(nameOf(i.holder))}</a>` : '—'}</td>
+      <td>${i.since ? esc(dmy(i.since)) : '—'}</td>
+      <td>${esc(CONDITIONS[i.condition] || '')}</td>
+      <td class="actions">
+        ${writable && i.status === 'in_store' ? `<button class="btn sm primary" data-mv="issue" data-id="${esc(i.id)}">تسليم</button>` : ''}
+        ${writable && i.status === 'issued' ? `<button class="btn sm" data-mv="transfer" data-id="${esc(i.id)}">نقل</button><button class="btn sm" data-mv="return" data-id="${esc(i.id)}">استلام</button>` : ''}
+        <button class="btn sm" data-hist="${esc(i.id)}">السجل</button>
+        ${writable ? `<button class="btn sm ghost" data-edit="${esc(i.id)}" title="تعديل">${icon('edit')}</button>` : ''}
+      </td></tr>`).join('')}</tbody></table>`;
+  };
+
+  $('#q', page).addEventListener('input', (e) => { q = e.target.value.trim(); draw(); });
+  $('#st', page).addEventListener('change', (e) => { st = e.target.value; draw(); });
+  $('#add', page)?.addEventListener('click', () => openItem(null, load));
+  page.addEventListener('click', (e) => {
+    const item = (el) => items.find((i) => i.id === el.dataset.id || i.id === el.dataset.hist || i.id === el.dataset.edit);
+    const mv = e.target.closest('[data-mv]');
+    if (mv) return openMove(item(mv), mv.dataset.mv, nameOf, load);
+    const h = e.target.closest('[data-hist]');
+    if (h) return openHistory(item(h), nameOf, writable, load);
+    const ed = e.target.closest('[data-edit]');
+    if (ed) return openItem(item(ed), load);
+  });
+  const unsub = subscribe(draw);
+  load();
+  return unsub;
+}
+
+function openItem(it, done) {
+  modal({
+    title: it ? `تعديل العهدة ${it.assetNo}` : 'عهدة جديدة',
+    body: `<div class="grid-2">
+      <div class="field"><label>رقم الأصل</label><input class="input ltr" name="assetNo" maxlength="40" value="${esc(it?.assetNo || '')}" placeholder="مثلًا: LT-014" /></div>
+      <div class="field"><label>الصنف</label><input class="input" name="name" maxlength="120" value="${esc(it?.name || '')}" placeholder="مثلًا: لاب توب Dell Latitude" /></div>
+      <div class="field"><label>النوع</label><input class="input" name="category" maxlength="60" value="${esc(it?.category || '')}" placeholder="أجهزة، عربيات، أدوات، موبايلات…" /></div>
+      <div class="field"><label>الرقم التسلسلي</label><input class="input ltr" name="serial" maxlength="80" value="${esc(it?.serial || '')}" /></div>
+      ${it ? '' : `<div class="field"><label>الحالة الفنية</label><select class="input" name="condition">${condOptions('good')}</select></div>`}
+      </div><div class="field"><label>ملاحظات</label><input class="input" name="notes" maxlength="300" value="${esc(it?.notes || '')}" /></div>
+      ${it ? '' : '<div class="notice small">العهدة الجديدة بتتسجل في المخزن، وبعدها تسلّمها لموظف من زرار «تسليم».</div>'}`,
+    onSubmit: async (f) => {
+      if (!f.assetNo.value.trim()) throw new Error('اكتب رقم الأصل.');
+      if (f.name.value.trim().length < 2) throw new Error('اكتب اسم الصنف.');
+      try {
+        await saveCustodyItem({ id: it?.id, assetNo: f.assetNo.value, name: f.name.value, category: f.category.value, serial: f.serial.value, notes: f.notes.value, condition: f.condition?.value });
+      } catch (err) {
+        throw new Error(/duplicate|unique/i.test(err.message) ? 'رقم الأصل ده متسجل قبل كده.' : err.message);
+      }
+      toast(it ? 'اتحفظ التعديل.' : 'اتسجلت العهدة في المخزن.', 'ok');
+      done();
+    },
+  });
+}
+
+function openMove(it, kind, nameOf, done) {
+  const people = getState().engineers.filter((e) => e.active !== false && e.id !== it.holder).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+  const needsTo = kind === 'issue' || kind === 'transfer';
+  const title = { issue: 'تسليم عهدة', transfer: 'نقل عهدة لموظف تاني', return: 'استلام عهدة للمخزن', lost: 'تسجيل فقد عهدة', retire: 'استبعاد عهدة' }[kind];
+  modal({
+    title: `${title}: ${it.assetNo}`,
+    body: `<div class="notice small">${esc(it.name)}${it.holder ? `، معاها دلوقتي: <b>${esc(nameOf(it.holder))}</b>` : ''}</div>
+      ${needsTo ? `<div class="field"><label>${kind === 'issue' ? 'تتسلّم لـ' : 'تتنقل لـ'}</label><select class="input" name="to"><option value="">اختار الموظف…</option>${people.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.code || '')})</option>`).join('')}</select></div>` : ''}
+      <div class="grid-2">
+        <div class="field"><label>التاريخ</label><input class="input ltr" type="date" name="date" value="${todayKey()}" /></div>
+        <div class="field"><label>الحالة الفنية ${kind === 'return' ? 'وقت الاستلام' : ''}</label><select class="input" name="condition">${condOptions(it.condition)}</select></div>
+      </div>
+      <div class="field"><label>${kind === 'lost' || kind === 'retire' ? 'السبب' : 'ملاحظات المحضر'}</label><input class="input" name="note" maxlength="300" /></div>`,
+    submitLabel: title.split(' ')[0],
+    onSubmit: async (f) => {
+      if (needsTo && !f.to.value) throw new Error('اختار الموظف.');
+      if (!f.date.value) throw new Error('اختار التاريخ.');
+      await moveCustody(it.id, kind, f.to?.value, f.date.value, f.condition.value, f.note.value);
+      toast('اتسجلت الحركة في سجل العهدة.', 'ok');
+      done();
+    },
+  });
+}
+
+function openHistory(it, nameOf, writable, done) {
+  const m = modal({
+    title: `سجل العهدة ${it.assetNo}: ${it.name}`,
+    wide: true,
+    body: `<div id="hist"><div class="empty"><span class="spinner"></span></div></div>
+      ${writable && it.status === 'issued' ? `<div class="row" style="margin-top:12px"><button type="button" class="btn sm danger" data-lost>تسجيل فقد</button></div>` : ''}
+      ${writable && it.status === 'in_store' ? `<div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-retire>استبعاد العهدة</button></div>` : ''}`,
+    onOpen: async (f, close) => {
+      f.querySelector('[data-lost]')?.addEventListener('click', () => { close(); openMove(it, 'lost', nameOf, done); });
+      f.querySelector('[data-retire]')?.addEventListener('click', () => { close(); openMove(it, 'retire', nameOf, done); });
+      try {
+        const rows = await custodyHistory(it.id);
+        f.querySelector('#hist').innerHTML = rows.length ? `<table class="t"><thead><tr><th>التاريخ</th><th>الحركة</th><th>من</th><th>إلى</th><th>الحالة الفنية</th><th>ملاحظات</th></tr></thead><tbody>${rows.map((r) => `<tr>
+          <td>${esc(dmy(r.date))}</td><td>${esc(KINDS[r.kind] || r.kind)}</td><td>${r.fromUid ? esc(nameOf(r.fromUid)) : '—'}</td><td>${r.toUid ? esc(nameOf(r.toUid)) : r.kind === 'return' ? 'المخزن' : '—'}</td>
+          <td>${esc(CONDITIONS[r.condition] || '')}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش حركات.</div>';
+      } catch (err) {
+        f.querySelector('#hist').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+      }
+    },
+  });
+  return m;
+}
+
+return { CONDITIONS, render, openMove };
+})();
+
 // ===== js/settlement.js =====
 const __m_js_settlement = (() => {
-const { attendanceForUser, missionsBetween, approvedPermissions, listAdjustments, advancesAfter } = __m_js_api;
+const { attendanceForUser, missionsBetween, approvedPermissions, listAdjustments, advancesAfter, listCustody } = __m_js_api;
 const { getState, hrOf, salariesOf, leavesOf } = __m_js_store;
 const { esc, modal, toast, todayKey } = __m_js_ui;
 const { summarize, payrollLine, settlement, SETTLEMENT_REASONS, salaryOn, monthEnd, serviceLength } = __m_js_hr;
@@ -2875,6 +3053,7 @@ async function openSettlement(e, { settings, startKey, serviceText }) {
   const num = (name, label, hint = '') => `<div class="field"><label>${label}</label><input class="input ltr" type="number" step="0.01" min="0" name="${name}" />${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
   let result = null;
   let run = 0;
+  const held = await listCustody().then((l) => l.filter((i) => i.holder === e.id)).catch(() => []);
 
   modal({
     title: `تسوية نهاية الخدمة — ${e.name}`,
@@ -2886,6 +3065,7 @@ async function openSettlement(e, { settings, startKey, serviceText }) {
         <div class="field"><label>آخر يوم عمل</label><input class="input ltr" type="date" name="last" min="${esc(hr.hireDate)}" value="${today}" /></div>
         <div class="field"><label>سبب انتهاء الخدمة</label><select class="input" name="reason">${Object.entries(SETTLEMENT_REASONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
       </div>
+      ${held.length ? `<div class="notice small warn-t">⚠ مع الموظف ${held.length} عهدة لسه متسلّمتش: ${held.map((i) => `${esc(i.assetNo)} ${esc(i.name)}`).join('، ')}. استلمها من صفحة العهد، أو اخصم قيمتها في «خصومات أخرى».</div>` : ''}
       <div class="notice small" data-service></div>
       <div class="grid-3" style="margin-top:14px">
         ${num('salary', 'صافي راتب الشهر الأخير', 'يُحسب من الحضور حتى آخر يوم')}
@@ -3155,7 +3335,8 @@ return { PERIODS, gradeKind, openEvalModal, printEvaluation };
 // ===== js/pages/employee.js =====
 const __m_js_pages_employee = (() => {
 const { exportBook, fromObjects, XF } = __m_js_excel;
-const { canView, isOwner, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation } = __m_js_api;
+const { canView, isOwner, saveHr, addSalaryChange, deleteSalaryChange, addLeave, deleteLeave, attendanceForUser, missionsBetween, approvedPermissions, listDocs, saveDoc, deleteDoc, docUrl, saveProbation, listEvaluations, deleteEvaluation, listCustody } = __m_js_api;
+const { CONDITIONS } = __m_js_pages_custody;
 const { getState, subscribe, hrOf, salariesOf, leavesOf, siteName, refresh } = __m_js_store;
 const { esc, $, badge, icon, modal, toast, confirmDialog, todayKey, dateKey, toDate, fmtHours, fmtDuration, parseHHMM, addDaysKey, DOC_KINDS } = __m_js_ui;
 const { LEAVE_KINDS, leaveBalance, leaveEntitlement, salaryOn, serviceLength, summarize, workdaysBetween, addDays, monthEnd, maxKey, minKey, probationState, RECOMMENDATIONS, contractState, CONTRACT_STATUS, } = __m_js_hr;
@@ -3163,6 +3344,7 @@ const { openSettlement } = __m_js_settlement;
 const { openEvalModal, printEvaluation, gradeKind } = __m_js_evalform;
 
 // Employee file: job data, salary & raises history, leave balance, and a monthly report since hiring.
+
 
 
 
@@ -3277,13 +3459,16 @@ function render(page) {
             ${bx('المستخدَم (اعتيادية + عارضة)', bal.used)}
             ${bx('المتبقي', bal.remaining, bal.remaining < 0 ? 'bad' : 'ok')}
           </div>
-          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب لائحة الشركة: لا رصيد قبل 6 أشهر كاملة، وبعدها 21 يومًا في السنة (و30 يومًا بعد 10 سنوات خدمة شاملة الخدمة السابقة المثبتة أو بلوغ 50 عامًا، و45 يومًا لذوي الإعاقة، بالقانون)، ولا تُرحَّل للسنة الجاية.'} منها 6 أيام عارضة بحد أقصى، ويوم إجازة واحد في الشهر. العارضة المستخدمة هذا العام: ${fmtNum(bal.casual)} من 6 يوم.</p>
+          <p class="muted small" style="margin:10px 0 0">${hr.leaveDaysOverride != null ? 'رصيد سنوي مخصص لهذا الموظف.' : 'حسب قانون العمل 14 لسنة 2025: لا رصيد قبل 6 أشهر، وفي السنة الأولى 15 يومًا بنسبة مدة الخدمة (10 أيام بعد 8 أشهر)، و21 يومًا من السنة الثانية، و30 يومًا بعد 10 سنوات خدمة شاملة الخدمة السابقة المثبتة أو بلوغ 50 عامًا، و45 يومًا لذوي الإعاقة.'} العارضة 7 أيام في السنة من الرصيد، ولا تزيد على يومين في المرة. العارضة المستخدمة هذا العام: ${fmtNum(bal.casual)} من 7 أيام.</p>
         </div>
         <div class="card-b flush table-wrap">${leaveTable(lv)}</div></section>
 
       <section class="card"><div class="card-h"><h3>${icon('star')} تقييمات الأداء</h3>
         <button class="btn primary sm" data-act="eval">${icon('plus')} تقييم جديد</button></div>
         <div class="card-b flush table-wrap" id="evals"></div></section>
+
+      ${canView('employees') ? `<section class="card"><div class="card-h"><h3>${icon('briefcase')} العهد اللي معاه</h3><a class="btn sm" href="#/custody">كل العهد</a></div>
+        <div class="card-b flush table-wrap" id="custody"><div class="empty"><span class="spinner"></span></div></div></section>` : ''}
 
       <section class="card"><div class="card-h"><h3>${icon('file')} المستندات والعقود</h3>
         <button class="btn primary sm" data-act="doc">${icon('plus')} إضافة مستند</button></div>
@@ -3294,6 +3479,7 @@ function render(page) {
     drawReport();
     drawDocs();
     drawEvals();
+    drawCustody();
   };
 
   const loadEvals = async () => {
@@ -3318,6 +3504,20 @@ function render(page) {
             <button class="btn sm" data-edit-eval="${esc(v.id)}" title="تعديل">${icon('edit')}</button>
             <button class="btn sm danger" data-del-eval="${esc(v.id)}" title="حذف">${icon('trash')}</button></td></tr>`).join('')}</tbody></table>`
       : '<div class="empty">لم يُقيَّم بعد.</div>';
+  };
+
+  let held = null;
+  const loadCustody = async () => {
+    if (!canView('employees')) return;
+    try { held = (await listCustody()).filter((i) => i.holder === id); } catch (err) { held = { error: err.message }; }
+    drawCustody();
+  };
+  const drawCustody = () => {
+    const el = $('#custody', page);
+    if (!el || !held) return;
+    el.innerHTML = held.error ? `<div class="empty">${esc(held.error)}</div>` : held.length ? `<table class="t"><thead><tr><th>رقم الأصل</th><th>الصنف</th><th>من تاريخ</th><th>الحالة الفنية</th></tr></thead><tbody>${held.map((i) => `<tr>
+      <td class="num"><b>${esc(i.assetNo)}</b></td><td>${esc(i.name)}${i.serial ? ` <span class="muted small">S/N ${esc(i.serial)}</span>` : ''}</td><td>${esc(i.since || '')}</td><td>${esc(CONDITIONS[i.condition] || '')}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">مفيش عهد مع الموظف ده.</div>';
   };
 
   const loadDocs = async () => {
@@ -3478,6 +3678,7 @@ function render(page) {
   if (getState().ready.engineers && getState().ready.hr && !getState().hrMissing) loadReport();
   loadDocs();
   loadEvals();
+  loadCustody();
   return unsub;
 }
 
@@ -6222,7 +6423,7 @@ const __m_js_pages_requests = (() => {
 const { fn, listRequests, watch } = __m_js_api;
 const { esc, $, badge, fmtDateTime, icon, modal, toast, todayKey, addDaysKey, REQUEST_STATUS, LEAVE_KINDS } = __m_js_ui;
 const { getState, hrOf, refresh } = __m_js_store;
-const { leaveBalance, workdaysBetween, leaveDaysInMonth, LEAVE_DAYS_PER_MONTH } = __m_js_hr;
+const { leaveBalance, workdaysBetween, CASUAL_MAX, CASUAL_RUN_MAX } = __m_js_hr;
 // الطلبات: leave / permission / advance requests sent by employees from the app.
 // The admin approves or rejects here; approved leaves go to the employee file, advances to the month's payroll.
 
@@ -6272,13 +6473,13 @@ function render(page) {
     if (r.type !== 'leave') return '';
     const st = getState();
     const b = leaveBalance(hrOf(r.uid), st.leaves.filter((l) => l.uid === r.uid), todayKey());
-    const mine = st.leaves.filter((l) => l.uid === r.uid);
     const days = Number(r.days || 0) || 1;
     const warn = [];
-    if (['annual', 'casual'].includes(r.leaveKind) && days > b.remaining) warn.push(`الرصيد مش مكفّي (المتبقي ${b.remaining} يوم)، واللائحة بتخصم اليوم بيوم ونص`);
-    if (r.leaveKind === 'casual' && days > b.casualLeft) warn.push(`العارضة هتعدّي الحد (6 أيام في السنة، فاضل ${b.casualLeft})`);
-    if (['annual', 'casual'].includes(r.leaveKind) && leaveDaysInMonth(mine, r.startDate || todayKey()) + days > LEAVE_DAYS_PER_MONTH) warn.push('اللائحة بتسمح بيوم إجازة واحد بس في الشهر');
-    return `<div class="ctx">رصيد الإجازات الحالي: <b>${b.remaining}</b> يوم (المستحق ${b.entitlement}، المستخدم ${b.used}، منها عارضة ${b.casual} من 6)</div>${warn.map((w) => `<div class="ctx warn-t">⚠ ${w}</div>`).join('')}`;
+    if (['annual', 'casual'].includes(r.leaveKind) && b.entitlement === 0) warn.push('الموظف لسه مكمّلش 6 شهور خدمة، فمالوش رصيد إجازة اعتيادية بالقانون');
+    else if (['annual', 'casual'].includes(r.leaveKind) && days > b.remaining) warn.push(`الرصيد مش مكفّي (المتبقي ${b.remaining} يوم)`);
+    if (r.leaveKind === 'casual' && days > CASUAL_RUN_MAX) warn.push(`القانون: العارضة متزيدش عن ${CASUAL_RUN_MAX} يوم في المرة`);
+    if (r.leaveKind === 'casual' && days > b.casualLeft) warn.push(`العارضة هتعدّي الحد (${CASUAL_MAX} أيام في السنة، فاضل ${b.casualLeft})`);
+    return `<div class="ctx">رصيد الإجازات الحالي: <b>${b.remaining}</b> يوم (المستحق ${b.entitlement}، المستخدم ${b.used}، منها عارضة ${b.casual} من ${CASUAL_MAX})</div>${warn.map((w) => `<div class="ctx warn-t">⚠ ${w}</div>`).join('')}`;
   };
 
   const draw = () => {
@@ -9808,6 +10009,8 @@ const security = __m_js_pages_security;
 const settings = __m_js_pages_settings;
 const approvals = __m_js_pages_approvals;
 const team = __m_js_pages_team;
+const custody = __m_js_pages_custody;
+
 
 
 
@@ -9843,6 +10046,7 @@ const ROUTES = {
   evaluations: { title: 'تقييم الأداء', icon: 'star', page: evaluations, section: 'evaluations' },
   recruitment: { title: 'التوظيف والمقابلات', icon: 'briefcase', page: recruitment, section: 'recruitment' },
   forms: { title: 'العقود والنماذج', icon: 'file', page: forms },
+  custody: { title: 'العهد', icon: 'briefcase', page: custody, section: 'employees' },
   employee: { title: 'ملف الموظف', icon: 'users', page: employee, section: 'employees', hidden: true, parent: 'engineers' },
   security: { title: 'سجل الأمان', icon: 'shield', page: security, section: 'security' },
   approvals: { title: 'بانتظار موافقتي', staffTitle: 'تعديلاتي المرسلة', icon: 'check', page: approvals, everyone: true },
@@ -9853,7 +10057,7 @@ const ROUTES = {
 const NAV = [
   ['', ['today', 'tasks', 'approvals']],
   ['الحضور والعمل', ['reports', 'timesheet', 'missions', 'requests', 'sites']],
-  ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment', 'forms']],
+  ['شؤون الموظفين', ['engineers', 'payroll', 'evaluations', 'recruitment', 'custody', 'forms']],
   ['التقارير', ['center']],
   ['النظام', ['security', 'team', 'settings']],
 ];
